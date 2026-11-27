@@ -6,28 +6,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>immszkyy</title>
 
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+
+    <link rel="preload" as="image" href="./assets/intro-logo.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" href="./assets/Logo-navbar.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" href="./assets/card.webp" type="image/webp">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        media="print"
+        onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    </noscript>
 
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="mobile.css">
+    <link rel="stylesheet" href="mobile.css" media="(max-width: 768px)">
 
 </head>
-
-<script>
-document.addEventListener("mousemove", (e) => {
-    const photo = document.querySelector(".hero-photo");
-
-    if (!photo) return;
-
-    const x = (window.innerWidth / 2 - e.clientX) / 40;
-    const y = (window.innerHeight / 2 - e.clientY) / 40;
-
-    photo.style.transform = `translate(${x}px, ${y}px)`;
-});
-</script>
 
 <body class="intro-active">
 
@@ -45,30 +45,28 @@ document.addEventListener("mousemove", (e) => {
     
     </div>
 
-    <div id="intro">
-    
-        <div id="particles"></div>
-    
-        <div class="loader">
-    
-            <div id="loading-number">
-                0%
-            </div>
-    
-            <div class="loading-bar">
-                <div id="loading-fill"></div>
-            </div>
-    
+    <div id="intro" aria-label="Loading immszky">
+
+        <div class="nothing-lockup" aria-label="immszky">
+            <span class="nothing-word nothing-word-left" aria-hidden="true">IMMS</span>
+
+            <span class="nothing-emblem">
+                <img
+                    id="intro-logo"
+                    src="./assets/intro-logo.webp"
+                    alt="Z"
+                    width="128"
+                    height="128"
+                    decoding="async"
+                    fetchpriority="high"
+                >
+            </span>
+
+            <span class="nothing-word nothing-word-right" aria-hidden="true">KY</span>
         </div>
 
-        <div id="intro-tagline">
-            JASA PEMBUATAN DESAIN GRAFIS
-        </div>
-        <img
-    id="intro-logo"
-    src="./assets/Logo-navbar.png"
-    alt="Immszkyy Logo"
->
+        <div id="loading-number">0</div>
+
     </div>
     
 <section class="hero">
@@ -77,13 +75,17 @@ document.addEventListener("mousemove", (e) => {
     <nav class="navbar hero-navbar">
 
     <img
-        src="./assets/Logo-navbar.png"
+        src="./assets/Logo-navbar.webp"
         alt="Logo Immszkyy"
         class="nav-logo"
         id="navbar-logo"
+        width="30"
+        height="30"
+        decoding="async"
+        fetchpriority="high"
     >
 
-    <button class="mobile-menu-btn">
+    <button class="mobile-menu-btn" aria-label="Menu">
 
         <span></span>
         <span></span>
@@ -101,6 +103,7 @@ document.addEventListener("mousemove", (e) => {
     <a
         href="https://www.instagram.com/immszkyy"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-tag"
     >
         @immszkyy
@@ -111,12 +114,15 @@ document.addEventListener("mousemove", (e) => {
 <nav class="navbar sticky-navbar">
 
     <img
-    src="./assets/Logo-navbar.png"
+    src="./assets/Logo-navbar.webp"
     alt="Logo Immszkyy"
     class="nav-logo"
+    width="30"
+    height="30"
+    decoding="async"
 >
 
-<button class="mobile-menu-btn sticky-menu-btn" id="stickyMenuBtn">
+<button class="mobile-menu-btn sticky-menu-btn" id="stickyMenuBtn" aria-label="Menu">
     <span></span>
     <span></span>
     <span></span>
@@ -132,6 +138,7 @@ document.addEventListener("mousemove", (e) => {
 <a
     href="https://www.instagram.com/immszkyy"
     target="_blank"
+    rel="noopener noreferrer"
     class="social-tag"
 >
     @immszkyy
@@ -168,7 +175,7 @@ document.addEventListener("mousemove", (e) => {
 
             <a href="#portfolio" class="cta-button">
                 Portofolio
-                <img src="./assets/arrow.png" alt="" class="cta-arrow">
+                <img src="./assets/arrow.webp" alt="" class="cta-arrow" width="23" height="23" decoding="async">
             </a>
 
         </div>
@@ -186,7 +193,7 @@ document.addEventListener("mousemove", (e) => {
         <div class="left-section reveal-left delay1">
 
             <div class="phone">
-                <img src="./assets/phone-instagram.png" alt="Phone Preview" class="phone-image">
+                <img src="./assets/phone-instagram.webp" alt="Phone Preview" class="phone-image" width="536" height="465" loading="lazy" decoding="async">
             </div>
 
         </div>
@@ -237,6 +244,7 @@ document.addEventListener("mousemove", (e) => {
                 <a
                     href="https://instagram.com/immszkyy"
                     target="_blank"
+                    rel="noopener noreferrer"
                 >
                     @immszkyy
                 </a>
@@ -268,8 +276,12 @@ document.addEventListener("mousemove", (e) => {
 
                 <div class="brand">
                     <img
-                        src="./assets/logo-hitam.png"
+                        src="./assets/logo-hitam.webp"
                         alt="Immszkyy Logo"
+                        width="75"
+                        height="75"
+                        loading="lazy"
+                        decoding="async"
                     >
                 </div>
 
@@ -307,8 +319,12 @@ document.addEventListener("mousemove", (e) => {
 
                 <div class="brand">
                     <img
-                        src="./assets/logo-card.png"
+                        src="./assets/logo-card.webp"
                         alt="Immszkyy Logo"
+                        width="75"
+                        height="75"
+                        loading="lazy"
+                        decoding="async"
                     >
                 </div>
 
@@ -342,8 +358,12 @@ document.addEventListener("mousemove", (e) => {
 
                 <div class="brand">
                     <img
-                        src="./assets/logo-hitam.png"
+                        src="./assets/logo-hitam.webp"
                         alt="Immszkyy Logo"
+                        width="75"
+                        height="75"
+                        loading="lazy"
+                        decoding="async"
                     >
                 </div>
 
@@ -414,7 +434,8 @@ document.addEventListener("mousemove", (e) => {
                     href="#"
                     id="btn-instagram"
                     class="contact-btn"
-                    target="_blank">
+                    target="_blank"
+                    rel="noopener noreferrer">
             
                     <i class="fa-brands fa-instagram"></i>
                     <span>Instagram</span>
@@ -424,7 +445,8 @@ document.addEventListener("mousemove", (e) => {
                     href="#"
                     id="btn-whatsapp"
                     class="contact-btn"
-                    target="_blank">
+                    target="_blank"
+                    rel="noopener noreferrer">
             
                     <i class="fa-brands fa-whatsapp"></i>
                     <span>WhatsApp</span>
@@ -434,7 +456,8 @@ document.addEventListener("mousemove", (e) => {
                     href="#"
                     id="btn-discord"
                     class="contact-btn"
-                    target="_blank">
+                    target="_blank"
+                    rel="noopener noreferrer">
             
                     <i class="fa-brands fa-discord"></i>
                     <span>Discord</span>
@@ -480,15 +503,15 @@ document.addEventListener("mousemove", (e) => {
     <span class="cursor-text"></span>
 </div>
 
-<script src="script.js"></script>
-<script src="lanyard.js"></script>
-<script src="index.js"></script>    
+<script defer src="script.js"></script>
+<script defer src="lanyard.js"></script>
+<script defer src="index.js"></script>    
 
 <footer class="footer">
 
     <div class="footer-brand">
 
-        <img src="./assets/skill.png" class="footer-logo">
+        <img src="./assets/skill.webp" alt="Immszkyy Skills" class="footer-logo" width="170" height="83" loading="lazy" decoding="async">
 
         <p class="footer-desc">
             Saya ahli dalam Photoshop, mahir CapCut, dan familiar VS Code — menghasilkan konten visual profesional.
@@ -529,8 +552,6 @@ document.addEventListener("mousemove", (e) => {
 
     </div>
 
-</div>
-
 <div class="footer-bottom">
     © 2026 Immszkyy. All Rights Reserved.
 </div>
@@ -538,230 +559,154 @@ document.addEventListener("mousemove", (e) => {
 </footer>
 
 <script>
+(() => {
+    const intro = document.getElementById("intro");
+    const number = document.getElementById("loading-number");
+    const navbarLogo = document.getElementById("navbar-logo");
 
-    const number =
-    document.getElementById("loading-number");
-    
-    const fill =
-    document.getElementById("loading-fill");
-    
-    let progress = 0;
-    
-    const loader =
-    setInterval(() => {
-    
-        progress++;
-    
-        number.textContent =
-            progress + "%";
-    
-        fill.style.width =
-            progress + "%";
-    
-            if(progress >= 100){
+    if (!intro || !number) {
+        document.body.classList.remove("intro-active");
+        if (typeof window.startLanyard === "function") window.startLanyard();
+        return;
+    }
 
-                clearInterval(loader);
-            
-                setTimeout(() => {
-            
-                    document.querySelector(".loader")
-                        .style.opacity = "0";
-            
-                    document
-                        .getElementById("intro-tagline")
-                        .classList.add("show");
-                        setTimeout(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const LOADER_MS = prefersReduced ? 180 : 1150;
+    const HOLD_MS = prefersReduced ? 60 : 240;
+    const EXIT_MS = prefersReduced ? 150 : 380;
+    const startTime = performance.now();
+    let lastPct = -1;
 
-                            document
-                                .getElementById("intro-tagline")
-                                .classList.add("hide");
-                        
-                        }, 1600);
-                        
-                        setTimeout(() => {
-                        
-                            document
-                                .getElementById("intro-logo")
-                                .classList.add("show");
-                        
-                        }, 2400);
-                        setTimeout(() => {
+    function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+    }
 
-                            const logo =
-                                document.getElementById(
-                                    "intro-logo"
-                                );
-                        
-                            const navbarLogo =
-                                document.getElementById(
-                                    "navbar-logo"
-                                );
-                        
-                            const logoRect =
-                                logo.getBoundingClientRect();
-                        
-                            const navRect =
-                                navbarLogo.getBoundingClientRect();
-                        
-                            const x =
-                                navRect.left -
-                                logoRect.left;
-                        
-                            const y =
-                                navRect.top -
-                                logoRect.top;
-                        
-                                logo.style.transition =
-                                `
-                                transform 1s cubic-bezier(.22,1,.36,1),
-                                opacity .4s ease
-                                `;
-                        
-                            logo.style.transform =
-                                `
-                                translate(
-                                    calc(-50% + ${x}px),
-                                    calc(-50% + ${y}px)
-                                )
-                                scale(.25)
-                                `;
-                        
-                        }, 3900);
-                        setTimeout(() => {
+    function finishIntro() {
+        document.body.classList.remove("intro-active");
 
-                            intro.style.transition =
-                                "opacity .55s ease";
-                        
-                            intro.style.opacity = "0";
-                        
-                        }, 4100);
-                        setTimeout(() => {
+        if (navbarLogo) {
+            navbarLogo.classList.add("logo-glow");
+            setTimeout(() => navbarLogo.classList.remove("logo-glow"), 700);
+        }
 
-                            document.body
-                                .classList.remove(
-                                    "intro-active"
-                                );
-                        
-                                const navLogo =
-document.getElementById(
-    "navbar-logo"
-);
+        intro.remove();
 
-navLogo.classList.add(
-    "logo-glow"
-);
+        if (typeof window.startLanyard === "function") {
+            window.startLanyard();
+        }
 
-setTimeout(() => {
+        const heroTargets = document.querySelectorAll(
+            ".container, .greeting, .hero-text h1, .description, .cta-button"
+        );
+        heroTargets.forEach((el) => { el.style.animation = "none"; });
+        void document.body.offsetWidth;
+        heroTargets.forEach((el) => { el.style.animation = ""; });
 
-    navLogo.classList.remove(
-        "logo-glow"
-    );
+        startHeroTyping();
+    }
 
-}, 700);
-                            intro.remove();
+    function startHeroTyping() {
+        const description = document.querySelector(".description");
+        if (!description) return;
 
-                            startLanyard();
+        const texts = [
+            "Pengalaman lebih dari 2 tahun mendesain visual yang modern, kreatif, dan berorientasi pada hasil nyata bagi berbagai brand, bisnis, serta content creator demi meningkatkan performa bisnis.",
+            "Seorang pelajar dengan keahlian Photoshop, berdedikasi menciptakan karya visual modern untuk membantu bisnis dan konten creator dalam menonjolkan identitas serta mencapai kesuksesan performa.",
+            "Menawarkan jasa desain grafis profesional mulai dari branding, logo, ilustrasi, hingga konten media sosial, memastikan setiap visual tampil menarik, kreatif, dan relevan bagi kebutuhan klien."
+        ];
 
-                            const description = document.querySelector(".description");
+        let currentText = 0;
+        let charIndex = 0;
+        let deleting = false;
+        let timerId = null;
+        let heroVisible = true;
 
-                            const texts = [
-                            
-                            "Pengalaman lebih dari 2 tahun mendesain visual yang modern, kreatif, dan berorientasi pada hasil nyata bagi berbagai brand, bisnis, serta content creator demi meningkatkan performa bisnis.",
-                            
-                            "Seorang pelajar dengan keahlian Photoshop, berdedikasi menciptakan karya visual modern untuk membantu bisnis dan konten creator dalam menonjolkan identitas serta mencapai kesuksesan performa.",
-                            
-                            "Menawarkan jasa desain grafis profesional mulai dari branding, logo, ilustrasi, hingga konten media sosial, memastikan setiap visual tampil menarik, kreatif, dan relevan bagi kebutuhan klien."
-                            
-                            ];
-                            
-                            let currentText = 0;
-                            
-                            function typeText(){
-                            
-                                const text = texts[currentText];
-                            
-                                let i = 0;
-                            
-                                description.textContent = "";
-                            
-                                function typing(){
-                            
-                                    if(i < text.length){
-                            
-                                        description.textContent += text.charAt(i);
-                            
-                                        i++;
-                            
-                                        setTimeout(typing,15);
-                            
-                                    }else{
-                            
-                                        setTimeout(deleteText,5000);
-                            
-                                    }
-                            
-                                }
-                            
-                                function deleteText(){
-                            
-                                    if(i > 0){
-                            
-                                        i--;
-                            
-                                        description.textContent =
-                                        text.substring(0,i);
-                            
-                                        setTimeout(deleteText,8);
-                            
-                                    }else{
-                            
-                                        currentText++;
-                            
-                                        if(currentText >= texts.length){
-                            
-                                            currentText = 0;
-                            
-                                        }
-                            
-                                        setTimeout(typeText,350);
-                            
-                                    }
-                            
-                                }
-                            
-                                typing();
-                            
-                            }
-                            
-                            typeText();
-                        
-                            document
-                                .querySelectorAll(
-                                    ".container, .hero-photo, .greeting, .hero-text h1, .description, .cta-button"
-                                )
-                                .forEach(el => {
-                        
-                                    el.style.animation =
-                                        "none";
-                        
-                                    void el.offsetWidth;
-                        
-                                    el.style.animation =
-                                        "";
-                        
-                                });
-                        
-                        }, 4500);
-            
-                }, 300);
-            
+        const heroMain = document.querySelector("main.hero");
+        if (heroMain && "IntersectionObserver" in window) {
+            const heroObs = new IntersectionObserver((entries) => {
+                heroVisible = entries[0].isIntersecting;
+                if (heroVisible && !document.hidden && !timerId) {
+                    scheduleNext(120);
+                } else if (!heroVisible && timerId) {
+                    clearTimeout(timerId);
+                    timerId = null;
+                }
+            }, { threshold: 0.05 });
+            heroObs.observe(heroMain);
+        }
+
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                if (timerId) { clearTimeout(timerId); timerId = null; }
+            } else if (heroVisible && !timerId) {
+                scheduleNext(120);
             }
-    }, 18);
-    
-    </script>
+        });
+
+        function scheduleNext(delay) {
+            timerId = setTimeout(step, delay);
+        }
+
+        function step() {
+            timerId = null;
+            if (!heroVisible || document.hidden) return;
+            const text = texts[currentText];
+
+            if (!deleting) {
+                if (charIndex < text.length) {
+                    charIndex++;
+                    description.textContent = text.slice(0, charIndex);
+                    scheduleNext(18);
+                } else {
+                    deleting = true;
+                    scheduleNext(4800);
+                }
+            } else {
+                if (charIndex > 0) {
+                    charIndex--;
+                    description.textContent = text.slice(0, charIndex);
+                    scheduleNext(10);
+                } else {
+                    deleting = false;
+                    currentText = (currentText + 1) % texts.length;
+                    scheduleNext(350);
+                }
+            }
+        }
+
+        description.textContent = "";
+        step();
+    }
+
+    function tickLoader(now) {
+        const raw = Math.min(1, (now - startTime) / LOADER_MS);
+        const eased = prefersReduced ? raw : (raw * 0.45 + easeOutQuart(raw) * 0.55);
+        const pct = Math.min(100, Math.round(eased * 100));
+
+        if (pct !== lastPct) {
+            lastPct = pct;
+            number.textContent = String(pct);
+        }
+
+        if (raw < 1) {
+            requestAnimationFrame(tickLoader);
+        } else {
+            number.textContent = "100";
+            setTimeout(() => {
+                intro.classList.add("intro-exit");
+                setTimeout(finishIntro, EXIT_MS);
+            }, HOLD_MS);
+        }
+    }
+
+    requestAnimationFrame(() => {
+        intro.classList.add("intro-ready");
+        requestAnimationFrame(tickLoader);
+    });
+})();
+</script>
 
     <div class="bottom-vignette"></div>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/v31edd6df95cf4e85bb4c19e7a9bdbcba1788362987495" integrity="sha512-iIg7k2xntmwu6/uSb5tpc/hySgZc4eoL31yB29W6tJFo2akwjPWcEqnCEdJvGexCL0KEQwVYv5BlowfhVz26hg==" data-cf-beacon='{"version":"2024.11.0","token":"68cb7c1588884b49a636e9bd1725ee34","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
 

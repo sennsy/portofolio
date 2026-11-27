@@ -1,45 +1,43 @@
 const data = {
     Produk: [
-        "./assets/poster-produk1.png",
-        "./assets/poster-produk2.png",
-        "./assets/poster-produk3.png",
-        "./assets/Feed-1.png",
-        "./assets/Feed-2.png",
-        "./assets/Feed-3.png",
-        "./assets/dibikinin 1.png",
-        "./assets/dibikinin 2.png"
+        "./assets/poster-produk1.webp",
+        "./assets/poster-produk2.webp",
+        "./assets/poster-produk3.webp",
+        "./assets/Feed-1.webp",
+        "./assets/Feed-2.webp",
+        "./assets/Feed-3.webp",
+        "./assets/dibikinin 1.webp",
+        "./assets/dibikinin 2.webp"
     ],
 
     Poster: [
-        "./assets/poster1.png",
-        "./assets/poster2.png",
-        "./assets/poster3.png",
-        "./assets/posteralek.png",
-        "./assets/feed ig.png"
+        "./assets/poster1.webp",
+        "./assets/poster2.webp",
+        "./assets/poster3.webp",
+        "./assets/posteralek.webp",
+        "./assets/feed ig.webp"
     ],
 
     Clothing: [
-        "./assets/clothing1.png",
-        "./assets/clothing2.png",
-        "./assets/clothing3.png"
+        "./assets/clothing1.webp",
+        "./assets/clothing2.webp",
+        "./assets/clothing3.webp"
     ],
 
     Thumbnail: [
-        "./assets/thumbnail1.png",
-        "./assets/thumbnail2.png"
+        "./assets/thumbnail1.webp",
+        "./assets/thumbnail2.webp"
     ],
 
     Banner: [
-        "./assets/banner.png"
+        "./assets/banner.webp"
     ]
 };
 
 const tabs = document.getElementById("tabs");
 const track = document.getElementById("track");
-
-/* Cek ukuran layar */
-const isMobilePortfolio =
-    window.matchMedia("(max-width:768px)").matches;
+const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+const isMobilePortfolio = window.matchMedia("(max-width:768px)").matches;
 
 let currentIndex = 0;
 const allSlides = [];
@@ -47,65 +45,101 @@ const allSlides = [];
 /* Gabungkan semua gambar */
 Object.keys(data).forEach(category => {
     data[category].forEach(src => {
-        allSlides.push({
-            category,
-            src
-        });
+        allSlides.push({ category, src });
     });
 });
 
 /* Buat tombol kategori */
-Object.keys(data).forEach(category => {
-    const button = document.createElement("button");
-    button.className = "tab-btn";
-    button.textContent = category;
+if (tabs) {
+    const tabFrag = document.createDocumentFragment();
+    Object.keys(data).forEach(category => {
+        const button = document.createElement("button");
+        button.className = "tab-btn";
+        button.textContent = category;
 
-    button.onclick = () => {
-        currentIndex = allSlides.findIndex(
-            item => item.category === category
-        );
+        button.onclick = () => {
+            currentIndex = allSlides.findIndex(item => item.category === category);
+            if (isMobilePortfolio) {
+                scrollToSlideMobile(currentIndex);
+                updateActiveTab();
+            } else {
+                renderSlides();
+            }
+        };
+
+        tabFrag.appendChild(button);
+    });
+    tabs.appendChild(tabFrag);
+}
+
+/* Buat semua slide dalam satu DocumentFragment */
+const slideImgs = [];
+if (track) {
+    const slideFrag = document.createDocumentFragment();
+    allSlides.forEach((item, idx) => {
+        const slide = document.createElement("div");
+        slide.className = "slide";
+        const img = document.createElement("img");
+        img.alt = `${item.category} portfolio ${idx + 1}`;
+        img.width = 340;
+        img.height = 460;
+        img.decoding = "async";
+        img.loading = "lazy";
 
         if (isMobilePortfolio) {
-            scrollToSlideMobile(currentIndex);
-            updateActiveTab();
+            img.src = item.src;
         } else {
-            renderSlides();
+            img.dataset.src = item.src;
         }
-    };
 
-    tabs.appendChild(button);
-});
+        slide.appendChild(img);
+        slideFrag.appendChild(slide);
+        slideImgs.push(img);
+    });
+    track.appendChild(slideFrag);
+}
 
-/* Buat semua slide (TIDAK digandakan lagi) */
-allSlides.forEach(item => {
-    const slide = document.createElement("div");
-    slide.className = "slide";
-    slide.innerHTML = `<img src="${item.src}" loading="lazy">`;
-    track.appendChild(slide);
-});
+const originalSlideEls = track ? Array.from(track.children) : [];
+const tabButtons = Array.from(document.querySelectorAll(".tab-btn"));
 
-/* Simpan referensi slide */
-const originalSlideEls = Array.from(track.children);
+function hydrateDesktopSlide(index) {
+    const len = slideImgs.length;
+    if (!len) return;
+    const wrapped = ((index % len) + len) % len;
+    const img = slideImgs[wrapped];
+    if (img && !img.getAttribute("src") && img.dataset.src) {
+        img.src = img.dataset.src;
+    }
+}
 
 function updateActiveTab() {
+    if (!allSlides[currentIndex]) return;
     const activeCategory = allSlides[currentIndex].category;
-    document.querySelectorAll(".tab-btn").forEach(button => {
-        button.classList.remove("active");
-        if (button.textContent === activeCategory) {
-            button.classList.add("active");
-        }
+    tabButtons.forEach(button => {
+        button.classList.toggle("active", button.textContent === activeCategory);
     });
 }
 
 function renderSlides() {
-    const slides = document.querySelectorAll(".slide");
-    slides.forEach((slide, index) => {
+    const total = originalSlideEls.length;
+    if (!total) return;
+
+    const prevIdx = (currentIndex - 1 + total) % total;
+    const nextIdx = (currentIndex + 1) % total;
+
+    // Hydrate active + immediate neighbors + 1 lookahead buffer only
+    hydrateDesktopSlide(currentIndex);
+    hydrateDesktopSlide(prevIdx);
+    hydrateDesktopSlide(nextIdx);
+    hydrateDesktopSlide(currentIndex + 2);
+
+    originalSlideEls.forEach((slide, index) => {
         slide.className = "slide";
         if (index === currentIndex) {
             slide.classList.add("active");
-        } else if (index === (currentIndex - 1 + allSlides.length) % allSlides.length) {
+        } else if (index === prevIdx) {
             slide.classList.add("prev");
-        } else if (index === (currentIndex + 1) % allSlides.length) {
+        } else if (index === nextIdx) {
             slide.classList.add("next");
         }
     });
@@ -113,14 +147,22 @@ function renderSlides() {
 }
 
 function move(direction) {
+    if (!allSlides.length) return;
     currentIndex = (currentIndex + direction + allSlides.length) % allSlides.length;
     renderSlides();
 }
+window.move = move;
 
 /* ========================= */
 /* PORTFOLIO - MOBILE GALLERY */
-/* (tanpa loop, hanya geser biasa) */
 /* ========================= */
+
+let mobileSlideCenters = [];
+function cacheMobileSlideCenters() {
+    mobileSlideCenters = originalSlideEls.map(
+        slide => slide.offsetLeft + slide.offsetWidth / 2
+    );
+}
 
 function scrollToSlideMobile(index) {
     const carouselEl = document.querySelector(".carousel-container");
@@ -136,35 +178,38 @@ function scrollToSlideMobile(index) {
 function initMobilePortfolioGallery() {
     const carouselEl = document.querySelector(".carousel-container");
     const hint = document.getElementById("portfolioScrollHint");
-
     if (!carouselEl) return;
 
-    // Tampilkan/sembunyikan petunjuk geser
+    cacheMobileSlideCenters();
+    window.addEventListener("resize", cacheMobileSlideCenters, { passive: true });
+
+    let scrollTicking = false;
     carouselEl.addEventListener("scroll", () => {
-        if (hint) {
-            if (carouselEl.scrollLeft > 10) {
-                hint.classList.add("hide");
-            } else {
-                hint.classList.remove("hide");
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+            scrollTicking = false;
+            if (hint) {
+                hint.classList.toggle("hide", carouselEl.scrollLeft > 10);
             }
-        }
-        updateMobileActiveTabFromScroll(carouselEl);
+            updateMobileActiveTabFromScroll(carouselEl);
+        });
     }, { passive: true });
 }
 
 function updateMobileActiveTabFromScroll(carouselEl) {
+    if (!mobileSlideCenters.length) cacheMobileSlideCenters();
     const containerCenter = carouselEl.scrollLeft + carouselEl.clientWidth / 2;
     let closestIndex = 0;
     let closestDistance = Infinity;
 
-    originalSlideEls.forEach((slide, i) => {
-        const slideCenter = slide.offsetLeft + slide.offsetWidth / 2;
-        const distance = Math.abs(slideCenter - containerCenter);
+    for (let i = 0; i < mobileSlideCenters.length; i++) {
+        const distance = Math.abs(mobileSlideCenters[i] - containerCenter);
         if (distance < closestDistance) {
             closestDistance = distance;
             closestIndex = i;
         }
-    });
+    }
 
     if (closestIndex !== currentIndex) {
         currentIndex = closestIndex;
@@ -181,7 +226,7 @@ function openPortfolioLightbox(src, alt) {
     overlay.className = "portfolio-lightbox";
     overlay.innerHTML = `
         <button class="portfolio-lightbox-close" aria-label="Tutup">&times;</button>
-        <img src="${src}" alt="${alt || ""}">
+        <img src="${src}" alt="${alt || ""}" decoding="async">
     `;
 
     document.body.appendChild(overlay);
@@ -211,187 +256,285 @@ function openPortfolioLightbox(src, alt) {
 
 track?.addEventListener("click", (e) => {
     const img = e.target.closest("img");
-    if (img) openPortfolioLightbox(img.src, img.alt);
+    if (img && img.src) openPortfolioLightbox(img.src, img.alt);
 });
 
 /* Jalankan fungsi sesuai ukuran layar */
+let portfolioInView = false;
 if (isMobilePortfolio) {
     initMobilePortfolioGallery();
+    updateActiveTab();
 } else {
-    setInterval(() => {
-        move(1);
-    }, 5000);
     renderSlides();
+    setInterval(() => {
+        if (portfolioInView && !document.hidden) {
+            move(1);
+        }
+    }, 5000);
 }
 
-/* ========================= */
-/* BAGIAN LAINNYA (TETAP SAMA) */
-/* ========================= */
-
-/* Floating Phone */
-const phone = document.querySelector(".phone-image");
+/* Pricing CTA scroll to payment */
 document.querySelectorAll(".btn").forEach(button => {
     button.addEventListener("click", () => {
-        document.getElementById("payment").scrollIntoView({ behavior: "smooth" });
+        document.getElementById("payment")?.scrollIntoView({ behavior: "smooth" });
     });
 });
 
-/* Sticky Navbar */
+/* ========================= */
+/* UNIFIED PASSIVE SCROLL HANDLER */
+/* (Sticky Navbar + Progress Bar + Active Section Link) */
+/* ========================= */
+
 const stickyNavbar = document.querySelector(".sticky-navbar");
-let hideTimer;
+const progressFill = document.querySelector(".scroll-progress-fill");
+const sections = Array.from(document.querySelectorAll("section[id]"));
+const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
+
+let hideTimer = null;
+let cachedMaxScroll = 1;
+let cachedSectionOffsets = [];
+let activeSectionId = "";
+
+function updateLayoutMetrics() {
+    cachedMaxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+    );
+    cachedSectionOffsets = sections.map(section => ({
+        id: section.id,
+        top: section.offsetTop - 140
+    }));
+}
+
+updateLayoutMetrics();
+window.addEventListener("resize", updateLayoutMetrics, { passive: true });
+window.addEventListener("load", updateLayoutMetrics, { passive: true });
+
+let scrollRafPending = false;
+function onScrollFrame() {
+    scrollRafPending = false;
+    const scrollY = window.scrollY;
+
+    // 1. Sticky Navbar visibility
+    if (stickyNavbar) {
+        if (scrollY > 120) {
+            stickyNavbar.classList.remove("hide");
+            stickyNavbar.classList.add("show");
+            clearTimeout(hideTimer);
+            hideTimer = setTimeout(() => stickyNavbar.classList.add("hide"), 1200);
+        } else {
+            clearTimeout(hideTimer);
+            stickyNavbar.classList.remove("show", "hide");
+        }
+    }
+
+    // 2. Scroll Progress Bar (GPU scaleX, 0 reflow)
+    if (progressFill) {
+        const ratio = Math.min(1, Math.max(0, scrollY / cachedMaxScroll));
+        progressFill.style.transform = `scaleX(${ratio})`;
+    }
+
+    // 3. Active Navigation Link
+    let current = "";
+    for (let i = 0; i < cachedSectionOffsets.length; i++) {
+        if (scrollY >= cachedSectionOffsets[i].top) {
+            current = cachedSectionOffsets[i].id;
+        }
+    }
+    if (current !== activeSectionId) {
+        activeSectionId = current;
+        const targetHref = "#" + current;
+        navLinks.forEach(link => {
+            link.classList.toggle("active-link", link.getAttribute("href") === targetHref);
+        });
+    }
+}
 
 window.addEventListener("scroll", () => {
-    if (!stickyNavbar) return;
-    if (window.scrollY > 120) {
-        stickyNavbar.classList.remove("hide");
-        stickyNavbar.classList.add("show");
-        clearTimeout(hideTimer);
-        hideTimer = setTimeout(() => stickyNavbar.classList.add("hide"), 1200);
-    } else {
-        stickyNavbar.classList.remove("show", "hide");
+    if (!scrollRafPending) {
+        scrollRafPending = true;
+        requestAnimationFrame(onScrollFrame);
     }
-});
+}, { passive: true });
 
-/* Scroll Reveal */
+/* ========================= */
+/* SCROLL REVEAL */
+/* ========================= */
+
 const reveals = document.querySelectorAll(".reveal,.reveal-left,.reveal-right,.reveal-scale");
-const observer = new IntersectionObserver((entries) => {
+const revealObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
             entry.target.classList.add("show");
-            observer.unobserve(entry.target);
+            revealObserver.unobserve(entry.target);
         }
     });
-}, { threshold: .15, rootMargin: "0px 0px -8% 0px" });
-reveals.forEach(el => observer.observe(el));
+}, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
+reveals.forEach(el => revealObserver.observe(el));
 
-/* Scroll Progress Bar */
-const progressFill = document.querySelector(".scroll-progress-fill");
-window.addEventListener("scroll", () => {
-    if (!progressFill) return;
-    const scrollTop = window.scrollY;
-    const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const percent = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
-    progressFill.style.width = percent + "%";
-});
+/* ========================= */
+/* OFF-SCREEN ANIMATION LIFECYCLE PAUSING */
+/* ========================= */
 
-/* Mouse Glow Effect */
-const mouseGlow = document.querySelector(".mouse-glow");
-let glowX = window.innerWidth / 2;
-let glowY = window.innerHeight / 2;
-let currentGlowX = glowX;
-let currentGlowY = glowY;
+const animatedSections = document.querySelectorAll("#portfolio, #prices, #payment");
+if ("IntersectionObserver" in window) {
+    const sectionAnimObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            const visible = entry.isIntersecting;
+            entry.target.dataset.animPaused = visible ? "false" : "true";
+            if (entry.target.id === "portfolio") {
+                portfolioInView = visible;
+            }
+        });
+    }, { rootMargin: "150px 0px" });
 
-document.addEventListener("mousemove", (e) => {
-    glowX = e.clientX;
-    glowY = e.clientY;
-});
-
-function animateGlow() {
-    if (!mouseGlow) return;
-    currentGlowX += (glowX - currentGlowX) * 0.08;
-    currentGlowY += (glowY - currentGlowY) * 0.08;
-    mouseGlow.style.transform = `translate(${currentGlowX - 350}px, ${currentGlowY - 350}px)`;
-    requestAnimationFrame(animateGlow);
+    animatedSections.forEach(sec => {
+        sec.dataset.animPaused = "true";
+        sectionAnimObserver.observe(sec);
+    });
 }
-animateGlow();
 
-/* Custom Cursor */
-const cursorDot = document.querySelector(".cursor-dot");
-const cursorRing = document.querySelector(".cursor-ring");
-const cursorText = document.querySelector(".cursor-text");
-let mouseX = window.innerWidth / 2;
-let mouseY = window.innerHeight / 2;
-let ringX = mouseX;
-let ringY = mouseY;
+document.addEventListener("visibilitychange", () => {
+    document.body.classList.toggle("tab-hidden", document.hidden);
+});
 
-document.addEventListener("mousemove", (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    if (cursorDot) {
-        cursorDot.style.left = mouseX + "px";
-        cursorDot.style.top = mouseY + "px";
+/* ========================= */
+/* DESKTOP-ONLY POINTER EFFECTS */
+/* (Skipped entirely on touch/mobile devices; rAF pauses when idle) */
+/* ========================= */
+
+if (isFinePointer) {
+    /* Mouse Glow + Custom Cursor unified rAF loop */
+    const mouseGlow = document.querySelector(".mouse-glow");
+    const cursorDot = document.querySelector(".cursor-dot");
+    const cursorRing = document.querySelector(".cursor-ring");
+    const cursorText = document.querySelector(".cursor-text");
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let glowX = targetX, glowY = targetY;
+    let ringX = targetX, ringY = targetY;
+    let pointerRafId = null;
+
+    function animatePointer() {
+        pointerRafId = null;
+        if (document.hidden) return;
+
+        let needsMore = false;
+
+        if (mouseGlow) {
+            const dgx = targetX - glowX;
+            const dgy = targetY - glowY;
+            glowX += dgx * 0.08;
+            glowY += dgy * 0.08;
+            mouseGlow.style.transform = `translate3d(${glowX - 350}px, ${glowY - 350}px, 0)`;
+            if (Math.abs(dgx) > 0.3 || Math.abs(dgy) > 0.3) needsMore = true;
+        }
+
+        if (cursorRing) {
+            const drx = targetX - ringX;
+            const dry = targetY - ringY;
+            ringX += drx * 0.18;
+            ringY += dry * 0.18;
+            cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+            if (Math.abs(drx) > 0.2 || Math.abs(dry) > 0.2) needsMore = true;
+        }
+
+        if (needsMore) {
+            pointerRafId = requestAnimationFrame(animatePointer);
+        }
     }
-});
 
-function animateCursor() {
-    if (!cursorRing) return;
-    ringX += (mouseX - ringX) * 0.18;
-    ringY += (mouseY - ringY) * 0.18;
-    cursorRing.style.left = ringX + "px";
-    cursorRing.style.top = ringY + "px";
-    requestAnimationFrame(animateCursor);
+    document.addEventListener("mousemove", (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        if (cursorDot) {
+            cursorDot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+        }
+        if (!pointerRafId) {
+            pointerRafId = requestAnimationFrame(animatePointer);
+        }
+    }, { passive: true });
+
+    /* Cursor Hover Effect */
+    const hoverTargets = document.querySelectorAll("a, button, .btn, .cta-button, .contact-btn, .nav-links a");
+    hoverTargets.forEach(item => {
+        item.addEventListener("mouseenter", () => {
+            cursorRing?.classList.add("active");
+            cursorDot?.classList.add("hide");
+            if (cursorText) cursorText.textContent = "CLICK";
+        });
+        item.addEventListener("mouseleave", () => {
+            cursorRing?.classList.remove("active");
+            cursorDot?.classList.remove("hide");
+            if (cursorText) cursorText.textContent = "";
+        });
+    });
+
+    /* Parallax Card Effect (cached rect on mouseenter + rAF) */
+    document.querySelectorAll(".card").forEach(card => {
+        let rect = null;
+        let cardRaf = null;
+        let cx = 0, cy = 0;
+
+        card.addEventListener("mouseenter", () => {
+            rect = card.getBoundingClientRect();
+        });
+        card.addEventListener("mousemove", (e) => {
+            if (!rect) rect = card.getBoundingClientRect();
+            cx = (e.clientX - rect.left) / rect.width - 0.5;
+            cy = (e.clientY - rect.top) / rect.height - 0.5;
+            if (!cardRaf) {
+                cardRaf = requestAnimationFrame(() => {
+                    cardRaf = null;
+                    card.style.transform = `perspective(1000px) rotateY(${cx * 10}deg) rotateX(${cy * -10}deg) scale(1.02)`;
+                });
+            }
+        }, { passive: true });
+        card.addEventListener("mouseleave", () => {
+            rect = null;
+            if (cardRaf) { cancelAnimationFrame(cardRaf); cardRaf = null; }
+            card.style.transform = "";
+        });
+    });
+
+    /* Magnetic Button Effect (cached rect on mouseenter + rAF) */
+    document.querySelectorAll(".btn, .cta-button").forEach(btn => {
+        let rect = null;
+        let btnRaf = null;
+        let bx = 0, by = 0;
+
+        btn.addEventListener("mouseenter", () => {
+            rect = btn.getBoundingClientRect();
+        });
+        btn.addEventListener("mousemove", (e) => {
+            if (!rect) rect = btn.getBoundingClientRect();
+            bx = (e.clientX - rect.left) - rect.width / 2;
+            by = (e.clientY - rect.top) - rect.height / 2;
+            if (!btnRaf) {
+                btnRaf = requestAnimationFrame(() => {
+                    btnRaf = null;
+                    btn.style.transform = `translate3d(${bx * 0.2}px, ${by * 0.2}px, 0)`;
+                });
+            }
+        }, { passive: true });
+        btn.addEventListener("mouseleave", () => {
+            rect = null;
+            if (btnRaf) { cancelAnimationFrame(btnRaf); btnRaf = null; }
+            btn.style.transform = "";
+        });
+    });
 }
-animateCursor();
-
-/* Cursor Hover Effect */
-const hoverTargets = document.querySelectorAll('a, button, .btn, .cta-button, .contact-btn, .nav-links a');
-hoverTargets.forEach(item => {
-    item.addEventListener("mouseenter", () => {
-        cursorRing?.classList.add("active");
-        cursorDot?.classList.add("hide");
-        if (cursorText) cursorText.textContent = "CLICK";
-    });
-    item.addEventListener("mouseleave", () => {
-        cursorRing?.classList.remove("active");
-        cursorDot?.classList.remove("hide");
-        if (cursorText) cursorText.textContent = "";
-    });
-});
-
-/* Parallax Card Effect */
-const cards = document.querySelectorAll('.card');
-cards.forEach(card => {
-    card.addEventListener('mousemove', (e) => {
-        const { left, top, width, height } = card.getBoundingClientRect();
-        const x = (e.clientX - left) / width - 0.5;
-        const y = (e.clientY - top) / height - 0.5;
-        card.style.transform = `perspective(1000px) rotateY(${x * 10}deg) rotateX(${y * -10}deg) scale(1.02)`;
-    });
-    card.addEventListener('mouseleave', () => {
-        card.style.transform = 'perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)';
-    });
-});
-
-/* Magnetic Button Effect */
-const buttons = document.querySelectorAll('.btn, .cta-button');
-buttons.forEach(btn => {
-    btn.addEventListener('mousemove', (e) => {
-        const { left, top, width, height } = btn.getBoundingClientRect();
-        const x = (e.clientX - left) - width / 2;
-        const y = (e.clientY - top) - height / 2;
-        btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
-    });
-    btn.addEventListener('mouseleave', () => {
-        btn.style.transform = 'translate(0, 0)';
-    });
-});
-
-/* Aktif Navigasi Berdasarkan Posisi Scroll */
-const sections = document.querySelectorAll("section[id]");
-const navs = [...document.querySelectorAll(".nav-links a")];
-window.addEventListener("scroll", () => {
-    let current = "";
-    sections.forEach(section => {
-        const top = section.offsetTop - 140;
-        if (window.scrollY >= top) current = section.id;
-    });
-    navs.forEach(link => {
-        link.classList.remove("active-link");
-        if (link.getAttribute("href") === "#" + current) link.classList.add("active-link");
-    });
-});
 
 /* Tombol Menu Mobile */
 const mobileBtn = document.querySelector(".mobile-menu-btn");
 const mainNav = document.getElementById("mainNav");
 mobileBtn?.addEventListener("click", () => {
-    mainNav.classList.toggle("show");
+    mainNav?.classList.toggle("show");
 });
 
 /* Tombol Menu di Sticky Navbar */
 const stickyMenuBtn = document.getElementById("stickyMenuBtn");
 stickyMenuBtn?.addEventListener("click", () => {
-    document.getElementById("hero").scrollIntoView({ behavior: "smooth" });
+    document.getElementById("hero")?.scrollIntoView({ behavior: "smooth" });
 });
-
-
