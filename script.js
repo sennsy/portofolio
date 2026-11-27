@@ -141,10 +141,12 @@ function initMobilePortfolioGallery() {
 
     // Tampilkan/sembunyikan petunjuk geser
     carouselEl.addEventListener("scroll", () => {
-        if (carouselEl.scrollLeft > 10) {
-            hint.classList.add("hide");
-        } else {
-            hint.classList.remove("hide");
+        if (hint) {
+            if (carouselEl.scrollLeft > 10) {
+                hint.classList.add("hide");
+            } else {
+                hint.classList.remove("hide");
+            }
         }
         updateMobileActiveTabFromScroll(carouselEl);
     }, { passive: true });
@@ -239,6 +241,7 @@ const stickyNavbar = document.querySelector(".sticky-navbar");
 let hideTimer;
 
 window.addEventListener("scroll", () => {
+    if (!stickyNavbar) return;
     if (window.scrollY > 120) {
         stickyNavbar.classList.remove("hide");
         stickyNavbar.classList.add("show");
@@ -264,9 +267,10 @@ reveals.forEach(el => observer.observe(el));
 /* Scroll Progress Bar */
 const progressFill = document.querySelector(".scroll-progress-fill");
 window.addEventListener("scroll", () => {
+    if (!progressFill) return;
     const scrollTop = window.scrollY;
     const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const percent = (scrollTop / scrollHeight) * 100;
+    const percent = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
     progressFill.style.width = percent + "%";
 });
 
@@ -283,6 +287,7 @@ document.addEventListener("mousemove", (e) => {
 });
 
 function animateGlow() {
+    if (!mouseGlow) return;
     currentGlowX += (glowX - currentGlowX) * 0.08;
     currentGlowY += (glowY - currentGlowY) * 0.08;
     mouseGlow.style.transform = `translate(${currentGlowX - 350}px, ${currentGlowY - 350}px)`;
@@ -302,11 +307,14 @@ let ringY = mouseY;
 document.addEventListener("mousemove", (e) => {
     mouseX = e.clientX;
     mouseY = e.clientY;
-    cursorDot.style.left = mouseX + "px";
-    cursorDot.style.top = mouseY + "px";
+    if (cursorDot) {
+        cursorDot.style.left = mouseX + "px";
+        cursorDot.style.top = mouseY + "px";
+    }
 });
 
 function animateCursor() {
+    if (!cursorRing) return;
     ringX += (mouseX - ringX) * 0.18;
     ringY += (mouseY - ringY) * 0.18;
     cursorRing.style.left = ringX + "px";
@@ -319,14 +327,14 @@ animateCursor();
 const hoverTargets = document.querySelectorAll('a, button, .btn, .cta-button, .contact-btn, .nav-links a');
 hoverTargets.forEach(item => {
     item.addEventListener("mouseenter", () => {
-        cursorRing.classList.add("active");
-        cursorDot.classList.add("hide");
-        cursorText.textContent = "CLICK";
+        cursorRing?.classList.add("active");
+        cursorDot?.classList.add("hide");
+        if (cursorText) cursorText.textContent = "CLICK";
     });
     item.addEventListener("mouseleave", () => {
-        cursorRing.classList.remove("active");
-        cursorDot.classList.remove("hide");
-        cursorText.textContent = "";
+        cursorRing?.classList.remove("active");
+        cursorDot?.classList.remove("hide");
+        if (cursorText) cursorText.textContent = "";
     });
 });
 

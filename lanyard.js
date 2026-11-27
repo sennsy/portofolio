@@ -16,9 +16,6 @@
       ASSETS
    =========================== */
    
-   const lanyardImg = new Image();
-   lanyardImg.src = "./assets/lanyard.png";
-   
    const cardImg = new Image();
    cardImg.src = "./assets/card.png";
    const logoImg = new Image();
@@ -276,11 +273,17 @@ height = rect.height;
          if (d < bestDist) { bestDist = d; best = points[i]; }
        }
        dragged = best;
+       if (dragged) {
+         dragOffset.x = p.x - dragged.x;
+         dragOffset.y = p.y - dragged.y;
+       }
      }
    
      if (dragged) {
        canvas.classList.add('dragging');
-       hint.style.opacity = '0';
+       if (hint) {
+         hint.style.opacity = '0';
+       }
        e.preventDefault();
      }
    }
@@ -463,13 +466,15 @@ height = rect.height;
                    const logoW = 26;
                    const logoH = 12;
    
-                   ctx.drawImage(
-                       logoImg,
-                       -logoW / 2,
-                       -logoH / 2,
-                       logoW,
-                       logoH
-                   );
+                   if (logoImg.complete && logoImg.naturalWidth > 0) {
+                       ctx.drawImage(
+                           logoImg,
+                           -logoW / 2,
+                           -logoH / 2,
+                           logoW,
+                           logoH
+                       );
+                   }
    
                    ctx.restore();
    
@@ -502,13 +507,15 @@ height = rect.height;
      const w = 50;
      const h = 42;
      
-     ctx.drawImage(
-         ringImg,
-         hook.x - w / 2,
-         hook.y - h / 2 + 8,
-         w,
-         h
-     );
+     if (ringImg.complete && ringImg.naturalWidth > 0) {
+       ctx.drawImage(
+           ringImg,
+           hook.x - w / 2,
+           hook.y - h / 2 + 8,
+           w,
+           h
+       );
+     }
    
    }
    
@@ -516,13 +523,15 @@ height = rect.height;
    // x grows right/left by CARD_W/2, y grows downward by CARD_H.
    function drawCardFace() {
    
-     ctx.drawImage(
-         cardImg,
-         -CARD_W / 2,
-         0,
-         CARD_W,
-         CARD_H
-     );
+     if (cardImg.complete && cardImg.naturalWidth > 0) {
+       ctx.drawImage(
+           cardImg,
+           -CARD_W / 2,
+           0,
+           CARD_W,
+           CARD_H
+       );
+     }
    
    }
    
