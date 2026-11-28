@@ -4,7 +4,6 @@ import './hero.css'
 import Elias from '@/components/ui/elias-author-hero'
 import AsciiRwyBackground from '@/components/ui/ascii-rwy-background'
 import Skiper39 from '@/components/ui/skiper39'
-import LiveCursorBuilderIntro from '@/components/ui/live-cursor-builder-intro'
 
 declare global {
   interface Window {
@@ -27,10 +26,10 @@ function ImmszkyyHeroApp() {
     window.addEventListener('immszkyy:intro-done', onIntroDone, { once: true })
 
     const safetyTimer = window.setTimeout(() => {
-      if (window.__introFinished || !document.getElementById('live-cursor-intro-root')) {
+      if (window.__introFinished || !document.getElementById('intro')) {
         setIntroDone(true)
       }
-    }, 4800)
+    }, 2400)
 
     return () => {
       window.removeEventListener('immszkyy:intro-done', onIntroDone)
@@ -166,16 +165,8 @@ function ImmszkyyHeroApp() {
       ]}
       skipSplash={true}
       started={introDone}
+      enableCursorBuild={true}
     />
-  )
-}
-
-const introRootEl = document.getElementById('live-cursor-intro-root')
-if (introRootEl) {
-  createRoot(introRootEl).render(
-    <StrictMode>
-      <LiveCursorBuilderIntro />
-    </StrictMode>
   )
 }
 

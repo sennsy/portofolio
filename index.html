@@ -44,7 +44,63 @@
     
     </div>
 
-    <div id="live-cursor-intro-root"></div>
+    <div id="intro" aria-label="Loading immszky">
+
+        <div class="nothing-lockup" aria-label="immszky">
+            <span class="nothing-word nothing-word-left" aria-hidden="true">IMMS</span>
+
+            <span class="nothing-emblem" aria-hidden="true">
+                <img
+                    class="intro-logo-frame intro-logo-invert is-active"
+                    src="./assets/logo-hitam.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                    fetchpriority="high"
+                >
+                <img
+                    class="intro-logo-frame intro-logo-chrome"
+                    src="./assets/logo-card.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                >
+                <img
+                    class="intro-logo-frame"
+                    src="./assets/logo.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                >
+                <img
+                    class="intro-logo-frame intro-logo-framed"
+                    src="./assets/Logo-navbar.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                >
+                <img
+                    id="intro-logo"
+                    class="intro-logo-frame"
+                    src="./assets/intro-logo.webp"
+                    alt="Z"
+                    width="140"
+                    height="140"
+                    decoding="async"
+                    fetchpriority="high"
+                >
+            </span>
+
+            <span class="nothing-word nothing-word-right" aria-hidden="true">KY</span>
+        </div>
+
+        <div id="loading-number">0</div>
+
+    </div>
     
 <nav class="navbar sticky-navbar">
 
@@ -466,6 +522,107 @@
 </section>
 
 
+
+<script>
+(() => {
+    const intro = document.getElementById("intro");
+    const number = document.getElementById("loading-number");
+    const navbarLogo = document.getElementById("navbar-logo");
+
+    if (!intro || !number) {
+        window.__introFinished = true;
+        document.body.classList.remove("intro-active");
+        window.dispatchEvent(new Event("immszkyy:intro-done"));
+        return;
+    }
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lockup = intro.querySelector(".nothing-lockup");
+    const logoFrames = Array.from(intro.querySelectorAll(".intro-logo-frame"));
+    const LOADER_MS = prefersReduced ? 160 : 1280;
+    const SPLIT_AT = prefersReduced ? 0 : 0.16;
+    const HOLD_MS = prefersReduced ? 50 : 140;
+    const EXIT_MS = prefersReduced ? 120 : 260;
+    const startTime = performance.now();
+    let lastPct = -1;
+    let isOpened = false;
+    let activeLogoIdx = 0;
+    let lastSwapStep = -1;
+
+    function setActiveLogo(idx) {
+        if (!logoFrames.length) return;
+        const safeIdx = ((idx % logoFrames.length) + logoFrames.length) % logoFrames.length;
+        if (safeIdx === activeLogoIdx) return;
+        logoFrames[activeLogoIdx].classList.remove("is-active");
+        logoFrames[safeIdx].classList.add("is-active");
+        activeLogoIdx = safeIdx;
+    }
+
+    function easeOutQuart(t) {
+        return 1 - Math.pow(1 - t, 4);
+    }
+
+    function finishIntro() {
+        window.__introFinished = true;
+        document.body.classList.remove("intro-active");
+
+        if (navbarLogo) {
+            navbarLogo.classList.add("logo-glow");
+            setTimeout(() => navbarLogo.classList.remove("logo-glow"), 700);
+        }
+
+        intro.remove();
+        window.dispatchEvent(new Event("immszkyy:intro-done"));
+    }
+
+    function tickLoader(now) {
+        const raw = Math.min(1, (now - startTime) / LOADER_MS);
+        const eased = prefersReduced ? raw : (raw * 0.45 + easeOutQuart(raw) * 0.55);
+        const pct = Math.min(100, Math.round(eased * 100));
+
+        if (!isOpened && raw >= SPLIT_AT) {
+            isOpened = true;
+            lockup?.classList.add("is-open");
+        }
+
+        if (isOpened && !prefersReduced && logoFrames.length > 1) {
+            const openProgress = Math.min(1, (raw - SPLIT_AT) / (1 - SPLIT_AT));
+            const totalSwaps = logoFrames.length + 1;
+            const stepIdx = Math.min(totalSwaps, Math.floor(openProgress * (totalSwaps + 0.5)));
+            if (stepIdx !== lastSwapStep) {
+                lastSwapStep = stepIdx;
+                const targetIdx = stepIdx >= totalSwaps ? logoFrames.length - 1 : stepIdx % logoFrames.length;
+                setActiveLogo(targetIdx);
+            }
+        }
+
+        if (pct !== lastPct) {
+            lastPct = pct;
+            number.textContent = String(pct);
+        }
+
+        if (raw < 1) {
+            requestAnimationFrame(tickLoader);
+        } else {
+            number.textContent = "100";
+            if (logoFrames.length) setActiveLogo(logoFrames.length - 1);
+            setTimeout(() => {
+                intro.classList.add("intro-exit");
+                setTimeout(finishIntro, EXIT_MS);
+            }, HOLD_MS);
+        }
+    }
+
+    requestAnimationFrame(() => {
+        intro.classList.add("intro-ready");
+        if (prefersReduced && logoFrames.length) {
+            lockup?.classList.add("is-open");
+            setActiveLogo(logoFrames.length - 1);
+        }
+        requestAnimationFrame(tickLoader);
+    });
+})();
+</script>
 
     <div class="bottom-vignette"></div>
 </body>

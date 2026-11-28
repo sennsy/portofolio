@@ -38,6 +38,7 @@ import {
   SunglassesGazeEyes,
   type SunglassesEyeSpec,
 } from '@/components/ui/fuzzy-gaze-footer'
+import LiveCursorPageBuilder from '@/components/ui/live-cursor-builder-intro'
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ')
@@ -129,6 +130,7 @@ export interface EliasProps {
   socialLinks?: EliasSocialLink[]
   skipSplash?: boolean
   started?: boolean
+  enableCursorBuild?: boolean
   className?: string
 }
 
@@ -558,7 +560,10 @@ function TopNav({
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
       transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
     >
-      <div className="ea-pill-nav mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-6 rounded-full px-5 sm:px-8 lg:h-[64px] lg:px-10">
+      <div
+        data-build-slot="nav"
+        className="ea-pill-nav mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-6 rounded-full px-5 sm:px-8 lg:h-[64px] lg:px-10"
+      >
         {/* Zone 1: Real Immszkyy Logo + Brand */}
         <a
           href={brand.href ?? '#hero'}
@@ -791,7 +796,7 @@ function HardcoverBookCarousel({
       className="flex flex-col gap-3"
       initial={{ opacity: 0, y: 20 }}
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-      transition={{ duration: 0.7, delay: prefersReduced ? 0 : 0.42, ease: EASE_OUT_EXPO }}
+      transition={{ duration: 0.62, delay: prefersReduced ? 0 : 0.08, ease: EASE_OUT_EXPO }}
     >
       {/* Top quiet metadata bar aligned to folio width */}
       <div className="flex w-full max-w-[276px] items-center justify-between gap-3">
@@ -1024,7 +1029,7 @@ function StudioLetterPad({
       onClick={handleNextNote}
       initial={{ opacity: 0, y: 22 }}
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
-      transition={{ duration: 0.72, delay: prefersReduced ? 0 : 0.48, ease: EASE_OUT_EXPO }}
+      transition={{ duration: 0.62, delay: prefersReduced ? 0 : 0.08, ease: EASE_OUT_EXPO }}
       className="ea-letter-paper relative w-full max-w-[316px] rounded-[24px] p-5 text-white transition-transform duration-300 hover:-translate-y-0.5"
     >
       {/* Top letterhead + monochrome stamp */}
@@ -1190,6 +1195,7 @@ export function Elias({
   socialLinks = DEFAULT_SOCIAL,
   skipSplash = false,
   started: startedProp = true,
+  enableCursorBuild = false,
   className,
 }: EliasProps) {
   const prefersReduced = useReducedMotion()
@@ -1201,8 +1207,16 @@ export function Elias({
   const [splashDone, setSplashDone] = useState(skipSplash)
   const [cursorLabel, setCursorLabel] = useState<string | null>(null)
   const [cursorPressed, setCursorPressed] = useState(false)
+  const [buildStage, setBuildStage] = useState<number>(() =>
+    enableCursorBuild ? 0 : 5
+  )
 
   const started = skipSplash ? startedProp : splashDone && startedProp
+  const useStagedBuild = enableCursorBuild && !prefersReduced
+  const navReady = started && (!useStagedBuild || buildStage >= 1)
+  const wordmarkReady = started && (!useStagedBuild || buildStage >= 2)
+  const portraitReady = started && (!useStagedBuild || buildStage >= 3)
+  const columnsReady = started && (!useStagedBuild || buildStage >= 4)
 
   // Subtle pointer parallax for the cut-out portrait
   const mouseNX = useMotionValue(0)
@@ -1295,12 +1309,21 @@ export function Elias({
             pressed={cursorPressed}
           />
 
+          {/* Smooth Real-DOM Collaborative Live Cursor Builder (runs right after #intro finishes) */}
+          {enableCursorBuild && (
+            <LiveCursorPageBuilder
+              active={started}
+              containerRef={sectionRef}
+              onStageChange={setBuildStage}
+            />
+          )}
+
           {/* Floating Dark Pill Navigation (matches Immszkyy sticky navbar) */}
           <TopNav
             brand={brand}
             navLinks={navLinks}
             navCta={navCta}
-            started={started}
+            started={navReady}
           />
 
           {/* Main Editorial Stage */}
@@ -1308,6 +1331,7 @@ export function Elias({
             {/* Giant Editorial Name Backdrop: IMMS solid white + ZKYY hollow outline */}
             <div
               ref={nameBackdropRef}
+              data-build-slot="wordmark"
               aria-label={`${name.first} ${name.last}`}
               className="pointer-events-none relative z-10 flex w-full flex-col items-center justify-center pt-1 sm:pt-2"
             >
@@ -1315,14 +1339,14 @@ export function Elias({
                 <DisplayWord
                   text={name.first}
                   variant="solid"
-                  delayBase={0.05}
-                  started={started}
+                  delayBase={useStagedBuild ? 0.02 : 0.05}
+                  started={wordmarkReady}
                 />
                 <DisplayWord
                   text={name.last}
                   variant="hollow"
-                  delayBase={0.22}
-                  started={started}
+                  delayBase={useStagedBuild ? 0.14 : 0.22}
+                  started={wordmarkReady}
                 />
               </h1>
             </div>
@@ -1330,6 +1354,7 @@ export function Elias({
             {/* Cut-out Portrait Centerpiece — Overlapping giant type with soft dark rim fade */}
             <div className="pointer-events-none relative mx-auto -mt-5 flex w-full justify-center lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:mt-0">
               <m.div
+                data-build-slot="portrait"
                 style={
                   prefersReduced || !isFinePointer
                     ? undefined
@@ -1339,15 +1364,15 @@ export function Elias({
                   prefersReduced ? { opacity: 0 } : { opacity: 0, y: 42, scale: 0.97 }
                 }
                 animate={
-                  started
+                  portraitReady
                     ? { opacity: 1, y: 0, scale: 1 }
                     : prefersReduced
                       ? { opacity: 0 }
                       : { opacity: 0, y: 42, scale: 0.97 }
                 }
                 transition={{
-                  duration: prefersReduced ? 0.25 : 0.9,
-                  delay: prefersReduced ? 0 : 0.24,
+                  duration: prefersReduced ? 0.25 : 0.85,
+                  delay: prefersReduced || useStagedBuild ? 0 : 0.24,
                   ease: EASE_OUT_EXPO,
                 }}
                 className="relative flex items-end justify-center"
@@ -1378,7 +1403,7 @@ export function Elias({
                   {portraitEyes && portraitEyes.length > 0 && (
                     <SunglassesGazeEyes
                       eyes={portraitEyes}
-                      active={started}
+                      active={portraitReady}
                       reducedMotion={prefersReduced ?? false}
                     />
                   )}
@@ -1396,15 +1421,15 @@ export function Elias({
                   text={name.first}
                   variant="outline"
                   strokeColor="rgba(255, 255, 255, 0.34)"
-                  delayBase={0.05}
-                  started={started}
+                  delayBase={useStagedBuild ? 0.02 : 0.05}
+                  started={wordmarkReady}
                 />
                 <DisplayWord
                   text={name.last}
                   variant="outline"
                   strokeColor="rgba(255, 255, 255, 0.34)"
-                  delayBase={0.22}
-                  started={started}
+                  delayBase={useStagedBuild ? 0.14 : 0.22}
+                  started={wordmarkReady}
                 />
               </div>
             </div>
@@ -1412,13 +1437,13 @@ export function Elias({
             {/* Bottom Split Editorial Columns (Left: Intro + 3D Folio | Right: Dark Glass Brief + Socials) */}
             <div className="relative z-30 mt-5 grid w-full grid-cols-1 items-end gap-8 lg:mt-auto lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,330px)] lg:gap-6">
               {/* Left Column: Intro Copy + 3D Dark Folio Showcase */}
-              <div className="flex flex-col gap-6">
+              <div data-build-slot="left-col" className="flex flex-col gap-6">
                 <div className="space-y-3">
                   {/* Quiet unboxed roles metadata */}
                   <m.div
                     initial={{ opacity: 0, y: 12 }}
-                    animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                    transition={{ ...revealTransition, delay: prefersReduced ? 0 : 0.22 }}
+                    animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+                    transition={{ ...revealTransition, delay: prefersReduced || useStagedBuild ? 0 : 0.22 }}
                     className="flex flex-wrap items-center gap-2 ea-mono text-[11px] tracking-[0.09em] uppercase text-[#a8a8a8]"
                   >
                     {intro.roles.map((role, idx) => (
@@ -1437,15 +1462,15 @@ export function Elias({
                           className="block"
                           initial={prefersReduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
                           animate={
-                            started
+                            columnsReady
                               ? { y: '0%', opacity: 1 }
                               : prefersReduced
                                 ? { opacity: 0 }
                                 : { y: '105%', opacity: 0 }
                           }
                           transition={{
-                            duration: prefersReduced ? 0.2 : 0.65,
-                            delay: prefersReduced ? 0 : 0.28 + idx * 0.06,
+                            duration: prefersReduced ? 0.2 : 0.62,
+                            delay: prefersReduced ? 0 : (useStagedBuild ? 0.04 : 0.28) + idx * 0.05,
                             ease: EASE_OUT_EXPO,
                           }}
                         >
@@ -1457,8 +1482,8 @@ export function Elias({
 
                   <m.p
                     initial={{ opacity: 0, y: 14 }}
-                    animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                    transition={{ ...revealTransition, delay: prefersReduced ? 0 : 0.38 }}
+                    animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                    transition={{ ...revealTransition, delay: prefersReduced ? 0 : useStagedBuild ? 0.12 : 0.38 }}
                     className="max-w-[34ch] text-[14px] leading-[1.65] text-[#bdbdbd]"
                   >
                     {intro.description}
@@ -1469,7 +1494,7 @@ export function Elias({
                 <HardcoverBookCarousel
                   books={books}
                   bookCard={bookCard}
-                  started={started}
+                  started={columnsReady}
                 />
               </div>
 
@@ -1477,14 +1502,14 @@ export function Elias({
               <div className="hidden lg:block" aria-hidden="true" />
 
               {/* Right Column: Dark-Glass Studio Brief + Social Links */}
-              <div className="flex flex-col items-start gap-5 lg:items-end">
-                <StudioLetterPad letter={letter} started={started} />
+              <div data-build-slot="right-col" className="flex flex-col items-start gap-5 lg:items-end">
+                <StudioLetterPad letter={letter} started={columnsReady} />
 
                 {/* Action & Social Links */}
                 <m.div
                   initial={{ opacity: 0, y: 14 }}
-                  animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-                  transition={{ ...revealTransition, delay: prefersReduced ? 0 : 0.56 }}
+                  animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+                  transition={{ ...revealTransition, delay: prefersReduced ? 0 : useStagedBuild ? 0.16 : 0.56 }}
                   className="flex w-full max-w-[316px] items-center justify-between gap-2 border-t border-white/10 pt-3.5"
                 >
                   <div className="flex items-center gap-3">

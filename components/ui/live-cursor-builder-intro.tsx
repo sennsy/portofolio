@@ -1,7 +1,13 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, domAnimation, LazyMotion, m, useReducedMotion } from 'motion/react'
+import {
+  AnimatePresence,
+  domAnimation,
+  LazyMotion,
+  m,
+  useReducedMotion,
+} from 'motion/react'
 import {
   Cursor,
   CursorBody,
@@ -10,469 +16,633 @@ import {
   CursorPointer,
 } from '@/components/ui/cursor'
 
-interface CollaboratorTrack {
+type SlotKey = 'nav' | 'wordmark' | 'portrait' | 'left-col' | 'right-col'
+
+interface RectBox {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+interface CursorPose {
+  x: number
+  y: number
+  opacity: number
+  scale: number
+  message: string
+  clicking: boolean
+}
+
+interface CollaboratorConfig {
   id: string
   name: string
+  color: string
   pointerClass: string
   bodyClass: string
   mobileHidden?: boolean
-  messages: [string, string, string]
-  desktopWaypoints: Array<{ left: string; top: string }>
-  mobileWaypoints: Array<{ left: string; top: string }>
 }
 
-const COLLABORATORS: CollaboratorTrack[] = [
+const COLLABORATORS: CollaboratorConfig[] = [
   {
     id: 'immszkyy',
     name: '@immszkyy',
-    pointerClass: 'text-emerald-400 drop-shadow-[0_2px_8px_rgba(16,185,129,0.55)]',
+    color: '#34d399',
+    pointerClass: 'text-emerald-400 drop-shadow-[0_2px_10px_rgba(52,211,153,0.55)]',
     bodyClass:
-      'bg-emerald-950/95 text-emerald-200 border border-emerald-400/35 shadow-[0_10px_28px_rgba(0,0,0,0.48)]',
-    messages: [
-      'Set header IMMSZKYY...',
-      'Atur posisi hero & portrait',
-      'Sip, website siap dibuka!',
-    ],
-    desktopWaypoints: [
-      { left: '18%', top: '17%' },
-      { left: '46%', top: '23%' },
-      { left: '53%', top: '42%' },
-      { left: '49%', top: '31%' },
-    ],
-    mobileWaypoints: [
-      { left: '14%', top: '16%' },
-      { left: '42%', top: '24%' },
-      { left: '34%', top: '40%' },
-      { left: '38%', top: '28%' },
-    ],
+      'bg-[#0a1914]/92 text-emerald-200 border border-emerald-400/35 backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.5)]',
   },
   {
     id: 'nadia',
     name: '@nadia.ui',
-    pointerClass: 'text-sky-400 drop-shadow-[0_2px_8px_rgba(56,189,248,0.55)]',
+    color: '#38bdf8',
+    pointerClass: 'text-sky-400 drop-shadow-[0_2px_10px_rgba(56,189,248,0.55)]',
     bodyClass:
-      'bg-sky-950/95 text-sky-200 border border-sky-400/35 shadow-[0_10px_28px_rgba(0,0,0,0.48)]',
-    messages: [
-      'Rapihin navbar & grid...',
-      'Sinkronkan kartu layanan',
-      'Layout sudah rapi!',
-    ],
-    desktopWaypoints: [
-      { left: '72%', top: '11%' },
-      { left: '22%', top: '56%' },
-      { left: '16%', top: '72%' },
-      { left: '24%', top: '64%' },
-    ],
-    mobileWaypoints: [
-      { left: '54%', top: '11%' },
-      { left: '18%', top: '63%' },
-      { left: '16%', top: '71%' },
-      { left: '22%', top: '66%' },
-    ],
-  },
-  {
-    id: 'klien',
-    name: '@klien.id',
-    pointerClass: 'text-rose-400 drop-shadow-[0_2px_8px_rgba(251,113,133,0.55)]',
-    bodyClass:
-      'bg-rose-950/95 text-rose-200 border border-rose-400/35 shadow-[0_10px_28px_rgba(0,0,0,0.48)]',
-    messages: [
-      'Cek warna dark mode-nya?',
-      'Kontrasnya pas banget!',
-      'Gas launch sekarang!',
-    ],
-    desktopWaypoints: [
-      { left: '78%', top: '54%' },
-      { left: '68%', top: '66%' },
-      { left: '73%', top: '76%' },
-      { left: '70%', top: '68%' },
-    ],
-    mobileWaypoints: [
-      { left: '46%', top: '50%' },
-      { left: '44%', top: '76%' },
-      { left: '42%', top: '80%' },
-      { left: '44%', top: '75%' },
-    ],
+      'bg-[#0a1520]/92 text-sky-200 border border-sky-400/35 backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.5)]',
   },
   {
     id: 'rafa',
     name: '@rafa.art',
-    pointerClass: 'text-amber-400 drop-shadow-[0_2px_8px_rgba(251,191,36,0.55)]',
+    color: '#fbbf24',
+    pointerClass: 'text-amber-400 drop-shadow-[0_2px_10px_rgba(251,191,36,0.55)]',
     bodyClass:
-      'bg-amber-950/95 text-amber-200 border border-amber-400/35 shadow-[0_10px_28px_rgba(0,0,0,0.48)]',
+      'bg-[#1c1508]/92 text-amber-200 border border-amber-400/35 backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.5)]',
     mobileHidden: true,
-    messages: [
-      'Tambahin efek visual...',
-      'Portofolio & mata siap',
-      'Live preview aktif!',
-    ],
-    desktopWaypoints: [
-      { left: '34%', top: '76%' },
-      { left: '56%', top: '56%' },
-      { left: '61%', top: '34%' },
-      { left: '58%', top: '44%' },
-    ],
-    mobileWaypoints: [
-      { left: '20%', top: '78%' },
-      { left: '50%', top: '54%' },
-      { left: '44%', top: '38%' },
-      { left: '46%', top: '46%' },
-    ],
+  },
+  {
+    id: 'klien',
+    name: '@klien.id',
+    color: '#fb7185',
+    pointerClass: 'text-rose-400 drop-shadow-[0_2px_10px_rgba(251,113,133,0.55)]',
+    bodyClass:
+      'bg-[#1e0c12]/92 text-rose-200 border border-rose-400/35 backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.5)]',
   },
 ]
 
-const EASE_STUDIO: [number, number, number, number] = [0.22, 1, 0.36, 1]
+interface Segment {
+  t0: number
+  t1: number
+  from: [number, number]
+  ctrl: [number, number]
+  to: [number, number]
+  message: string
+  clickAt?: number
+}
 
-function FrameHandles({ color }: { color: string }) {
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+}
+
+function quadBezier(
+  t: number,
+  p0: [number, number],
+  p1: [number, number],
+  p2: [number, number]
+): [number, number] {
+  const u = 1 - t
+  return [
+    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
+    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
+  ]
+}
+
+function evalTrack(
+  elapsed: number,
+  segments: Segment[],
+  exitStart: number,
+  exitEnd: number
+): CursorPose {
+  if (!segments.length) {
+    return { x: -120, y: -120, opacity: 0, scale: 0.9, message: '', clicking: false }
+  }
+
+  const first = segments[0]
+  if (elapsed < first.t0) {
+    return {
+      x: first.from[0],
+      y: first.from[1],
+      opacity: 0,
+      scale: 0.88,
+      message: first.message,
+      clicking: false,
+    }
+  }
+
+  let activeSeg = segments[segments.length - 1]
+  for (let i = 0; i < segments.length; i++) {
+    if (elapsed <= segments[i].t1) {
+      activeSeg = segments[i]
+      break
+    }
+  }
+
+  const rawT =
+    activeSeg.t1 > activeSeg.t0
+      ? Math.max(0, Math.min(1, (elapsed - activeSeg.t0) / (activeSeg.t1 - activeSeg.t0)))
+      : 1
+  const eased = easeInOutCubic(rawT)
+  const [x, y] = quadBezier(eased, activeSeg.from, activeSeg.ctrl, activeSeg.to)
+
+  // Smooth fade-in on entry & fade-out on exit
+  const enterAlpha = Math.min(1, (elapsed - first.t0) / 220)
+  const exitAlpha =
+    elapsed > exitStart
+      ? Math.max(0, 1 - (elapsed - exitStart) / Math.max(1, exitEnd - exitStart))
+      : 1
+  const opacity = enterAlpha * exitAlpha
+
+  const clicking =
+    activeSeg.clickAt !== undefined &&
+    elapsed >= activeSeg.clickAt &&
+    elapsed <= activeSeg.clickAt + 170
+
+  return {
+    x,
+    y,
+    opacity,
+    scale: clicking ? 0.9 : 1,
+    message: activeSeg.message,
+    clicking,
+  }
+}
+
+function measureSlotRects(container: HTMLElement): Partial<Record<SlotKey, RectBox>> {
+  const cRect = container.getBoundingClientRect()
+  const keys: SlotKey[] = ['nav', 'wordmark', 'portrait', 'left-col', 'right-col']
+  const out: Partial<Record<SlotKey, RectBox>> = {}
+  for (const key of keys) {
+    const el = container.querySelector<HTMLElement>(`[data-build-slot="${key}"]`)
+    if (!el) continue
+    const r = el.getBoundingClientRect()
+    if (r.width > 0 && r.height > 0) {
+      out[key] = {
+        left: r.left - cRect.left,
+        top: r.top - cRect.top,
+        width: r.width,
+        height: r.height,
+      }
+    }
+  }
+  return out
+}
+
+function SelectionMarquee({
+  rect,
+  color,
+  label,
+}: {
+  rect: RectBox
+  color: string
+  label: string
+}) {
   return (
-    <>
+    <m.div
+      initial={{ opacity: 0, scale: 0.985 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 1.006 }}
+      transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      className="pointer-events-none absolute rounded-[14px]"
+      style={{
+        left: rect.left - 6,
+        top: rect.top - 6,
+        width: rect.width + 12,
+        height: rect.height + 12,
+        border: `1.25px solid ${color}`,
+        boxShadow: `0 0 0 1px rgba(0,0,0,0.35), inset 0 0 28px ${color}14`,
+      }}
+    >
+      {/* Crisp Figma-style corner handles */}
+      {[
+        '-top-[4px] -left-[4px]',
+        '-top-[4px] -right-[4px]',
+        '-bottom-[4px] -left-[4px]',
+        '-bottom-[4px] -right-[4px]',
+      ].map((pos) => (
+        <span
+          key={pos}
+          aria-hidden="true"
+          className={`absolute ${pos} h-[7px] w-[7px] rounded-[1.5px] bg-[#121214]`}
+          style={{ border: `1.5px solid ${color}` }}
+        />
+      ))}
       <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-1 -left-1 h-2 w-2 border bg-[#111113]"
-        style={{ borderColor: color }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-1 -right-1 h-2 w-2 border bg-[#111113]"
-        style={{ borderColor: color }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1 -left-1 h-2 w-2 border bg-[#111113]"
-        style={{ borderColor: color }}
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1 -right-1 h-2 w-2 border bg-[#111113]"
-        style={{ borderColor: color }}
-      />
-    </>
+        className="absolute -top-5 left-1.5 rounded px-1.5 py-0.5 font-mono text-[9.5px] font-medium tracking-[0.04em] text-[#0d0d0f] whitespace-nowrap"
+        style={{ backgroundColor: color }}
+      >
+        {label}
+      </span>
+    </m.div>
   )
 }
 
-export interface LiveCursorBuilderIntroProps {
+export interface LiveCursorPageBuilderProps {
+  active: boolean
+  containerRef: React.RefObject<HTMLElement | null>
+  onStageChange: (stage: number) => void
   onComplete?: () => void
 }
 
-export function LiveCursorBuilderIntro({ onComplete }: LiveCursorBuilderIntroProps) {
+/**
+ * Smooth 60fps collaborative live-cursor builder that assembles the REAL Hero DOM
+ * elements directly in place right after the IMMS [logo] KY intro finishes —
+ * curved Bézier arcs, live click ripples, precision selection frames, zero hard cuts.
+ */
+export function LiveCursorPageBuilder({
+  active,
+  containerRef,
+  onStageChange,
+  onComplete,
+}: LiveCursorPageBuilderProps) {
   const prefersReduced = useReducedMotion()
-  const [phase, setPhase] = useState<0 | 1 | 2 | 3>(0)
-  const [exiting, setExiting] = useState(false)
-  const [dismissed, setDismissed] = useState(false)
-  const [isMobile, setIsMobile] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 768 : false
-  )
-  const finishedRef = useRef(false)
+  const [done, setDone] = useState(false)
+  const [isMobile, setIsMobile] = useState(false)
+  const [poses, setPoses] = useState<Record<string, CursorPose>>({})
+  const [activeMarquees, setActiveMarquees] = useState<
+    Array<{ key: SlotKey; rect: RectBox; color: string; label: string }>
+  >([])
+  const [ripples, setRipples] = useState<Array<{ id: string; x: number; y: number; color: string }>>([])
 
-  const finishIntro = useCallback(() => {
+  const stageSentRef = useRef(0)
+  const finishedRef = useRef(false)
+  const firedRipplesRef = useRef<Set<string>>(new Set())
+
+  const emitStage = useCallback(
+    (next: number) => {
+      if (next > stageSentRef.current) {
+        stageSentRef.current = next
+        onStageChange(next)
+      }
+    },
+    [onStageChange]
+  )
+
+  const finishImmediately = useCallback(() => {
     if (finishedRef.current) return
     finishedRef.current = true
-    ;(window as Window & { __introFinished?: boolean }).__introFinished = true
-    document.body.classList.remove('intro-active')
-    window.dispatchEvent(new Event('immszkyy:intro-done'))
-    setExiting(true)
-
-    const exitDelay = prefersReduced ? 120 : 480
-    window.setTimeout(() => {
-      onComplete?.()
-      setDismissed(true)
-    }, exitDelay)
-  }, [onComplete, prefersReduced])
+    emitStage(5)
+    setActiveMarquees([])
+    setDone(true)
+    onComplete?.()
+  }, [emitStage, onComplete])
 
   useEffect(() => {
-    const onResize = () => setIsMobile(window.innerWidth < 768)
-    window.addEventListener('resize', onResize, { passive: true })
-    return () => window.removeEventListener('resize', onResize)
-  }, [])
-
-  useEffect(() => {
-    document.body.classList.add('intro-active')
+    if (!active || finishedRef.current) return
 
     if (prefersReduced) {
-      const t = window.setTimeout(finishIntro, 420)
-      return () => window.clearTimeout(t)
+      finishImmediately()
+      return
     }
 
-    const t1 = window.setTimeout(() => setPhase(1), 750)
-    const t2 = window.setTimeout(() => setPhase(2), 1800)
-    const t3 = window.setTimeout(() => setPhase(3), 2850)
-    const tDone = window.setTimeout(finishIntro, 3700)
+    const container = containerRef.current
+    if (!container) {
+      finishImmediately()
+      return
+    }
+
+    const mobile = window.innerWidth < 768
+    setIsMobile(mobile)
+
+    // Measure actual live Hero slot rectangles (keep cursor labels comfortably inside viewport)
+    const cw = container.clientWidth || window.innerWidth
+    const ch = container.clientHeight || window.innerHeight
+    const clampX = (val: number) => Math.max(18, Math.min(cw - (mobile ? 172 : 210), val))
+    const clampY = (val: number) => Math.max(22, Math.min(ch - 72, val))
+
+    const rects = measureSlotRects(container)
+
+    const navR = rects.nav ?? { left: cw * 0.06, top: 20, width: cw * 0.88, height: 62 }
+    const wordR = rects.wordmark ?? { left: cw * 0.08, top: 108, width: cw * 0.84, height: mobile ? 96 : 190 }
+    const portR = rects.portrait ?? { left: cw * 0.34, top: mobile ? 200 : 210, width: cw * 0.32, height: mobile ? 360 : 580 }
+    const leftR = rects['left-col'] ?? { left: cw * 0.05, top: ch * 0.45, width: 320, height: 360 }
+    const rightR = rects['right-col'] ?? { left: cw * 0.72, top: ch * 0.56, width: 310, height: 290 }
+
+    // Smooth curved Bézier trajectories for each collaborator cursor (total duration: 3.55s)
+    const tracks: Record<string, { segments: Segment[]; exitStart: number; exitEnd: number }> = {
+      nadia: {
+        exitStart: 3000,
+        exitEnd: 3500,
+        segments: [
+          {
+            t0: 0,
+            t1: 560,
+            from: [-30, 88],
+            ctrl: [cw * 0.16, 26],
+            to: [clampX(navR.left + navR.width * (mobile ? 0.32 : 0.28)), clampY(navR.top + navR.height * 0.58)],
+            message: 'Pasang navbar...',
+            clickAt: 420,
+          },
+          {
+            t0: 560,
+            t1: 1580,
+            from: [clampX(navR.left + navR.width * (mobile ? 0.32 : 0.28)), clampY(navR.top + navR.height * 0.58)],
+            ctrl: [clampX(cw * 0.14), clampY(ch * 0.36)],
+            to: [clampX(leftR.left + leftR.width * (mobile ? 0.24 : 0.48)), clampY(leftR.top + (mobile ? 48 : 88))],
+            message: 'Susun layanan & brief',
+            clickAt: 1460,
+          },
+          {
+            t0: 1580,
+            t1: 2700,
+            from: [clampX(leftR.left + leftR.width * (mobile ? 0.24 : 0.48)), clampY(leftR.top + (mobile ? 48 : 88))],
+            ctrl: [clampX(leftR.left + 90), clampY(leftR.top + 190)],
+            to: [clampX(leftR.left + leftR.width * (mobile ? 0.3 : 0.58)), clampY(leftR.top + (mobile ? 95 : 220))],
+            message: 'Layout rapi!',
+          },
+          {
+            t0: 2700,
+            t1: 3500,
+            from: [clampX(leftR.left + leftR.width * (mobile ? 0.3 : 0.58)), clampY(leftR.top + (mobile ? 95 : 220))],
+            ctrl: [cw * 0.08, ch * 0.72],
+            to: [-60, ch * 0.78],
+            message: 'Siap!',
+          },
+        ],
+      },
+      immszkyy: {
+        exitStart: 3050,
+        exitEnd: 3550,
+        segments: [
+          {
+            t0: 260,
+            t1: 920,
+            from: [cw + 30, 140],
+            ctrl: [clampX(cw * 0.62), clampY(wordR.top + 16)],
+            to: [clampX(wordR.left + wordR.width * (mobile ? 0.34 : 0.44)), clampY(wordR.top + wordR.height * 0.54)],
+            message: 'Drop judul IMMSZKYY',
+            clickAt: 780,
+          },
+          {
+            t0: 920,
+            t1: 1740,
+            from: [clampX(wordR.left + wordR.width * (mobile ? 0.34 : 0.44)), clampY(wordR.top + wordR.height * 0.54)],
+            ctrl: [clampX(portR.left + portR.width * 0.24), clampY(portR.top + 38)],
+            to: [clampX(portR.left + portR.width * (mobile ? 0.42 : 0.16)), clampY(portR.top + portR.height * (mobile ? 0.22 : 0.18))],
+            message: 'Pasang portrait & mata',
+            clickAt: 1300,
+          },
+          {
+            t0: 1740,
+            t1: 2760,
+            from: [clampX(portR.left + portR.width * (mobile ? 0.42 : 0.16)), clampY(portR.top + portR.height * (mobile ? 0.22 : 0.18))],
+            ctrl: [clampX(wordR.left + wordR.width * 0.5), clampY(wordR.top + wordR.height * 0.72)],
+            to: [clampX(wordR.left + wordR.width * (mobile ? 0.38 : 0.58)), clampY(wordR.top + wordR.height * 0.84)],
+            message: 'Clean, siap dipakai!',
+          },
+          {
+            t0: 2760,
+            t1: 3550,
+            from: [clampX(wordR.left + wordR.width * (mobile ? 0.38 : 0.58)), clampY(wordR.top + wordR.height * 0.84)],
+            ctrl: [cw * 0.74, 88],
+            to: [cw + 60, 40],
+            message: 'Live!',
+          },
+        ],
+      },
+      rafa: {
+        exitStart: 2950,
+        exitEnd: 3450,
+        segments: [
+          {
+            t0: 620,
+            t1: 1380,
+            from: [cw * 0.56, ch + 40],
+            ctrl: [clampX(portR.left + portR.width * 0.82), clampY(portR.top + portR.height * 0.78)],
+            to: [clampX(portR.left + portR.width * 0.76), clampY(portR.top + portR.height * 0.62)],
+            message: 'Fine-tune lighting...',
+            clickAt: 1240,
+          },
+          {
+            t0: 1380,
+            t1: 2660,
+            from: [clampX(portR.left + portR.width * 0.76), clampY(portR.top + portR.height * 0.62)],
+            ctrl: [clampX(portR.left + portR.width * 0.86), clampY(portR.top + portR.height * 0.54)],
+            to: [clampX(portR.left + portR.width * 0.78), clampY(portR.top + portR.height * 0.68)],
+            message: 'Kontras mantap!',
+          },
+          {
+            t0: 2660,
+            t1: 3450,
+            from: [clampX(portR.left + portR.width * 0.78), clampY(portR.top + portR.height * 0.68)],
+            ctrl: [cw * 0.66, ch * 0.88],
+            to: [cw * 0.74, ch + 50],
+            message: 'Done!',
+          },
+        ],
+      },
+      klien: {
+        exitStart: 3020,
+        exitEnd: 3520,
+        segments: [
+          {
+            t0: 960,
+            t1: 1840,
+            from: [cw + 30, ch * 0.68],
+            ctrl: [clampX(rightR.left + rightR.width * 0.7), clampY(rightR.top + 36)],
+            to: [clampX(rightR.left + rightR.width * (mobile ? 0.35 : 0.26)), clampY(rightR.top + (mobile ? 38 : 76))],
+            message: 'Cek catatan studio...',
+            clickAt: 1740,
+          },
+          {
+            t0: 1840,
+            t1: 2780,
+            from: [clampX(rightR.left + rightR.width * (mobile ? 0.35 : 0.26)), clampY(rightR.top + (mobile ? 38 : 76))],
+            ctrl: [clampX(rightR.left + 80), clampY(rightR.top + 140)],
+            to: [clampX(rightR.left + rightR.width * (mobile ? 0.38 : 0.36)), clampY(rightR.top + (mobile ? 88 : 160))],
+            message: 'Keren banget, gas!',
+          },
+          {
+            t0: 2780,
+            t1: 3520,
+            from: [clampX(rightR.left + rightR.width * (mobile ? 0.38 : 0.36)), clampY(rightR.top + (mobile ? 88 : 160))],
+            ctrl: [cw * 0.9, ch * 0.72],
+            to: [cw + 70, ch * 0.82],
+            message: 'Publish!',
+          },
+        ],
+      },
+    }
+
+    const startTime = performance.now()
+    let rafId = 0
+
+    // Allow users who start scrolling immediately to skip smoothly
+    const onUserScroll = () => {
+      if (window.scrollY > 40) finishImmediately()
+    }
+    window.addEventListener('scroll', onUserScroll, { passive: true })
+
+    const tick = (now: number) => {
+      if (finishedRef.current) return
+      const elapsed = now - startTime
+
+      // Progressive real-DOM hero slot reveals timed to cursor arrival!
+      if (elapsed >= 360) emitStage(1) // Navbar snaps in right as @nadia.ui clicks
+      if (elapsed >= 740) emitStage(2) // IMMSZKYY rises right as @immszkyy sweeps wordmark
+      if (elapsed >= 1220) emitStage(3) // Portrait + eyes glide in as @immszkyy & @rafa.art place it
+      if (elapsed >= 1640) emitStage(4) // Left folio & right brief settle cleanly into place
+
+      // Dynamic selection marquees around the ACTUAL real DOM elements while being built
+      const nextMarquees: Array<{ key: SlotKey; rect: RectBox; color: string; label: string }> = []
+      if (elapsed >= 320 && elapsed <= 1020 && rects.nav) {
+        nextMarquees.push({ key: 'nav', rect: rects.nav, color: '#38bdf8', label: 'Navbar' })
+      }
+      if (elapsed >= 680 && elapsed <= 1520 && rects.wordmark) {
+        nextMarquees.push({
+          key: 'wordmark',
+          rect: rects.wordmark,
+          color: '#34d399',
+          label: 'Display · IMMSZKYY',
+        })
+      }
+      if (elapsed >= 1160 && elapsed <= 2120 && rects.portrait) {
+        nextMarquees.push({
+          key: 'portrait',
+          rect: rects.portrait,
+          color: '#fbbf24',
+          label: 'Portrait · Subject',
+        })
+      }
+      if (elapsed >= 1460 && elapsed <= 2460 && rects['left-col']) {
+        nextMarquees.push({
+          key: 'left-col',
+          rect: rects['left-col'],
+          color: '#38bdf8',
+          label: 'Layanan · Folio',
+        })
+      }
+      if (!mobile && elapsed >= 1680 && elapsed <= 2580 && rects['right-col']) {
+        nextMarquees.push({
+          key: 'right-col',
+          rect: rects['right-col'],
+          color: '#fb7185',
+          label: 'Studio Brief',
+        })
+      }
+      setActiveMarquees(nextMarquees)
+
+      // Evaluate smooth Bézier cursor positions + trigger click ripples once per click
+      const nextPoses: Record<string, CursorPose> = {}
+      const newRipples: Array<{ id: string; x: number; y: number; color: string }> = []
+
+      for (const collab of COLLABORATORS) {
+        if (mobile && collab.mobileHidden) continue
+        const track = tracks[collab.id]
+        const pose = evalTrack(elapsed, track.segments, track.exitStart, track.exitEnd)
+        nextPoses[collab.id] = pose
+
+        if (pose.clicking) {
+          const rippleKey = `${collab.id}-${pose.message}`
+          if (!firedRipplesRef.current.has(rippleKey)) {
+            firedRipplesRef.current.add(rippleKey)
+            newRipples.push({
+              id: rippleKey,
+              x: pose.x,
+              y: pose.y,
+              color: collab.color,
+            })
+          }
+        }
+      }
+
+      setPoses(nextPoses)
+      if (newRipples.length) {
+        setRipples((prev) => [...prev.slice(-4), ...newRipples])
+      }
+
+      if (elapsed >= 3580) {
+        finishImmediately()
+        return
+      }
+
+      rafId = requestAnimationFrame(tick)
+    }
+
+    rafId = requestAnimationFrame(tick)
 
     return () => {
-      window.clearTimeout(t1)
-      window.clearTimeout(t2)
-      window.clearTimeout(t3)
-      window.clearTimeout(tDone)
+      cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onUserScroll)
     }
-  }, [finishIntro, prefersReduced])
+  }, [active, containerRef, emitStage, finishImmediately, prefersReduced])
 
-  if (dismissed) return null
+  if (!active || done) return null
 
-  const activeCollaborators = isMobile
+  const visibleCollaborators = isMobile
     ? COLLABORATORS.filter((c) => !c.mobileHidden)
     : COLLABORATORS
 
-  const msgIdx = phase >= 3 ? 2 : phase >= 2 ? 1 : 0
-  const progressPct = phase === 0 ? 24 : phase === 1 ? 56 : phase === 2 ? 84 : 100
-
   return (
     <LazyMotion features={domAnimation}>
-      <AnimatePresence>
-        {!dismissed && (
-          <m.div
-            id="live-cursor-intro"
-            role="dialog"
-            aria-label="Membangun tampilan website Immszkyy"
-            initial={{ opacity: 1 }}
-            animate={
-              exiting
-                ? { opacity: 0, scale: 1.015 }
-                : { opacity: 1, scale: 1 }
-            }
-            transition={{ duration: prefersReduced ? 0.14 : 0.46, ease: EASE_STUDIO }}
-            className="fixed inset-0 z-[9999] flex flex-col justify-between overflow-hidden bg-[#0e0e10] text-white select-none"
-            style={{
-              backgroundImage:
-                'linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px)',
-              backgroundSize: '36px 36px',
-            }}
-          >
-            {/* Subtle vignette */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(255,255,255,0.05)_0%,rgba(10,10,12,0.72)_74%,#08080a_100%)]"
+      <div
+        id="live-cursor-builder-overlay"
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-[45] overflow-hidden select-none"
+      >
+        {/* Live Figma-like Selection Marquees locked directly onto the REAL Hero elements */}
+        <AnimatePresence>
+          {activeMarquees.map((mq) => (
+            <SelectionMarquee
+              key={mq.key}
+              rect={mq.rect}
+              color={mq.color}
+              label={mq.label}
             />
+          ))}
+        </AnimatePresence>
 
-            {/* Assembling Blueprint Canvas matching the real Hero layout */}
-            <div className="relative z-10 mx-auto flex h-full w-full max-w-[1440px] flex-col justify-between px-4 pt-7 pb-6 sm:px-[5%] sm:pt-8 sm:pb-8">
-              {/* 1. Floating Pill Navbar Blueprint */}
-              <m.div
-                initial={{ opacity: 0, y: -16, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                transition={{ duration: 0.52, ease: EASE_STUDIO }}
-                className="relative mx-auto flex h-[56px] w-full max-w-[1440px] items-center justify-between rounded-full border border-sky-400/45 bg-white/[0.04] px-5 backdrop-blur-md sm:h-[62px] sm:px-8"
-              >
-                <FrameHandles color="#38bdf8" />
-                <span className="pointer-events-none absolute -top-5 left-4 font-mono text-[10px] tracking-[0.06em] text-sky-300/90">
-                  Navbar · Pill
-                </span>
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src="./assets/Logo-navbar.webp"
-                    alt=""
-                    width={26}
-                    height={26}
-                    className="h-6 w-6 rounded-[5px] object-contain opacity-90"
-                  />
-                  <span className="text-[13px] font-bold tracking-[-0.02em] text-white/90">
-                    IMMSZKYY
-                  </span>
-                </div>
-                <div className="hidden items-center gap-7 text-[12px] text-white/45 md:flex">
-                  <span className="text-white/90">Home</span>
-                  <span>Portofolio</span>
-                  <span>Prices</span>
-                  <span>Order</span>
-                </div>
-                <span className="rounded-full bg-white/90 px-4 py-1.5 text-[11px] font-semibold text-[#111111]">
-                  Order Now ↗
-                </span>
-              </m.div>
+        {/* Subtle click-snap rings at exact cursor drop points */}
+        {ripples.map((rp) => (
+          <m.span
+            key={rp.id}
+            initial={{ opacity: 0.85, scale: 0.35 }}
+            animate={{ opacity: 0, scale: 2.3 }}
+            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              left: rp.x,
+              top: rp.y,
+              border: `1.5px solid ${rp.color}`,
+            }}
+          />
+        ))}
 
-              {/* 2. Giant IMMS (solid white) + ZKYY (hollow outline) Blueprint */}
-              <m.div
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                animate={
-                  phase >= 1
-                    ? { opacity: 1, y: 0, scale: 1 }
-                    : { opacity: 0.22, y: 12, scale: 0.98 }
-                }
-                transition={{ duration: 0.58, ease: EASE_STUDIO }}
-                className="relative mx-auto mt-3 w-full max-w-[1120px] rounded-xl border border-dashed border-emerald-400/50 bg-emerald-500/[0.03] px-3 py-3 sm:mt-4 sm:py-5"
-              >
-                <FrameHandles color="#34d399" />
-                <span className="pointer-events-none absolute -top-5 left-3 font-mono text-[10px] tracking-[0.06em] text-emerald-300/90">
-                  Hero Display · IMMSZKYY
-                </span>
-                <div
-                  className="flex flex-wrap items-baseline justify-center gap-x-[0.04em] text-center font-extrabold tracking-[-0.05em] leading-[0.86]"
-                  style={{
-                    fontFamily: "'Poppins', 'Inter', sans-serif",
-                    fontSize: 'clamp(3.3rem, 13.5vw, 11.4rem)',
-                  }}
-                >
-                  <span className="text-white">IMMS</span>
-                  <span
-                    style={{
-                      color: 'rgba(255,255,255,0.05)',
-                      WebkitTextStroke: '1.8px rgba(255,255,255,0.78)',
-                    }}
-                  >
-                    ZKYY
-                  </span>
-                </div>
-              </m.div>
-
-              {/* 3. Lower 3-Column Studio Blueprint (Folio + Portrait + Brief) */}
-              <div className="relative mt-auto grid w-full grid-cols-1 items-end gap-4 pt-4 md:grid-cols-[minmax(220px,300px)_1fr_minmax(220px,300px)] md:gap-6">
-                {/* Left Service Card Wireframe */}
-                <m.div
-                  initial={{ opacity: 0, x: -24 }}
-                  animate={
-                    phase >= 1
-                      ? { opacity: 1, x: 0 }
-                      : { opacity: 0, x: -24 }
-                  }
-                  transition={{ duration: 0.55, ease: EASE_STUDIO }}
-                  className="relative hidden rounded-[20px] border border-sky-400/35 bg-white/[0.03] p-4 backdrop-blur-sm md:block"
-                >
-                  <FrameHandles color="#38bdf8" />
-                  <p className="font-mono text-[10px] tracking-[0.08em] text-white/45 uppercase">
-                    Layanan · 01/04
-                  </p>
-                  <p className="mt-1.5 text-[15px] font-bold text-white/90">
-                    Desain visual modern &amp; kreatif.
-                  </p>
-                  <div className="mt-3 h-[92px] overflow-hidden rounded-[12px] border border-white/10 bg-black/40">
-                    <img
-                      src="./assets/poster-produk1.webp"
-                      alt=""
-                      width={240}
-                      height={92}
-                      className="h-full w-full object-cover opacity-80"
-                    />
-                  </div>
-                </m.div>
-
-                {/* Center Subject Portrait Frame */}
-                <m.div
-                  initial={{ opacity: 0, y: 34, scale: 0.94 }}
-                  animate={
-                    phase >= 2
-                      ? { opacity: 1, y: 0, scale: 1 }
-                      : { opacity: 0.14, y: 20, scale: 0.96 }
-                  }
-                  transition={{ duration: 0.62, ease: EASE_STUDIO }}
-                  className="relative mx-auto flex h-[250px] w-[200px] items-end justify-center overflow-hidden rounded-[22px] border border-amber-400/45 bg-gradient-to-b from-white/[0.04] to-transparent sm:h-[310px] sm:w-[250px] md:h-[340px] md:w-[270px]"
-                >
-                  <FrameHandles color="#fbbf24" />
-                  <span className="pointer-events-none absolute top-2.5 left-3 font-mono text-[10px] text-amber-300/90">
-                    Subject · Eyes Active
-                  </span>
-                  <img
-                    src="./assets/hero-portrait.webp"
-                    alt=""
-                    width={270}
-                    height={340}
-                    className="h-[92%] w-auto object-contain object-bottom opacity-90"
-                    style={{
-                      WebkitMaskImage:
-                        'linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)',
-                      maskImage:
-                        'linear-gradient(to bottom, #000 0%, #000 84%, transparent 100%)',
-                    }}
-                  />
-                </m.div>
-
-                {/* Right Studio Brief Frame */}
-                <m.div
-                  initial={{ opacity: 0, x: 24 }}
-                  animate={
-                    phase >= 2
-                      ? { opacity: 1, x: 0 }
-                      : { opacity: 0, x: 24 }
-                  }
-                  transition={{ duration: 0.55, ease: EASE_STUDIO }}
-                  className="relative hidden rounded-[20px] border border-rose-400/40 bg-white/[0.03] p-4 backdrop-blur-sm md:block"
-                >
-                  <FrameHandles color="#fb7185" />
-                  <div className="flex items-center justify-between font-mono text-[10px] text-white/50">
-                    <span>CATATAN STUDIO</span>
-                    <span className="border border-white/25 px-1.5 py-0.5 text-[9px] text-white/85">
-                      OPEN ORDER
-                    </span>
-                  </div>
-                  <p className="mt-2 text-[13px] leading-relaxed text-white/75">
-                    Menyiapkan portofolio, paket harga, dan studio brief untuk Anda...
-                  </p>
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                    <m.div
-                      className="h-full rounded-full bg-white"
-                      initial={{ width: '12%' }}
-                      animate={{ width: `${progressPct}%` }}
-                      transition={{ duration: 0.5, ease: EASE_STUDIO }}
-                    />
-                  </div>
-                </m.div>
-              </div>
-
-              {/* Bottom Progress Strip + Clean Skip Action */}
-              <div className="relative z-20 mt-4 flex items-center justify-between gap-4 border-t border-white/10 pt-3">
-                <div className="flex items-center gap-3 font-mono text-[11px] text-white/65 tabular-nums">
-                  <span>Membangun halaman</span>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-white">{progressPct}%</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={finishIntro}
-                  className="cursor-pointer rounded-full border border-white/20 bg-white/[0.06] px-4 py-1.5 text-[12px] font-medium text-white/90 transition-colors hover:bg-white hover:text-[#111111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                >
-                  Lewati
-                </button>
-              </div>
-            </div>
-
-            {/* Animated Fake Live Collaborator Cursors Layer */}
+        {/* Curved-path Fake Live Collaborator Cursors */}
+        {visibleCollaborators.map((collab) => {
+          const pose = poses[collab.id]
+          if (!pose || pose.opacity <= 0.01) return null
+          return (
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
+              key={collab.id}
+              className="pointer-events-none absolute top-0 left-0 will-change-transform"
+              style={{
+                transform: `translate3d(${pose.x}px, ${pose.y}px, 0) scale(${pose.scale})`,
+                opacity: pose.opacity,
+              }}
             >
-              {activeCollaborators.map((collab) => {
-                const points = isMobile
-                  ? collab.mobileWaypoints
-                  : collab.desktopWaypoints
-                const target = points[Math.min(phase, points.length - 1)]
-
-                return (
-                  <m.div
-                    key={collab.id}
-                    className="absolute"
-                    initial={{
-                      left: points[0].left,
-                      top: points[0].top,
-                      opacity: 0,
-                      scale: 0.9,
-                    }}
-                    animate={{
-                      left: target.left,
-                      top: target.top,
-                      opacity: 1,
-                      scale: 1,
-                    }}
-                    transition={{
-                      duration: prefersReduced ? 0.15 : 0.85,
-                      ease: EASE_STUDIO,
-                    }}
-                  >
-                    <Cursor>
-                      <CursorPointer className={collab.pointerClass} />
-                      <CursorBody className={collab.bodyClass}>
-                        <CursorName className="font-semibold tracking-[-0.01em]">
-                          {collab.name}
-                        </CursorName>
-                        <CursorMessage>{collab.messages[msgIdx]}</CursorMessage>
-                      </CursorBody>
-                    </Cursor>
-                  </m.div>
-                )
-              })}
+              <Cursor>
+                <CursorPointer className={collab.pointerClass} />
+                <CursorBody className={collab.bodyClass}>
+                  <CursorName className="font-semibold tracking-[-0.01em]">
+                    {collab.name}
+                  </CursorName>
+                  <CursorMessage>{pose.message}</CursorMessage>
+                </CursorBody>
+              </Cursor>
             </div>
-          </m.div>
-        )}
-      </AnimatePresence>
+          )
+        })}
+
+        {/* Quiet bottom-right skip control while cursors finish assembling */}
+        <button
+          type="button"
+          onClick={finishImmediately}
+          className="pointer-events-auto fixed right-5 bottom-5 z-[60] cursor-pointer rounded-full border border-white/15 bg-[#121214]/85 px-3.5 py-1.5 font-mono text-[11px] text-white/80 backdrop-blur-md transition-colors hover:bg-white hover:text-[#111111]"
+        >
+          Lewati ↗
+        </button>
+      </div>
     </LazyMotion>
   )
 }
 
-export default LiveCursorBuilderIntro
+export default LiveCursorPageBuilder
