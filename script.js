@@ -453,7 +453,12 @@ if (isFinePointer) {
     }
 
     document.addEventListener("mousemove", (e) => {
-        const inHero = Boolean(e.target && e.target.closest && e.target.closest('[data-slot="elias"]'));
+        const eliasEl = document.querySelector('[data-slot="elias"]');
+        let inHero = Boolean(e.target && e.target.closest && e.target.closest('[data-slot="elias"]'));
+        if (!inHero && eliasEl) {
+            const r = eliasEl.getBoundingClientRect();
+            inHero = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        }
         document.body.classList.toggle("in-elias-hero", inHero);
 
         targetX = e.clientX;

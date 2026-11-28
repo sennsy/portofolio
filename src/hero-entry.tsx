@@ -2,6 +2,9 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './hero.css'
 import Elias from '@/components/ui/elias-author-hero'
+import AsciiRwyBackground from '@/components/ui/ascii-rwy-background'
+import Skiper39 from '@/components/ui/skiper39'
+import LiveCursorBuilderIntro from '@/components/ui/live-cursor-builder-intro'
 
 declare global {
   interface Window {
@@ -24,10 +27,10 @@ function ImmszkyyHeroApp() {
     window.addEventListener('immszkyy:intro-done', onIntroDone, { once: true })
 
     const safetyTimer = window.setTimeout(() => {
-      if (window.__introFinished || !document.getElementById('intro')) {
+      if (window.__introFinished || !document.getElementById('live-cursor-intro-root')) {
         setIntroDone(true)
       }
-    }, 2200)
+    }, 4800)
 
     return () => {
       window.removeEventListener('immszkyy:intro-done', onIntroDone)
@@ -167,11 +170,38 @@ function ImmszkyyHeroApp() {
   )
 }
 
+const introRootEl = document.getElementById('live-cursor-intro-root')
+if (introRootEl) {
+  createRoot(introRootEl).render(
+    <StrictMode>
+      <LiveCursorBuilderIntro />
+    </StrictMode>
+  )
+}
+
+const asciiRootEl = document.getElementById('ascii-bg-root')
+if (asciiRootEl) {
+  createRoot(asciiRootEl).render(
+    <StrictMode>
+      <AsciiRwyBackground text="IMMSZKYY" />
+    </StrictMode>
+  )
+}
+
 const rootEl = document.getElementById('elias-hero-root')
 if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
       <ImmszkyyHeroApp />
+    </StrictMode>
+  )
+}
+
+const crowdRootEl = document.getElementById('skiper39-root')
+if (crowdRootEl) {
+  createRoot(crowdRootEl).render(
+    <StrictMode>
+      <Skiper39 />
     </StrictMode>
   )
 }

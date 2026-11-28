@@ -1120,16 +1120,25 @@ function InkCursor({
 
     const onMove = (e: PointerEvent) => {
       const rect = el.getBoundingClientRect()
+      const inside =
+        e.clientX >= rect.left &&
+        e.clientX <= rect.right &&
+        e.clientY >= rect.top &&
+        e.clientY <= rect.bottom
+      if (!inside) {
+        setVisible(false)
+        return
+      }
       x.set(e.clientX - rect.left)
       y.set(e.clientY - rect.top)
       setVisible(true)
     }
     const onLeave = () => setVisible(false)
 
-    el.addEventListener('pointermove', onMove, { passive: true })
+    window.addEventListener('pointermove', onMove, { passive: true })
     el.addEventListener('pointerleave', onLeave)
     return () => {
-      el.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointermove', onMove)
       el.removeEventListener('pointerleave', onLeave)
     }
   }, [containerRef, active, x, y])
@@ -1144,15 +1153,15 @@ function InkCursor({
       className={cn(
         'pointer-events-none absolute top-0 left-0 z-50 hidden md:flex items-center justify-center rounded-full -translate-x-1/2 -translate-y-1/2',
         expanded
-          ? 'bg-white text-[#111111] shadow-[0_8px_24px_rgba(0,0,0,0.45)]'
-          : 'border border-white/85 bg-white/15 mix-blend-difference'
+          ? 'bg-white text-[#111111] shadow-[0_10px_28px_rgba(0,0,0,0.45)]'
+          : 'border-[1.5px] border-white/70 bg-white/[0.06] backdrop-blur-[1px]'
       )}
       style={{ x: smoothX, y: smoothY }}
       animate={{
         opacity: visible ? 1 : 0,
         width: expanded ? 68 : 22,
         height: expanded ? 68 : 22,
-        scale: pressed ? 0.88 : 1,
+        scale: pressed ? 0.84 : 1,
       }}
       transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
     >
@@ -1186,6 +1195,7 @@ export function Elias({
   const prefersReduced = useReducedMotion()
   const isFinePointer = useFinePointer()
   const sectionRef = useRef<HTMLElement | null>(null)
+  const nameBackdropRef = useRef<HTMLDivElement | null>(null)
   const styleId = useId()
 
   const [splashDone, setSplashDone] = useState(skipSplash)
@@ -1206,15 +1216,39 @@ export function Elias({
     damping: 22,
   })
 
-  const handlePointerMove = useCallback(
-    (e: ReactPointerEvent<HTMLElement>) => {
+  const updatePointer = useCallback(
+    (clientX: number, clientY: number) => {
       if (prefersReduced || !isFinePointer) return
-      const rect = e.currentTarget.getBoundingClientRect()
+      const el = sectionRef.current
+      if (!el) return
+      const rect = el.getBoundingClientRect()
       if (!rect.width || !rect.height) return
-      mouseNX.set((e.clientX - rect.left) / rect.width - 0.5)
-      mouseNY.set((e.clientY - rect.top) / rect.height - 0.5)
+      const inside =
+        clientX >= rect.left &&
+        clientX <= rect.right &&
+        clientY >= rect.top &&
+        clientY <= rect.bottom
+
+      if (!inside) return
+
+      mouseNX.set((clientX - rect.left) / rect.width - 0.5)
+      mouseNY.set((clientY - rect.top) / rect.height - 0.5)
     },
     [prefersReduced, isFinePointer, mouseNX, mouseNY]
+  )
+
+  useEffect(() => {
+    if (prefersReduced || !isFinePointer) return
+    const onWinMove = (e: PointerEvent) => updatePointer(e.clientX, e.clientY)
+    window.addEventListener('pointermove', onWinMove, { passive: true })
+    return () => window.removeEventListener('pointermove', onWinMove)
+  }, [prefersReduced, isFinePointer, updatePointer])
+
+  const handlePointerMove = useCallback(
+    (e: ReactPointerEvent<HTMLElement>) => {
+      updatePointer(e.clientX, e.clientY)
+    },
+    [updatePointer]
   )
 
   const handlePointerLeave = useCallback(() => {
@@ -1249,11 +1283,11 @@ export function Elias({
           onPointerDown={() => setCursorPressed(true)}
           onPointerUp={() => setCursorPressed(false)}
           className={cn(
-            'relative flex min-h-svh w-full flex-col justify-between',
+            'relative flex min-h-svh w-full flex-col justify-between overflow-x-clip',
             className
           )}
         >
-          {/* Scoped Monochrome Spotlight Cursor */}
+          {/* Scoped Monochrome Pointer Dot (Foreground, z-50 — sits in front of portrait) */}
           <InkCursor
             containerRef={sectionRef}
             active={isFinePointer}
@@ -1271,8 +1305,9 @@ export function Elias({
 
           {/* Main Editorial Stage */}
           <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pt-5 pb-8 sm:px-[5%] lg:pt-6 lg:pb-10">
-            {/* Giant Editorial Name Backdrop (Full-Width Spanning Type) */}
+            {/* Giant Editorial Name Backdrop: IMMS solid white + ZKYY hollow outline */}
             <div
+              ref={nameBackdropRef}
               aria-label={`${name.first} ${name.last}`}
               className="pointer-events-none relative z-10 flex w-full flex-col items-center justify-center pt-1 sm:pt-2"
             >
