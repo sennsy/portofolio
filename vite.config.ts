@@ -1,4 +1,6 @@
 import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -22,7 +24,12 @@ function copyStaticAssets() {
 }
 
 export default defineConfig({
-  plugins: [copyStaticAssets()],
+  plugins: [react(), tailwindcss(), copyStaticAssets()],
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, '.'),
+    },
+  },
   build: {
     assetsInlineLimit: 4096,
   },

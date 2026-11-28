@@ -309,19 +309,26 @@ function updateLayoutMetrics() {
 updateLayoutMetrics();
 window.addEventListener("resize", updateLayoutMetrics, { passive: true });
 window.addEventListener("load", updateLayoutMetrics, { passive: true });
+window.addEventListener("immszkyy:intro-done", updateLayoutMetrics, { passive: true });
+setTimeout(updateLayoutMetrics, 350);
 
 let scrollRafPending = false;
 function onScrollFrame() {
     scrollRafPending = false;
     const scrollY = window.scrollY;
 
-    // 1. Sticky Navbar visibility
+    // 1. Sticky Navbar visibility (only after scrolling past the Elias hero)
     if (stickyNavbar) {
-        if (scrollY > 120) {
+        const heroEl = document.getElementById("hero");
+        const heroThreshold = heroEl
+            ? Math.max(460, heroEl.offsetHeight - 160)
+            : Math.max(460, window.innerHeight * 0.78);
+
+        if (scrollY > heroThreshold) {
             stickyNavbar.classList.remove("hide");
             stickyNavbar.classList.add("show");
             clearTimeout(hideTimer);
-            hideTimer = setTimeout(() => stickyNavbar.classList.add("hide"), 1200);
+            hideTimer = setTimeout(() => stickyNavbar.classList.add("hide"), 1400);
         } else {
             clearTimeout(hideTimer);
             stickyNavbar.classList.remove("show", "hide");
@@ -446,12 +453,15 @@ if (isFinePointer) {
     }
 
     document.addEventListener("mousemove", (e) => {
+        const inHero = Boolean(e.target && e.target.closest && e.target.closest('[data-slot="elias"]'));
+        document.body.classList.toggle("in-elias-hero", inHero);
+
         targetX = e.clientX;
         targetY = e.clientY;
         if (cursorDot) {
             cursorDot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
         }
-        if (!pointerRafId) {
+        if (!inHero && !pointerRafId) {
             pointerRafId = requestAnimationFrame(animatePointer);
         }
     }, { passive: true });

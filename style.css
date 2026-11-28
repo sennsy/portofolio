@@ -8,7 +8,7 @@
 /* RESET */
 /* ========================= */
 
-*{
+:where(*:not(#elias-hero-root):not(#elias-hero-root *)){
     margin:0;
     padding:0;
     box-sizing:border-box;
@@ -16,9 +16,23 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-    *{
+    *:not(#elias-hero-root):not(#elias-hero-root *){
         cursor:none !important;
     }
+}
+
+.elias-hero-section{
+    width:100%;
+    position:relative;
+    z-index:2;
+    margin-bottom:24px;
+}
+
+body.in-elias-hero .cursor-dot,
+body.in-elias-hero .cursor-ring,
+body.in-elias-hero .mouse-glow{
+    opacity:0 !important;
+    transition:opacity .15s ease;
 }
 
 html {
@@ -720,7 +734,7 @@ body::after{
 /* ========================= */
 
 .portfolio-section{
-    padding:10px 5%;
+    padding:48px 5% 10px;
 }
 
 .main-container{
@@ -2662,8 +2676,8 @@ body.intro-active .sticky-navbar{
 @media (hover: hover) and (pointer: fine) {
     html,
     body,
-    a,
-    button,
+    a:not(#elias-hero-root a),
+    button:not(#elias-hero-root button),
     input,
     textarea,
     select,
