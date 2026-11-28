@@ -33,6 +33,11 @@ import {
 } from 'motion/react'
 import type { Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, MenuIcon, XIcon } from 'lucide-react'
+import {
+  DEFAULT_SUNGLASSES_EYES,
+  SunglassesGazeEyes,
+  type SunglassesEyeSpec,
+} from '@/components/ui/fuzzy-gaze-footer'
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ')
@@ -97,6 +102,7 @@ export interface EliasProps {
     width?: number
     height?: number
   }
+  portraitEyes?: readonly SunglassesEyeSpec[]
   intro?: {
     roles: string[]
     headline: string[]
@@ -1167,6 +1173,7 @@ export function Elias({
   navCta = DEFAULT_NAV_CTA,
   name = DEFAULT_NAME,
   portrait = DEFAULT_PORTRAIT,
+  portraitEyes = DEFAULT_SUNGLASSES_EYES,
   intro = DEFAULT_INTRO,
   books = DEFAULT_BOOKS,
   bookCard = DEFAULT_BOOK_CARD,
@@ -1310,23 +1317,37 @@ export function Elias({
                 }}
                 className="relative flex items-end justify-center"
               >
-                <img
-                  src={portrait.src}
-                  alt={portrait.alt}
-                  width={portrait.width ?? 733}
-                  height={portrait.height ?? 1099}
-                  loading="eager"
-                  decoding="async"
-                  fetchPriority="high"
-                  referrerPolicy="no-referrer"
+                <div
+                  className="relative h-[clamp(330px,54vh,460px)] lg:h-[clamp(540px,81vh,780px)]"
                   style={{
-                    WebkitMaskImage:
-                      'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
-                    maskImage:
-                      'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+                    aspectRatio: `${portrait.width ?? 733} / ${portrait.height ?? 1099}`,
                   }}
-                  className="h-[clamp(330px,54vh,460px)] w-auto max-w-none select-none object-contain object-bottom drop-shadow-[0_0_48px_rgba(255,255,255,0.14)] lg:h-[clamp(540px,81vh,780px)]"
-                />
+                >
+                  <img
+                    src={portrait.src}
+                    alt={portrait.alt}
+                    width={portrait.width ?? 733}
+                    height={portrait.height ?? 1099}
+                    loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
+                    referrerPolicy="no-referrer"
+                    style={{
+                      WebkitMaskImage:
+                        'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+                      maskImage:
+                        'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+                    }}
+                    className="block h-full w-full select-none object-contain object-bottom drop-shadow-[0_0_48px_rgba(255,255,255,0.14)]"
+                  />
+                  {portraitEyes && portraitEyes.length > 0 && (
+                    <SunglassesGazeEyes
+                      eyes={portraitEyes}
+                      active={started}
+                      reducedMotion={prefersReduced ?? false}
+                    />
+                  )}
+                </div>
               </m.div>
             </div>
 
