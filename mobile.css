@@ -190,9 +190,13 @@ body *{
     =========================== */
 
     .nothing-lockup{
-        gap:4px;
-        font-size:clamp(34px, 11vw, 52px);
+        gap:0;
+        font-size:clamp(32px, 10.2vw, 48px);
         transform:translateY(-4vh);
+    }
+
+    .nothing-lockup.is-open .nothing-emblem{
+        margin:0 12px;
     }
 
     #loading-number{
@@ -989,12 +993,14 @@ body *{
     
     }
     
-    .contact-btn i{
+    .contact-btn i,
+    .contact-btn .contact-icon{
 
         font-size:var(--contact-icon-size);
-    
+        width:1em;
+        height:1em;
         margin-bottom:8px;
-    
+
     }
     
     .contact-btn span{

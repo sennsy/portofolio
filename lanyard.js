@@ -6,6 +6,10 @@
    viewport/visibility rAF pausing.
    ===================================================================== */
 
+import cardImgUrl from './assets/card.webp';
+import logoImgUrl from './assets/logo.webp';
+import ringImgUrl from './assets/ring.webp';
+
 const canvas = document.getElementById('lanyardCanvas');
 const ctx = canvas ? canvas.getContext('2d') : null;
 const containerEl = document.querySelector('.container');
@@ -14,15 +18,15 @@ const hint = document.getElementById('hint');
 
 const cardImg = new Image();
 cardImg.decoding = 'async';
-cardImg.src = './assets/card.webp';
+cardImg.src = cardImgUrl;
 
 const logoImg = new Image();
 logoImg.decoding = 'async';
-logoImg.src = './assets/logo.webp';
+logoImg.src = logoImgUrl;
 
 const ringImg = new Image();
 ringImg.decoding = 'async';
-ringImg.src = './assets/ring.webp';
+ringImg.src = ringImgUrl;
 
 /* ---------------------------------------------------------------------
    1. SETUP & CONFIG
@@ -483,3 +487,7 @@ window.startLanyard = function () {
   introStartTime = performance.now();
   resumeLoop();
 };
+
+if (window.__introFinished || !document.getElementById('intro')) {
+  window.startLanyard();
+}

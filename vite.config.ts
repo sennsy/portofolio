@@ -1,0 +1,29 @@
+import { defineConfig } from 'vite';
+import fs from 'node:fs';
+import path from 'node:path';
+
+function copyStaticAssets() {
+  return {
+    name: 'copy-static-assets',
+    closeBundle() {
+      const srcDir = path.resolve(__dirname, 'assets');
+      const outDir = path.resolve(__dirname, 'dist', 'assets');
+      if (!fs.existsSync(srcDir)) return;
+      fs.mkdirSync(outDir, { recursive: true });
+      for (const entry of fs.readdirSync(srcDir)) {
+        const srcPath = path.join(srcDir, entry);
+        const destPath = path.join(outDir, entry);
+        if (fs.statSync(srcPath).isFile()) {
+          fs.copyFileSync(srcPath, destPath);
+        }
+      }
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [copyStaticAssets()],
+  build: {
+    assetsInlineLimit: 4096,
+  },
+});
