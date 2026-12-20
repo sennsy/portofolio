@@ -35,6 +35,7 @@ import type { Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, MenuIcon, XIcon } from 'lucide-react'
 import LiveCursorPageBuilder from '@/components/ui/live-cursor-builder-intro'
 import { ParticleAgent, type ParticleAgentState } from '@/components/ui/particle-agent'
+import { SpidermanPortraitReveal } from '@/components/ui/spiderman-portrait-reveal'
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ')
@@ -1148,29 +1149,50 @@ function InkCursor({
   const expanded = Boolean(label)
 
   return (
-    <m.div
-      aria-hidden="true"
-      className={cn(
-        'pointer-events-none absolute top-0 left-0 z-50 hidden md:flex items-center justify-center rounded-full -translate-x-1/2 -translate-y-1/2',
-        expanded
-          ? 'bg-white text-[#111111] shadow-[0_10px_28px_rgba(0,0,0,0.45)]'
-          : 'border-[1.5px] border-white/70 bg-white/[0.06] backdrop-blur-[1px]'
-      )}
-      style={{ x: smoothX, y: smoothY }}
-      animate={{
-        opacity: visible ? 1 : 0,
-        width: expanded ? 68 : 22,
-        height: expanded ? 68 : 22,
-        scale: pressed ? 0.84 : 1,
-      }}
-      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
-    >
-      {expanded && (
-        <span className="ea-mono text-[10px] font-semibold tracking-[0.1em] uppercase">
-          {label}
-        </span>
-      )}
-    </m.div>
+    <>
+      {/* Subtle trailing monochrome ring (~2x cursor size) */}
+      <m.div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 z-50 hidden md:block rounded-full border border-white/75 -translate-x-1/2 -translate-y-1/2 mix-blend-difference"
+        style={{ x: smoothX, y: smoothY }}
+        animate={{
+          opacity: visible ? 1 : 0,
+          width: expanded ? 40 : 36,
+          height: expanded ? 40 : 36,
+          scale: pressed ? 0.85 : 1,
+        }}
+        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+      />
+
+      {/* Crisp small black-and-white arrow cursor locked directly to pointer */}
+      <m.div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 left-0 z-[51] hidden md:block drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]"
+        style={{ x, y }}
+        animate={{
+          opacity: visible ? 1 : 0,
+          scale: pressed ? 0.9 : 1,
+        }}
+        transition={{ duration: 0.12, ease: EASE_OUT_EXPO }}
+      >
+        <svg
+          width="16"
+          height="18"
+          viewBox="0 0 16 18"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          style={{ transform: 'translate(-1.5px, -1.5px)' }}
+        >
+          <path
+            d="M1.5 1.5L13.5 8.8L7.6 10.2L5.2 15.8L1.5 1.5Z"
+            fill="#FFFFFF"
+            stroke="#0A0A0C"
+            strokeWidth="1.3"
+            strokeLinejoin="round"
+          />
+        </svg>
+      </m.div>
+    </>
   )
 }
 
@@ -1455,22 +1477,13 @@ export function Elias({
                     }}
                     className="relative h-full w-full will-change-transform"
                   >
-                    <img
+                    <SpidermanPortraitReveal
                       src={portrait.src}
                       alt={portrait.alt}
                       width={portrait.width ?? 733}
                       height={portrait.height ?? 1099}
-                      loading="eager"
-                      decoding="async"
-                      fetchPriority="high"
-                      referrerPolicy="no-referrer"
-                      style={{
-                        WebkitMaskImage:
-                          'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
-                        maskImage:
-                          'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
-                      }}
-                      className="block h-full w-full select-none object-contain object-bottom drop-shadow-[0_0_48px_rgba(255,255,255,0.14)]"
+                      active={subjectRevealed}
+                      reducedMotion={prefersReduced ?? false}
                     />
                   </m.div>
 

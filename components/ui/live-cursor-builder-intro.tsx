@@ -51,47 +51,47 @@ const COLLABORATORS: CollaboratorConfig[] = [
     id: 'nadia',
     name: '@nadia.ui',
     role: 'Type',
-    color: '#38bdf8',
-    pointerClass: 'text-sky-400 drop-shadow-[0_2px_10px_rgba(56,189,248,0.5)]',
+    color: '#ffffff',
+    pointerClass: 'text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.3)]',
     bodyClass:
-      'bg-[#081520]/94 text-sky-100 border border-sky-400/40 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.52)]',
+      'bg-[#0a0a0c]/95 text-white border border-white/35 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
   },
   {
     id: 'immszkyy',
     name: '@immszkyy',
     role: 'Lead',
-    color: '#34d399',
-    pointerClass: 'text-emerald-400 drop-shadow-[0_2px_10px_rgba(52,211,153,0.5)]',
+    color: '#f5f5f5',
+    pointerClass: 'text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.35)]',
     bodyClass:
-      'bg-[#071913]/94 text-emerald-100 border border-emerald-400/40 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.52)]',
+      'bg-white text-[#0a0a0c] border border-white/80 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
   },
   {
     id: 'dika',
     name: '@dika.fx',
     role: 'Motion',
-    color: '#c084fc',
-    pointerClass: 'text-purple-400 drop-shadow-[0_2px_10px_rgba(192,132,252,0.5)]',
+    color: '#e5e5e5',
+    pointerClass: 'text-neutral-200 drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]',
     bodyClass:
-      'bg-[#170c22]/94 text-purple-100 border border-purple-400/40 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.52)]',
+      'bg-[#111114]/95 text-neutral-100 border border-white/30 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
   },
   {
     id: 'rafa',
     name: '@rafa.art',
     role: 'Zoom',
-    color: '#fbbf24',
-    pointerClass: 'text-amber-400 drop-shadow-[0_2px_10px_rgba(251,191,36,0.5)]',
+    color: '#d4d4d4',
+    pointerClass: 'text-neutral-300 drop-shadow-[0_2px_8px_rgba(255,255,255,0.22)]',
     bodyClass:
-      'bg-[#1c1406]/94 text-amber-100 border border-amber-400/40 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.52)]',
+      'bg-[#121215]/95 text-neutral-100 border border-white/28 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
     mobileHidden: true,
   },
   {
     id: 'klien',
     name: '@klien.id',
     role: 'Review',
-    color: '#fb7185',
-    pointerClass: 'text-rose-400 drop-shadow-[0_2px_10px_rgba(251,113,133,0.5)]',
+    color: '#e5e5e5',
+    pointerClass: 'text-neutral-200 drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]',
     bodyClass:
-      'bg-[#1e0b11]/94 text-rose-100 border border-rose-400/40 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.52)]',
+      'bg-[#0e0e11]/95 text-neutral-100 border border-white/30 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
     mobileHidden: true,
   },
 ]
@@ -935,10 +935,10 @@ export function LiveCursorPageBuilder({
         zoomReticleElRef.current.style.height = `${baseZoomRect.height + dh}px`
       }
       if (zoomHandleElRef.current) {
-        zoomHandleElRef.current.style.backgroundColor = isDraggingZoom ? '#fbbf24' : '#1c1406'
+        zoomHandleElRef.current.style.backgroundColor = isDraggingZoom ? '#ffffff' : '#0b0b0e'
         zoomHandleElRef.current.style.transform = isDraggingZoom ? 'scale(1.35)' : 'scale(1)'
         zoomHandleElRef.current.style.boxShadow = isDraggingZoom
-          ? '0 0 14px rgba(251, 191, 36, 0.85)'
+          ? '0 0 12px rgba(255, 255, 255, 0.7)'
           : 'none'
       }
       if (zoomBadgeElRef.current) {
@@ -957,7 +957,7 @@ export function LiveCursorPageBuilder({
         nextMarquees.push({
           key: 'nav',
           rect: rects.nav,
-          color: '#38bdf8',
+          color: '#e5e5e5',
           label: 'Navbar',
           dims: `${Math.round(rects.nav.width)} × ${Math.round(rects.nav.height)}`,
         })
@@ -966,7 +966,7 @@ export function LiveCursorPageBuilder({
         nextMarquees.push({
           key: 'wordmark',
           rect: rects.wordmark,
-          color: '#34d399',
+          color: '#ffffff',
           label: 'Display · IMMSZKYY',
           dims: 'Poppins 800',
         })
@@ -975,7 +975,7 @@ export function LiveCursorPageBuilder({
         nextMarquees.push({
           key: 'portrait',
           rect: rects.portrait,
-          color: '#c084fc',
+          color: '#d4d4d4',
           label: 'Particle Bust · Pre-Subject',
           dims: '34K WebGL',
         })
@@ -984,7 +984,7 @@ export function LiveCursorPageBuilder({
         nextMarquees.push({
           key: 'left-col',
           rect: rects['left-col'],
-          color: '#38bdf8',
+          color: '#e5e5e5',
           label: 'Copy · Live Typing',
         })
       }
@@ -992,7 +992,7 @@ export function LiveCursorPageBuilder({
         nextMarquees.push({
           key: 'right-col',
           rect: rects['right-col'],
-          color: '#fb7185',
+          color: '#ffffff',
           label: 'Studio Brief · Review',
         })
       }
@@ -1106,10 +1106,10 @@ export function LiveCursorPageBuilder({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.35 }}
-              className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-purple-400/30"
+              className="pointer-events-none absolute inset-y-0 w-px border-l border-dashed border-white/25"
               style={{ left: portraitCenterX }}
             >
-              <span className="absolute top-[118px] left-2 rounded bg-[#140d1d]/88 px-1.5 py-0.5 font-mono text-[9px] text-purple-200 border border-purple-400/30 whitespace-nowrap">
+              <span className="absolute top-[118px] left-2 rounded bg-[#0c0c0f]/90 px-1.5 py-0.5 font-mono text-[9px] text-white/80 border border-white/20 whitespace-nowrap">
                 axis 52%
               </span>
             </m.div>
@@ -1138,9 +1138,9 @@ export function LiveCursorPageBuilder({
               exit={{ opacity: 0, y: -6, scale: 0.97 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               style={{ left: typingCardPos.left, top: typingCardPos.top }}
-              className="pointer-events-none absolute w-[238px] rounded-xl border border-sky-400/45 bg-[#081520]/90 p-2.5 text-white shadow-[0_18px_42px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+              className="pointer-events-none absolute w-[238px] rounded-xl border border-white/30 bg-[#0b0b0e]/92 p-2.5 text-white shadow-[0_18px_42px_rgba(0,0,0,0.58)] backdrop-blur-xl"
             >
-              <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-sky-300/85">
+              <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-white/70">
                 <span className="inline-flex items-center gap-1">
                   <Type className="h-3 w-3" />
                   Live Typing
@@ -1163,13 +1163,13 @@ export function LiveCursorPageBuilder({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="pointer-events-none absolute rounded-xl border border-dashed border-amber-400/65"
+              className="pointer-events-none absolute rounded-xl border border-dashed border-white/45"
               style={{
                 left: zoomFrameRect.left,
                 top: zoomFrameRect.top,
                 width: zoomFrameRect.width,
                 height: zoomFrameRect.height,
-                boxShadow: 'inset 0 0 42px rgba(251, 191, 36, 0.08)',
+                boxShadow: 'inset 0 0 32px rgba(255, 255, 255, 0.05)',
               }}
             >
               {/* Static corner resize handles */}
@@ -1177,24 +1177,24 @@ export function LiveCursorPageBuilder({
                 <span
                   key={pos}
                   aria-hidden="true"
-                  className={`absolute ${pos} h-[9px] w-[9px] rounded-[2px] border-[1.5px] border-amber-400 bg-[#1c1406]`}
+                  className={`absolute ${pos} h-[9px] w-[9px] rounded-[2px] border-[1.5px] border-white/80 bg-[#0b0b0e]`}
                 />
               ))}
               {/* Active bottom-right drag handle grabbed by @rafa.art */}
               <span
                 ref={zoomHandleElRef}
                 aria-hidden="true"
-                className="absolute -right-[6px] -bottom-[6px] h-[11px] w-[11px] rounded-[2px] border-[1.75px] border-amber-300 bg-[#1c1406] transition-transform duration-150"
+                className="absolute -right-[6px] -bottom-[6px] h-[11px] w-[11px] rounded-[2px] border-[1.75px] border-white bg-[#0b0b0e] transition-transform duration-150"
               />
-              <div className="absolute -top-6 right-1 inline-flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-[#1c1406]/92 px-2.5 py-0.5 font-mono text-[10px] font-medium text-amber-200 backdrop-blur-md">
+              <div className="absolute -top-6 right-1 inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-[#0b0b0e]/92 px-2.5 py-0.5 font-mono text-[10px] font-medium text-white backdrop-blur-md">
                 <ZoomIn className="h-3 w-3" />
                 <span ref={zoomBadgeElRef}>100%</span>
-                {zoomLocked && <span className="text-emerald-300">· Locked</span>}
+                {zoomLocked && <span className="text-white/75">· Locked</span>}
               </div>
-              <span className="absolute top-[13%] -left-16 hidden rounded bg-[#1c1406]/85 px-1.5 py-0.5 font-mono text-[8.5px] text-amber-200/85 border border-amber-400/25 lg:inline-block">
+              <span className="absolute top-[13%] -left-16 hidden rounded bg-[#0b0b0e]/90 px-1.5 py-0.5 font-mono text-[8.5px] text-white/75 border border-white/20 lg:inline-block">
                 crown 13%
               </span>
-              <span className="absolute top-[47%] -left-14 hidden rounded bg-[#1c1406]/85 px-1.5 py-0.5 font-mono text-[8.5px] text-amber-200/85 border border-amber-400/25 lg:inline-block">
+              <span className="absolute top-[47%] -left-14 hidden rounded bg-[#0b0b0e]/90 px-1.5 py-0.5 font-mono text-[8.5px] text-white/75 border border-white/20 lg:inline-block">
                 chin 47%
               </span>
             </m.div>
@@ -1214,10 +1214,10 @@ export function LiveCursorPageBuilder({
             >
               <div className="mb-[8px] flex h-[24px] items-center justify-between border-b border-white/10 pb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white/65">
                 <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="h-3 w-3 text-purple-400" />
+                  <Sparkles className="h-3 w-3 text-white/85" />
                   Motion Preset
                 </span>
-                <span className="rounded bg-purple-500/20 px-1.5 py-0.5 text-[8.5px] text-purple-300">
+                <span className="rounded bg-white/12 px-1.5 py-0.5 text-[8.5px] text-white/90">
                   LIVE
                 </span>
               </div>
@@ -1229,14 +1229,14 @@ export function LiveCursorPageBuilder({
                       key={opt.id}
                       className={`flex h-[30px] items-center justify-between rounded-lg px-2.5 text-[11px] font-medium transition-all duration-200 ${
                         isActive
-                          ? 'bg-purple-500/28 text-white ring-1 ring-purple-400/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                          ? 'bg-white/18 text-white ring-1 ring-white/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]'
                           : 'bg-white/[0.03] text-white/55'
                       }`}
                     >
                       <span>{opt.label}</span>
                       <span className="inline-flex items-center gap-1 font-mono text-[8.5px] text-white/45">
                         {isActive ? (
-                          <Check className="h-3 w-3 text-purple-300" />
+                          <Check className="h-3 w-3 text-white" />
                         ) : (
                           opt.hint
                         )}
@@ -1252,12 +1252,12 @@ export function LiveCursorPageBuilder({
                 </span>
                 <span
                   className={`relative h-[16px] w-[30px] rounded-full transition-colors duration-250 ${
-                    smoothSnapOn ? 'bg-purple-500' : 'bg-white/15'
+                    smoothSnapOn ? 'bg-white' : 'bg-white/15'
                   }`}
                 >
                   <span
-                    className={`absolute top-[2px] h-[12px] w-[12px] rounded-full bg-white transition-transform duration-250 ${
-                      smoothSnapOn ? 'translate-x-[16px]' : 'translate-x-[2px]'
+                    className={`absolute top-[2px] h-[12px] w-[12px] rounded-full transition-transform duration-250 ${
+                      smoothSnapOn ? 'translate-x-[16px] bg-[#0b0b0e]' : 'translate-x-[2px] bg-white'
                     }`}
                   />
                 </span>
@@ -1275,9 +1275,9 @@ export function LiveCursorPageBuilder({
               exit={{ opacity: 0, y: -6, scale: 0.96 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               style={{ left: commentPos.left, top: commentPos.top }}
-              className="pointer-events-none absolute w-[228px] rounded-2xl border border-rose-400/40 bg-[#1c0b11]/92 p-2.5 text-white shadow-[0_18px_44px_rgba(0,0,0,0.58)] backdrop-blur-xl"
+              className="pointer-events-none absolute w-[228px] rounded-2xl border border-white/28 bg-[#0e0e11]/92 p-2.5 text-white shadow-[0_18px_44px_rgba(0,0,0,0.58)] backdrop-blur-xl"
             >
-              <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.07em] text-rose-300">
+              <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.07em] text-white/75">
                 <span className="inline-flex items-center gap-1">
                   <MessageSquare className="h-3 w-3" />
                   Comment #1
@@ -1291,7 +1291,7 @@ export function LiveCursorPageBuilder({
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono text-[9px] font-medium transition-colors duration-250 ${
                     commentApproved
-                      ? 'bg-emerald-500/25 text-emerald-300 ring-1 ring-emerald-400/50'
+                      ? 'bg-white text-[#0b0b0e] ring-1 ring-white'
                       : 'bg-white/10 text-white/65'
                   }`}
                 >
@@ -1303,18 +1303,18 @@ export function LiveCursorPageBuilder({
           )}
         </AnimatePresence>
 
-        {/* Crisp Click Ripples */}
+        {/* Subtle Small Monochrome Click Ripples */}
         {ripples.map((rp) => (
           <m.span
             key={rp.id}
-            initial={{ opacity: 0.85, scale: 0.32 }}
-            animate={{ opacity: 0, scale: 2.35 }}
-            transition={{ duration: 0.54, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            initial={{ opacity: 0.72, scale: 0.45 }}
+            animate={{ opacity: 0, scale: 1.75 }}
+            transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+            className="pointer-events-none absolute h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full"
             style={{
               left: rp.x,
               top: rp.y,
-              border: `1.5px solid ${rp.color}`,
+              border: `1.25px solid ${rp.color}`,
             }}
           />
         ))}
@@ -1339,7 +1339,13 @@ export function LiveCursorPageBuilder({
                   <CursorName className="font-semibold tracking-[-0.01em]">
                     {collab.name}
                   </CursorName>
-                  <span className="inline-flex items-center gap-0.5 rounded bg-white/10 px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.05em] text-white/80">
+                  <span
+                    className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.05em] ${
+                      collab.id === 'immszkyy'
+                        ? 'bg-black/10 text-[#0a0a0c]/75'
+                        : 'bg-white/12 text-white/80'
+                    }`}
+                  >
                     {collab.id === 'nadia' || collab.id === 'klien' ? (
                       <Type className="h-2 w-2" />
                     ) : collab.id === 'rafa' ? (

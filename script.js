@@ -429,20 +429,11 @@ if (isFinePointer) {
 
         let needsMore = false;
 
-        if (mouseGlow) {
-            const dgx = targetX - glowX;
-            const dgy = targetY - glowY;
-            glowX += dgx * 0.08;
-            glowY += dgy * 0.08;
-            mouseGlow.style.transform = `translate3d(${glowX - 350}px, ${glowY - 350}px, 0)`;
-            if (Math.abs(dgx) > 0.3 || Math.abs(dgy) > 0.3) needsMore = true;
-        }
-
         if (cursorRing) {
             const drx = targetX - ringX;
             const dry = targetY - ringY;
-            ringX += drx * 0.18;
-            ringY += dry * 0.18;
+            ringX += drx * 0.22;
+            ringY += dry * 0.22;
             cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
             if (Math.abs(drx) > 0.2 || Math.abs(dry) > 0.2) needsMore = true;
         }
@@ -464,7 +455,7 @@ if (isFinePointer) {
         targetX = e.clientX;
         targetY = e.clientY;
         if (cursorDot) {
-            cursorDot.style.transform = `translate3d(${targetX}px, ${targetY}px, 0) translate(-50%, -50%)`;
+            cursorDot.style.transform = `translate3d(${targetX - 1.5}px, ${targetY - 1.5}px, 0)`;
         }
         if (!inHero && !pointerRafId) {
             pointerRafId = requestAnimationFrame(animatePointer);
@@ -476,12 +467,10 @@ if (isFinePointer) {
     hoverTargets.forEach(item => {
         item.addEventListener("mouseenter", () => {
             cursorRing?.classList.add("active");
-            cursorDot?.classList.add("hide");
-            if (cursorText) cursorText.textContent = "CLICK";
+            if (cursorText) cursorText.textContent = "";
         });
         item.addEventListener("mouseleave", () => {
             cursorRing?.classList.remove("active");
-            cursorDot?.classList.remove("hide");
             if (cursorText) cursorText.textContent = "";
         });
     });
