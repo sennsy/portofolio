@@ -5,13 +5,6 @@
   z-index: 9999;
 }
 
-#ascii-bg-root {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
-
 #elias-hero-root,
 #skiper39-root {
   display: block;

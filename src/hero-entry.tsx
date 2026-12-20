@@ -2,8 +2,8 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './hero.css'
 import Elias from '@/components/ui/elias-author-hero'
-import AsciiRwyBackground from '@/components/ui/ascii-rwy-background'
 import Skiper39 from '@/components/ui/skiper39'
+import V2ScrollEffects from '@/components/ui/v2-scroll-effects'
 
 declare global {
   interface Window {
@@ -50,11 +50,10 @@ function ImmszkyyHeroApp() {
           { label: 'Portofolio', href: '#portfolio' },
         ],
         right: [
-          { label: 'Prices', href: '#prices' },
-          { label: 'Order', href: '#payment' },
+          { label: 'Kontak', href: '#kontak' },
         ],
       }}
-      navCta={{ label: 'Order Now', href: '#payment' }}
+      navCta={{ label: 'Order Now', href: '#kontak' }}
       name={{ first: 'IMMS', last: 'ZKYY' }}
       portrait={{
         src: './assets/hero-portrait.webp',
@@ -156,26 +155,16 @@ function ImmszkyyHeroApp() {
         ],
       }}
       socialLinks={[
-        { label: 'Instagram', href: 'https://instagram.com/immszkyy' },
+        { label: 'Instagram', href: 'https://www.instagram.com/izmedtzz/' },
         {
           label: 'WhatsApp',
-          href: 'https://wa.me/628138964075?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.',
+          href: 'https://wa.me/6281586917099?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.',
         },
-        { label: 'Discord', href: 'https://discord.gg/84DdJzUvvy' },
       ]}
       skipSplash={true}
       started={introDone}
       enableCursorBuild={true}
     />
-  )
-}
-
-const asciiRootEl = document.getElementById('ascii-bg-root')
-if (asciiRootEl) {
-  createRoot(asciiRootEl).render(
-    <StrictMode>
-      <AsciiRwyBackground text="IMMSZKYY" />
-    </StrictMode>
   )
 }
 
@@ -193,6 +182,15 @@ if (crowdRootEl) {
   createRoot(crowdRootEl).render(
     <StrictMode>
       <Skiper39 />
+    </StrictMode>
+  )
+}
+
+const v2ScrollRootEl = document.getElementById('v2-scroll-root')
+if (v2ScrollRootEl) {
+  createRoot(v2ScrollRootEl).render(
+    <StrictMode>
+      <V2ScrollEffects />
     </StrictMode>
   )
 }

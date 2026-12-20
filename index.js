@@ -1,13 +1,10 @@
-const INSTAGRAM_URL = "https://instagram.com/immszkyy";
-const WHATSAPP_URL = "https://wa.me/628138964075?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.";
-const DISCORD_URL = "https://discord.gg/84DdJzUvvy";
+const INSTAGRAM_URL = "https://www.instagram.com/izmedtzz/";
+const WHATSAPP_URL = "https://wa.me/6281586917099?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.";
 
 const btnIg = document.getElementById("btn-instagram");
 const btnWa = document.getElementById("btn-whatsapp");
-const btnDc = document.getElementById("btn-discord");
 if (btnIg) btnIg.href = INSTAGRAM_URL;
 if (btnWa) btnWa.href = WHATSAPP_URL;
-if (btnDc) btnDc.href = DISCORD_URL;
 
 /* Testimonials (optimized WebP avatars with explicit dimensions) */
 const testimonialTrack = document.getElementById("testimonialTrack");

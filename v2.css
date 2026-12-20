@@ -1,0 +1,647 @@
+/* ============================================================
+   Immszkyy v2 — Minimalist Scroll-Driven Lower Sections (noth.in direction)
+   Scoped with .v2- prefix so hero, intro & portfolio styles stay untouched.
+   Tahap 1: Static layout & depth-layer positioning (no GSAP motion yet).
+   ============================================================ */
+
+html.lenis,
+html.lenis body {
+    height: auto;
+    scroll-behavior: auto;
+    scroll-snap-type: none;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+    overflow: hidden;
+}
+
+/* ---------- Shared Structural Helpers ---------- */
+
+.v2-section {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: clamp(96px, 14vh, 160px) clamp(24px, 5vw, 64px);
+    overflow-x: clip;
+    overflow-y: visible;
+    scroll-snap-align: start;
+}
+
+.v2-container {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+}
+
+.v2-divider {
+    width: 100%;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 0;
+    margin: 0;
+}
+
+.v2-label {
+    display: block;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted, #9d9d9d);
+    margin-bottom: 28px;
+}
+
+.v2-word {
+    display: inline-block;
+    margin-right: 0.28em;
+}
+
+.v2-word:last-child {
+    margin-right: 0;
+}
+
+.v2-char {
+    display: inline-block;
+}
+
+/* ---------- Decorative Depth Layer ---------- */
+
+.v2-decor-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+}
+
+.v2-float-img,
+.v2-float-logo,
+.v2-float-word {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+}
+
+.v2-float-img {
+    height: auto;
+    border-radius: 14px;
+    object-fit: cover;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.v2-float-logo {
+    height: auto;
+    border-radius: 18px;
+    object-fit: contain;
+    opacity: 0.24;
+}
+
+.v2-float-word {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 0.88;
+    color: transparent;
+    -webkit-text-stroke: 1.2px rgba(255, 255, 255, 0.16);
+    white-space: nowrap;
+}
+
+/* Depth tiers: far (small, blurred), mid, near (larger) */
+.v2-depth-far {
+    opacity: 0.14;
+    filter: blur(2.5px);
+}
+
+.v2-depth-mid {
+    opacity: 0.2;
+}
+
+.v2-depth-near {
+    opacity: 0.24;
+}
+
+/* ---------- Giant Scroll Marquee Band ---------- */
+
+.v2-marquee-band {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: clamp(72px, 11vh, 136px) 0;
+    overflow-x: clip;
+    overflow-y: visible;
+    pointer-events: none;
+    user-select: none;
+}
+
+.v2-marquee-row {
+    width: 100%;
+    overflow: visible;
+    line-height: 1.08;
+    padding-block: 0.08em;
+}
+
+.v2-marquee-row + .v2-marquee-row {
+    margin-top: clamp(4px, 0.8vw, 12px);
+}
+
+.v2-marquee-track {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(28px, 4vw, 64px);
+    width: max-content;
+    max-width: none !important;
+    padding-inline: 2vw;
+}
+
+.v2-mq-word {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(4rem, 14vw, 14rem);
+    font-weight: 800;
+    letter-spacing: -0.045em;
+    line-height: 1.02;
+    max-width: none !important;
+    white-space: nowrap;
+}
+
+.v2-mq-solid {
+    color: rgba(255, 255, 255, 0.12);
+}
+
+.v2-mq-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.26);
+}
+
+/* ---------- 1. Tentang Stage ---------- */
+
+.v2-about-stage {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    overflow-x: clip;
+    overflow-y: visible;
+    scroll-snap-align: start;
+}
+
+.v2-about-pin {
+    position: relative;
+    width: 100%;
+    min-height: 96svh;
+    display: flex;
+    align-items: center;
+    padding: clamp(80px, 12vh, 148px) clamp(24px, 5vw, 64px);
+    overflow: visible;
+}
+
+.v2-about-content {
+    position: relative;
+    z-index: 3;
+}
+
+.v2-about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 0.85fr);
+    align-items: center;
+    gap: clamp(40px, 6vw, 88px);
+}
+
+.v2-about-copy {
+    min-width: 0;
+}
+
+.v2-about-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.65rem, 3.2vw, 2.65rem);
+    font-weight: 500;
+    line-height: 1.38;
+    letter-spacing: -0.025em;
+    color: #f4f4f5;
+    max-width: 26ch;
+}
+
+.v2-about-media {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.v2-skill-frame {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 30px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.v2-skill-img {
+    display: block;
+    width: 100%;
+    max-width: 250px;
+    height: auto;
+    object-fit: contain;
+}
+
+/* Tentang decorative element placements */
+.v2-about-img-1 {
+    width: clamp(92px, 10vw, 140px);
+    top: 10%;
+    left: 4%;
+    transform: rotate(-10deg);
+}
+
+.v2-about-word-1 {
+    font-size: clamp(3rem, 7vw, 6.5rem);
+    top: 14%;
+    right: 6%;
+}
+
+.v2-about-img-2 {
+    width: clamp(130px, 14vw, 196px);
+    top: 8%;
+    right: 8%;
+    transform: rotate(7deg);
+}
+
+.v2-about-img-3 {
+    width: clamp(120px, 13vw, 184px);
+    bottom: 8%;
+    left: 10%;
+    transform: rotate(-8deg);
+}
+
+.v2-about-word-2 {
+    font-size: clamp(3.4rem, 8vw, 7.2rem);
+    bottom: 10%;
+    left: 34%;
+}
+
+.v2-about-img-4 {
+    width: clamp(150px, 16vw, 224px);
+    bottom: 6%;
+    right: 3%;
+    transform: rotate(10deg);
+}
+
+.v2-about-logo {
+    width: clamp(56px, 6vw, 84px);
+    top: 16%;
+    left: 40%;
+    transform: rotate(-12deg);
+}
+
+/* ---------- 2. Kontak ---------- */
+
+.v2-contact {
+    min-height: 82svh;
+    display: flex;
+    align-items: center;
+    padding-top: clamp(112px, 16vh, 192px);
+    padding-bottom: clamp(112px, 16vh, 192px);
+}
+
+.v2-contact-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.v2-contact-lead {
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-weight: 400;
+    line-height: 1.55;
+    color: var(--silver, #d8d8d8);
+    max-width: 44ch;
+    margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.v2-email-link {
+    position: relative;
+    display: inline-block;
+    max-width: 100%;
+    font-family: 'Poppins', sans-serif;
+    font-size: clamp(1.28rem, 5vw, 4.1rem);
+    font-weight: 600;
+    line-height: 1.22;
+    letter-spacing: -0.035em;
+    color: var(--white, #ffffff);
+    text-decoration: none;
+    padding-bottom: 10px;
+    overflow-wrap: anywhere;
+    margin-bottom: clamp(34px, 4.5vw, 52px);
+}
+
+.v2-email-chars {
+    display: inline-block;
+}
+
+.v2-email-link::before,
+.v2-email-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1.5px;
+    pointer-events: none;
+}
+
+.v2-email-link::before {
+    background: rgba(255, 255, 255, 0.24);
+}
+
+.v2-email-link::after {
+    background: var(--white, #ffffff);
+    transform: scaleX(0);
+    transform-origin: right center;
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.v2-email-link:hover::after,
+.v2-email-link:focus-visible::after {
+    transform: scaleX(1);
+    transform-origin: left center;
+}
+
+.v2-email-link:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 8px;
+    border-radius: 4px;
+}
+
+.v2-contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 28px;
+}
+
+.v2-social-link {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--silver, #d8d8d8);
+    text-decoration: none;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    transition: color 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.v2-social-link:hover {
+    color: var(--white, #ffffff);
+    border-bottom-color: rgba(255, 255, 255, 0.65);
+    transform: translateY(-1px);
+}
+
+.v2-social-link:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+.v2-social-handle {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 0.82rem;
+    color: var(--muted, #9d9d9d);
+}
+
+/* Kontak subtle background decorative thumbnails (opacity <= 0.24) */
+.v2-contact-img-1 {
+    width: clamp(110px, 12vw, 170px);
+    top: 12%;
+    left: 2%;
+    opacity: 0.17;
+    transform: rotate(-9deg);
+}
+
+.v2-contact-img-2 {
+    width: clamp(120px, 13vw, 185px);
+    top: 10%;
+    right: 3%;
+    opacity: 0.2;
+    transform: rotate(8deg);
+}
+
+.v2-contact-img-3 {
+    width: clamp(100px, 11vw, 155px);
+    bottom: 10%;
+    left: 12%;
+    opacity: 0.15;
+    transform: rotate(6deg);
+}
+
+.v2-contact-img-4 {
+    width: clamp(115px, 12.5vw, 175px);
+    bottom: 12%;
+    right: 10%;
+    opacity: 0.14;
+    filter: blur(1.5px);
+    transform: rotate(-7deg);
+}
+
+/* ---------- 3. Footer ---------- */
+
+.v2-footer {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    padding: clamp(24px, 3vw, 40px) clamp(20px, 4.5vw, 64px) 10px;
+    background: transparent;
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
+.v2-footer-inner {
+    width: 100%;
+    max-width: none;
+    margin: 0 auto;
+    padding: 18px 0 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.v2-footer-copy {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    color: #9a9fa8;
+    text-align: left;
+    margin: 0;
+}
+
+.v2-footer-top {
+    font-family: 'Poppins', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 20px;
+    color: #9a9fa8;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+}
+
+.v2-footer-top:hover {
+    color: #eceef1;
+}
+
+.v2-footer-top:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 4px;
+    border-radius: 3px;
+}
+
+/* ---------- Reduced Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    .v2-email-link::after,
+    .v2-social-link,
+    .v2-footer-top {
+        transition: none;
+    }
+
+    .v2-social-link:hover {
+        transform: none;
+    }
+}
+
+/* ---------- Mobile (< 768px) ---------- */
+
+@media (max-width: 768px) {
+    /* Override mobile.css global `section { overflow: hidden; }` so animated
+       flying text, depth thumbnails & rising smoke are never sliced */
+    #tentang,
+    #kontak,
+    #crowd-showcase {
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+    }
+
+    .v2-marquee-band {
+        padding: 52px 0;
+    }
+
+    .v2-marquee-row-desktop {
+        display: none;
+    }
+
+    .v2-about-pin {
+        min-height: auto;
+        padding: 80px 22px;
+        overflow: visible;
+    }
+
+    .v2-about-grid {
+        grid-template-columns: 1fr;
+        gap: 36px;
+    }
+
+    .v2-about-media {
+        justify-content: flex-start;
+    }
+
+    .v2-skill-frame {
+        padding: 18px 22px;
+    }
+
+    .v2-skill-img {
+        max-width: 195px;
+    }
+
+    /* Fewer decorative elements on mobile */
+    .v2-about-img-1,
+    .v2-about-img-4,
+    .v2-about-word-2,
+    .v2-contact-img-3,
+    .v2-contact-img-4 {
+        display: none;
+    }
+
+    .v2-about-img-2 {
+        width: 96px;
+        top: 4%;
+        right: -12px;
+        opacity: 0.14;
+        transform: rotate(4deg);
+    }
+
+    .v2-about-img-3 {
+        width: 88px;
+        bottom: 4%;
+        left: -10px;
+        opacity: 0.14;
+        transform: rotate(-4deg);
+    }
+
+    .v2-about-word-1 {
+        font-size: 2.5rem;
+        top: 6%;
+        left: 8%;
+        right: auto;
+    }
+
+    .v2-about-logo {
+        width: 44px;
+        top: 8%;
+        right: 16%;
+        left: auto;
+        opacity: 0.18;
+    }
+
+    .v2-contact {
+        min-height: auto;
+        padding: 84px 22px;
+    }
+
+    .v2-contact-img-1 {
+        width: 92px;
+        top: 6%;
+        left: -16px;
+        opacity: 0.12;
+        transform: rotate(-4deg);
+    }
+
+    .v2-contact-img-2 {
+        width: 96px;
+        bottom: 8%;
+        top: auto;
+        right: -16px;
+        opacity: 0.12;
+        transform: rotate(4deg);
+    }
+
+    .v2-contact-links {
+        gap: 20px;
+    }
+
+    .v2-social-link {
+        min-height: 44px;
+        align-items: center;
+    }
+
+    .v2-footer {
+        padding: 20px 22px 8px;
+    }
+
+    .v2-footer-copy,
+    .v2-footer-top {
+        font-size: 12px;
+    }
+}

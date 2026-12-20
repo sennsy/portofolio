@@ -11,21 +11,32 @@ export interface SpidermanPortraitRevealProps {
   height?: number
   /** Only enable cursor reveal once the real portrait has appeared */
   active: boolean
+  /** Disable opening when hovering interactive UI elements outside the portrait */
+  disabled?: boolean
   reducedMotion?: boolean
+  /** Reports active reveal radius in px (0 when hidden) so the cursor ring can match it */
+  onRevealChange?: (radius: number) => void
   className?: string
 }
 
 const DEFAULT_SPIDERMAN_SRC =
   './assets/aistudio/bedf0770-ab42-450b-a504-68b95b5433c4_07b8ef1e.png'
 
-/** Compact reveal circle diameter (~2x the 16px-18px arrow cursor = 34px diameter) */
-const REVEAL_RADIUS_PX = 18
+const MIN_REVEAL_RADIUS_PX = 76
+const MAX_REVEAL_RADIUS_PX = 132
+const REVEAL_RADIUS_RATIO = 0.28
+const HOVER_PAD_PX = 24
+
+function computeRevealRadius(rectWidth: number): number {
+  return Math.min(
+    MAX_REVEAL_RADIUS_PX,
+    Math.max(MIN_REVEAL_RADIUS_PX, Math.round(rectWidth * REVEAL_RADIUS_RATIO))
+  )
+}
 
 /**
- * Circular spotlight reveal locked strictly to the compact circle around the
- * cursor (~2x cursor diameter). The original portrait stays 100% visible, and
- * the aligned Spider-Man cutout shows through only inside the small circle
- * where the cursor hovers.
+ * Circular spotlight reveal sized to clearly frame the Spider-Man cutout
+ * around the cursor when hovering near the subject portrait.
  */
 export function SpidermanPortraitReveal({
   src,
@@ -34,17 +45,44 @@ export function SpidermanPortraitReveal({
   width = 733,
   height = 1099,
   active,
+  disabled = false,
   reducedMotion = false,
+  onRevealChange,
   className = '',
 }: SpidermanPortraitRevealProps) {
   const rootRef = useRef<HTMLDivElement | null>(null)
+  const baseLayerRef = useRef<HTMLDivElement | null>(null)
   const revealLayerRef = useRef<HTMLDivElement | null>(null)
+  const onRevealChangeRef = useRef(onRevealChange)
+  onRevealChangeRef.current = onRevealChange
 
   useEffect(() => {
-    if (!active || reducedMotion) return
+    const clearEffects = () => {
+      if (baseLayerRef.current) {
+        baseLayerRef.current.style.webkitMaskImage = 'none'
+        baseLayerRef.current.style.maskImage = 'none'
+      }
+      if (revealLayerRef.current) {
+        revealLayerRef.current.style.clipPath = 'circle(0px at 50% 50%)'
+        revealLayerRef.current.style.setProperty(
+          '-webkit-clip-path',
+          'circle(0px at 50% 50%)'
+        )
+        revealLayerRef.current.style.visibility = 'hidden'
+      }
+    }
+
+    if (!active || reducedMotion || disabled) {
+      onRevealChangeRef.current?.(0)
+      clearEffects()
+      return
+    }
     const root = rootRef.current
+    const baseEl = baseLayerRef.current
     const revealEl = revealLayerRef.current
-    if (!root || !revealEl) return
+    if (!root || !baseEl || !revealEl) return
+
+    clearEffects()
 
     let targetX = 0
     let targetY = 0
@@ -52,25 +90,32 @@ export function SpidermanPortraitReveal({
     let curY = 0
     let targetR = 0
     let curR = 0
+    let lastReportedR = 0
     let inside = false
     let hasInit = false
     let rafId = 0
     let lastNow = performance.now()
 
+    const reportRadius = (r: number) => {
+      if (r === lastReportedR) return
+      lastReportedR = r
+      onRevealChangeRef.current?.(r)
+    }
+
     const updateFromPoint = (clientX: number, clientY: number) => {
       const rect = root.getBoundingClientRect()
       if (!rect.width || !rect.height) return
 
-      const pad = REVEAL_RADIUS_PX + 10
       const isNear =
-        clientX >= rect.left - pad &&
-        clientX <= rect.right + pad &&
-        clientY >= rect.top - pad &&
-        clientY <= rect.bottom + pad
+        clientX >= rect.left - HOVER_PAD_PX &&
+        clientX <= rect.right + HOVER_PAD_PX &&
+        clientY >= rect.top - HOVER_PAD_PX &&
+        clientY <= rect.bottom + HOVER_PAD_PX
 
       if (!isNear) {
         inside = false
         targetR = 0
+        reportRadius(0)
         startLoop()
         return
       }
@@ -84,8 +129,10 @@ export function SpidermanPortraitReveal({
         curY = ly
         hasInit = true
       }
+      const nextR = computeRevealRadius(rect.width)
       inside = true
-      targetR = REVEAL_RADIUS_PX
+      targetR = nextR
+      reportRadius(nextR)
       startLoop()
     }
 
@@ -102,12 +149,14 @@ export function SpidermanPortraitReveal({
     const onPointerLeave = () => {
       inside = false
       targetR = 0
+      reportRadius(0)
       startLoop()
     }
 
     const onTouchEnd = () => {
       inside = false
       targetR = 0
+      reportRadius(0)
       startLoop()
     }
 
@@ -115,8 +164,8 @@ export function SpidermanPortraitReveal({
       const dt = Math.min(0.05, Math.max(0.001, (now - lastNow) / 1000))
       lastNow = now
 
-      const posDamp = 1 - Math.exp(-32 * dt)
-      const radDamp = 1 - Math.exp((inside ? -22 : -18) * dt)
+      const posDamp = 1 - Math.exp(-28 * dt)
+      const radDamp = 1 - Math.exp((inside ? -16 : -18) * dt)
 
       curX += (targetX - curX) * posDamp
       curY += (targetY - curY) * posDamp
@@ -124,18 +173,27 @@ export function SpidermanPortraitReveal({
 
       if (curR < 0.4 && targetR === 0) {
         curR = 0
-        revealEl.style.opacity = '0'
-        revealEl.style.webkitMaskImage = 'none'
-        revealEl.style.maskImage = 'none'
+        clearEffects()
         rafId = 0
         return
       }
 
-      const inner = Math.max(0, curR - 3)
-      const grad = `radial-gradient(circle ${curR.toFixed(1)}px at ${curX.toFixed(1)}px ${curY.toFixed(1)}px, #000 0px, #000 ${inner.toFixed(1)}px, transparent ${curR.toFixed(1)}px)`
-      revealEl.style.opacity = '1'
-      revealEl.style.webkitMaskImage = grad
-      revealEl.style.maskImage = grad
+      const cx = curX.toFixed(1)
+      const cy = curY.toFixed(1)
+      const r = curR.toFixed(1)
+      const inner = Math.max(0, curR - 0.5).toFixed(1)
+
+      // Base portrait gets a clean circular hole cut out right underneath Spider-Man
+      // so zero original hair, jacket, or sleeve edges show through inside the circle.
+      const baseCutoutGrad = `radial-gradient(circle ${r}px at ${cx}px ${cy}px, transparent 0px, transparent ${inner}px, #000 ${r}px)`
+      baseEl.style.webkitMaskImage = baseCutoutGrad
+      baseEl.style.maskImage = baseCutoutGrad
+
+      // Spider-Man sits strictly on top (z-10) clipped to the exact same circle.
+      const clipValue = `circle(${r}px at ${cx}px ${cy}px)`
+      revealEl.style.visibility = 'visible'
+      revealEl.style.clipPath = clipValue
+      revealEl.style.setProperty('-webkit-clip-path', clipValue)
 
       rafId = requestAnimationFrame(tick)
     }
@@ -154,13 +212,14 @@ export function SpidermanPortraitReveal({
 
     return () => {
       cancelAnimationFrame(rafId)
+      reportRadius(0)
       window.removeEventListener('pointermove', onPointerMove)
       window.removeEventListener('pointerdown', onPointerDown)
       window.removeEventListener('pointerleave', onPointerLeave)
       window.removeEventListener('touchend', onTouchEnd)
       window.removeEventListener('touchcancel', onTouchEnd)
     }
-  }, [active, reducedMotion])
+  }, [active, disabled, reducedMotion])
 
   const maskBottomStyle: React.CSSProperties = {
     WebkitMaskImage:
@@ -170,27 +229,31 @@ export function SpidermanPortraitReveal({
   }
 
   return (
-    <div ref={rootRef} className={`relative h-full w-full ${className}`}>
-      {/* Base original portrait remains 100% visible */}
-      <img
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        loading="eager"
-        decoding="async"
-        fetchPriority="high"
-        referrerPolicy="no-referrer"
-        style={maskBottomStyle}
-        className="block h-full w-full select-none object-contain object-bottom drop-shadow-[0_0_48px_rgba(255,255,255,0.14)]"
-      />
+    <div
+      ref={rootRef}
+      style={maskBottomStyle}
+      className={`relative isolate h-full w-full drop-shadow-[0_0_48px_rgba(255,255,255,0.14)] ${className}`}
+    >
+      {/* z-0: Base original portrait — cleanly masked out inside the spotlight circle */}
+      <div ref={baseLayerRef} className="relative z-0 h-full w-full">
+        <img
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          loading="eager"
+          decoding="async"
+          fetchPriority="high"
+          referrerPolicy="no-referrer"
+          className="block h-full w-full select-none object-contain object-bottom"
+        />
+      </div>
 
-      {/* Spider-Man cutout revealed strictly inside the small cursor circle (~2x cursor diameter) */}
+      {/* z-10: Spider-Man cutout — clipped to the exact same circle above the base */}
       <div
         ref={revealLayerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full will-change-[mask-image,-webkit-mask-image,opacity]"
-        style={{ opacity: 0 }}
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
       >
         <img
           src={spidermanSrc}
@@ -199,9 +262,8 @@ export function SpidermanPortraitReveal({
           height={1535}
           decoding="async"
           style={{
-            ...maskBottomStyle,
-            transform: 'translateX(-1.2%) scale(1.015)',
-            transformOrigin: 'center bottom',
+            transform: 'translate(-2.0%, 3.6%) scale(1.03)',
+            transformOrigin: 'center center',
           }}
           className="block h-full w-full select-none object-contain object-bottom"
         />

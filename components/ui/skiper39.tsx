@@ -1,13 +1,17 @@
 'use client'
 
 import { gsap } from 'gsap'
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { SmokeWordmark } from '@/components/ui/smoke-wind-footer'
 
 export interface CrowdCanvasProps {
   src?: string
   rows?: number
   cols?: number
   className?: string
+  onStartCrossing?: () => void
+  onRevealProgress?: (progressX: number) => void
+  onCrossComplete?: () => void
 }
 
 export interface Skiper39Props {
@@ -27,8 +31,20 @@ const CrowdCanvas = ({
   rows = 15,
   cols = 7,
   className = '',
+  onStartCrossing,
+  onRevealProgress,
+  onCrossComplete,
 }: CrowdCanvasProps) => {
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const onStartCrossingRef = useRef(onStartCrossing)
+  const onRevealProgressRef = useRef(onRevealProgress)
+  const onCrossCompleteRef = useRef(onCrossComplete)
+
+  useEffect(() => {
+    onStartCrossingRef.current = onStartCrossing
+    onRevealProgressRef.current = onRevealProgress
+    onCrossCompleteRef.current = onCrossComplete
+  }, [onStartCrossing, onRevealProgress, onCrossComplete])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -40,6 +56,13 @@ const CrowdCanvas = ({
     const reducedMotion =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (reducedMotion) {
+      onRevealProgressRef.current?.(1.2)
+      onStartCrossingRef.current?.()
+      onCrossCompleteRef.current?.()
+      return
+    }
 
     const config = { src, rows, cols }
 
@@ -55,8 +78,6 @@ const CrowdCanvas = ({
     }
     const removeRandomFromArray = <T,>(array: T[]): T =>
       removeFromArray(array, randomIndex(array))
-    const getRandomFromArray = <T,>(array: T[]): T =>
-      array[randomIndex(array) | 0]
 
     type Peep = {
       image: HTMLImageElement
@@ -87,75 +108,6 @@ const CrowdCanvas = ({
       dpr: 1,
       scale: 1,
     }
-
-    const resetPeep = ({ stage: s, peep }: { stage: Stage; peep: Peep }) => {
-      const direction = Math.random() > 0.5 ? 1 : -1
-      const hopMargin = Math.max(6, 10 * s.scale)
-      // Distribute crowd depth from just below the top edge (never flat-clipping heads) down into the foreground
-      const maxTopY = hopMargin + 4
-      const maxBottomY = Math.max(maxTopY + 12, s.height - peep.height * 0.58)
-      const depth = gsap.parseEase('power2.out')(Math.random())
-      const startY = maxTopY + depth * (maxBottomY - maxTopY)
-
-      let startX: number
-      let endX: number
-
-      if (direction === 1) {
-        startX = -peep.width
-        endX = s.width + peep.width
-        peep.scaleX = 1
-      } else {
-        startX = s.width + peep.width
-        endX = -peep.width
-        peep.scaleX = -1
-      }
-
-      peep.x = startX
-      peep.y = startY
-      peep.anchorY = startY
-
-      return { startX, startY, endX }
-    }
-
-    const normalWalk = ({
-      peep,
-      props,
-    }: {
-      peep: Peep
-      props: { startX: number; startY: number; endX: number }
-    }) => {
-      const { startY, endX } = props
-      const xDuration = Math.max(8, (stage.width / 135) * randomRange(0.85, 1.2))
-      const yDuration = 0.28
-      const hop = Math.max(5, 8.5 * stage.scale)
-
-      const tl = gsap.timeline()
-      tl.timeScale(randomRange(0.55, 1.35))
-      tl.to(
-        peep,
-        {
-          duration: xDuration,
-          x: endX,
-          ease: 'none',
-        },
-        0
-      )
-      tl.to(
-        peep,
-        {
-          duration: yDuration,
-          repeat: Math.max(1, Math.floor(xDuration / yDuration)),
-          yoyo: true,
-          y: startY - hop,
-          ease: 'sine.inOut',
-        },
-        0
-      )
-
-      return tl
-    }
-
-    const walks = [normalWalk]
 
     const createPeep = ({
       image,
@@ -208,11 +160,15 @@ const CrowdCanvas = ({
     const img = new Image()
     img.decoding = 'async'
     const allPeeps: Peep[] = []
-    const availablePeeps: Peep[] = []
     const crowd: Peep[] = []
-    let isVisible = true
+    let isVisible = false
     let isInitialized = false
     let tickerActive = false
+    let hasStarted = false
+    let hasCompleted = false
+    let totalWave = 0
+    let completedCount = 0
+    let lastRevealX = -0.1
 
     const createPeeps = () => {
       const { rows: r, cols: c } = config
@@ -238,48 +194,26 @@ const CrowdCanvas = ({
       }
     }
 
-    const removePeepFromCrowd = (peep: Peep) => {
-      removeItemFromArray(crowd, peep)
-      availablePeeps.push(peep)
-    }
-
-    const addPeepToCrowd = () => {
-      const peep = removeRandomFromArray(availablePeeps)
-      const walk = getRandomFromArray(walks)({
-        peep,
-        props: resetPeep({ peep, stage }),
-      }).eventCallback('onComplete', () => {
-        removePeepFromCrowd(peep)
-        if (availablePeeps.length) addPeepToCrowd()
-      })
-
-      peep.walk = walk
-      crowd.push(peep)
-      crowd.sort((a, b) => a.anchorY - b.anchorY)
-      return peep
-    }
-
-    const initCrowd = () => {
-      // Scale active crowd density gracefully on narrow mobile viewports so characters stay readable & crisp
-      const targetCount =
-        stage.width < 520
-          ? Math.min(36, availablePeeps.length)
-          : stage.width < 900
-            ? Math.min(62, availablePeeps.length)
-            : availablePeeps.length
-
-      for (let i = 0; i < targetCount && availablePeeps.length; i++) {
-        const peep = addPeepToCrowd()
-        peep.walk?.progress(Math.random())
-        if (reducedMotion) {
-          peep.walk?.pause()
-        }
-      }
-    }
-
     const render = () => {
       if (!canvas || !isInitialized) return
       ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+      // Compute strictly monotonic horizontal reveal X locked to the crowd wave
+      if (hasStarted && !hasCompleted && totalWave > 0 && stage.width > 0) {
+        let sumX = completedCount * 1.12
+        for (let i = 0; i < crowd.length; i++) {
+          const p = crowd[i]
+          sumX += (p.x + p.width * 0.5) / stage.width
+        }
+        // Slight trailing offset so letters ignite right behind the passing crowd
+        const rawWaveX = sumX / totalWave - 0.025
+        if (rawWaveX > lastRevealX) {
+          lastRevealX = rawWaveX
+          onRevealProgressRef.current?.(Math.min(1.2, lastRevealX))
+        }
+      }
+
+      if (!crowd.length) return
       ctx.save()
       ctx.scale(stage.dpr, stage.dpr)
 
@@ -290,9 +224,19 @@ const CrowdCanvas = ({
       ctx.restore()
     }
 
+    const stopTicker = () => {
+      if (tickerActive) {
+        gsap.ticker.remove(render)
+        tickerActive = false
+      }
+    }
+
     const setRunning = (running: boolean) => {
-      if (reducedMotion) return
-      if (running && !tickerActive && isInitialized) {
+      if (hasCompleted) {
+        stopTicker()
+        return
+      }
+      if (running && !tickerActive && isInitialized && hasStarted) {
         crowd.forEach((p) => p.walk?.resume())
         gsap.ticker.add(render)
         tickerActive = true
@@ -303,14 +247,109 @@ const CrowdCanvas = ({
       }
     }
 
+    const launchSingleCrossingWave = () => {
+      if (hasStarted || hasCompleted || !allPeeps.length) return
+      hasStarted = true
+      onRevealProgressRef.current?.(-0.1)
+      onStartCrossingRef.current?.()
+
+      const pool = [...allPeeps]
+      const targetCount =
+        stage.width < 520
+          ? Math.min(20, pool.length)
+          : stage.width < 900
+            ? Math.min(28, pool.length)
+            : Math.min(36, pool.length)
+
+      totalWave = targetCount
+      completedCount = 0
+
+      // Calm, steady single stroll across the stage (not a sprint)
+      const baseCrossDuration = 3.9
+      const maxDelay = 0.55
+
+      for (let i = 0; i < targetCount && pool.length; i++) {
+        const peep = removeRandomFromArray(pool)
+        peep.setScale(stage.scale)
+
+        const hop = Math.max(2.5, 4.2 * stage.scale)
+        const maxTopY = hop + 8
+        const maxBottomY = Math.max(maxTopY, stage.height - peep.height - 6)
+        const depth = gsap.parseEase('power2.out')(Math.random())
+        const startY = maxTopY + depth * (maxBottomY - maxTopY)
+
+        const startX = -peep.width - randomRange(0, 28)
+        const endX = stage.width + 16
+
+        peep.x = startX
+        peep.y = startY
+        peep.anchorY = startY
+        peep.scaleX = 1
+
+        const tNorm = targetCount > 1 ? i / (targetCount - 1) : 0
+        const delay = tNorm * maxDelay + randomRange(0, 0.1)
+        const xDuration = baseCrossDuration * randomRange(0.94, 1.08)
+        const yDuration = randomRange(0.46, 0.56)
+
+        const tl = gsap.timeline({
+          delay,
+          onComplete: () => {
+            removeItemFromArray(crowd, peep)
+            completedCount += 1
+
+            if (completedCount >= totalWave) {
+              hasCompleted = true
+              lastRevealX = 1.2
+              onRevealProgressRef.current?.(1.2)
+              stopTicker()
+              ctx.clearRect(0, 0, canvas.width, canvas.height)
+              onCrossCompleteRef.current?.()
+            }
+          },
+        })
+
+        tl.to(
+          peep,
+          {
+            duration: xDuration,
+            x: endX,
+            ease: 'none',
+          },
+          0
+        )
+        tl.to(
+          peep,
+          {
+            duration: yDuration,
+            repeat: Math.max(1, Math.floor(xDuration / yDuration)),
+            yoyo: true,
+            y: startY - hop,
+            ease: 'sine.inOut',
+          },
+          0
+        )
+
+        peep.walk = tl
+        crowd.push(peep)
+      }
+
+      crowd.sort((a, b) => a.anchorY - b.anchorY)
+      if (isVisible && !document.hidden) {
+        setRunning(true)
+      }
+    }
+
     let lastWidth = 0
     const resize = () => {
-      if (!canvas || !allPeeps.length) return
+      if (!canvas || !allPeeps.length || hasCompleted) return
       const nextWidth = canvas.clientWidth
       const nextHeight = canvas.clientHeight
       if (!nextWidth || !nextHeight) return
-      // Ignore tiny mobile browser chrome address-bar height jitters
-      if (isInitialized && Math.abs(nextWidth - lastWidth) < 2 && Math.abs(nextHeight - stage.height) < 40) {
+      if (
+        isInitialized &&
+        Math.abs(nextWidth - lastWidth) < 2 &&
+        Math.abs(nextHeight - stage.height) < 40
+      ) {
         return
       }
       lastWidth = nextWidth
@@ -318,27 +357,20 @@ const CrowdCanvas = ({
       stage.width = nextWidth
       stage.height = nextHeight
       stage.dpr = Math.min(window.devicePixelRatio || 1, 2)
-      // Proportionally size OpenPeeps characters across desktop & mobile so heads sit cleanly near the top band
-      const heightScale = (stage.height * 0.84) / 324
-      const widthScale = Math.min(0.84, Math.max(0.54, stage.width / 1280))
-      stage.scale = Math.min(0.84, Math.max(0.54, Math.min(heightScale, widthScale * 1.12)))
+      // Keep full-body OpenPeeps sprites uncropped inside stage height (cell height = 324px)
+      const heightScale = (stage.height * 0.78) / 324
+      const widthScale = Math.min(0.8, Math.max(0.46, stage.width / 1280))
+      stage.scale = Math.min(
+        heightScale,
+        Math.max(0.42, widthScale * 1.05)
+      )
 
       canvas.width = Math.round(stage.width * stage.dpr)
       canvas.height = Math.round(stage.height * stage.dpr)
 
-      crowd.forEach((peep) => {
-        peep.walk?.kill()
-        peep.walk = null
-      })
-
-      crowd.length = 0
-      availablePeeps.length = 0
-      allPeeps.forEach((p) => {
-        p.setScale(stage.scale)
-        availablePeeps.push(p)
-      })
-
-      initCrowd()
+      if (hasStarted) {
+        crowd.forEach((p) => p.setScale(stage.scale))
+      }
       render()
     }
 
@@ -346,8 +378,8 @@ const CrowdCanvas = ({
       createPeeps()
       isInitialized = true
       resize()
-      if (!reducedMotion && isVisible && !document.hidden) {
-        setRunning(true)
+      if (isVisible && !document.hidden) {
+        launchSingleCrossingWave()
       }
     }
 
@@ -369,9 +401,13 @@ const CrowdCanvas = ({
       observer = new IntersectionObserver(
         (entries) => {
           isVisible = Boolean(entries[0]?.isIntersecting)
-          setRunning(isVisible && !document.hidden)
+          if (isVisible && isInitialized && !hasStarted && !hasCompleted) {
+            launchSingleCrossingWave()
+          } else {
+            setRunning(isVisible && !document.hidden)
+          }
         },
-        { rootMargin: '120px 0px' }
+        { threshold: 0.15 }
       )
       observer.observe(canvas)
     }
@@ -384,9 +420,7 @@ const CrowdCanvas = ({
       window.removeEventListener('resize', handleResize)
       document.removeEventListener('visibilitychange', handleVisibility)
       observer?.disconnect()
-      if (tickerActive) {
-        gsap.ticker.remove(render)
-      }
+      stopTicker()
       crowd.forEach((peep) => {
         peep.walk?.kill()
       })
@@ -409,49 +443,79 @@ const Skiper39 = ({
   watermark = 'IMMSZKYY',
   className = '',
 }: Skiper39Props) => {
+  const [smokeActive, setSmokeActive] = useState(false)
+  const [crowdDone, setCrowdDone] = useState(false)
+  const revealRef = useRef(-0.1)
+
+  const handleStartCrossing = useCallback(() => {
+    setSmokeActive(true)
+  }, [])
+
+  const handleRevealProgress = useCallback((progressX: number) => {
+    revealRef.current = progressX
+  }, [])
+
+  const handleCrossComplete = useCallback(() => {
+    revealRef.current = 1.2
+    setCrowdDone(true)
+  }, [])
+
   return (
     <section
-      aria-label="Immszkyy Creative Community"
-      className={`relative -mt-4 w-full overflow-hidden bg-gradient-to-b from-transparent via-[#141416]/75 to-[#0b0b0c] text-white select-none sm:-mt-8 ${className}`.trim()}
+      aria-label="Immszkyy Smoke Wordmark"
+      className={`relative w-full overflow-x-clip overflow-y-visible bg-gradient-to-b from-transparent via-[#0f0f11]/80 to-[#09090a] text-white select-none ${className}`.trim()}
       style={{
-        height: 'clamp(205px, 28vh, 295px)',
+        height: 'clamp(230px, 31vw, 460px)',
       }}
     >
-      {/* Quiet hollow watermark nestled behind the walking crowd */}
+      {/* Interactive WebGL smoke-wind IMMSZKYY revealed letter-by-letter right behind the passing crowd */}
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[14%] flex justify-center overflow-hidden opacity-[0.06]"
-      >
-        <span
-          className="font-black tracking-[-0.04em] uppercase leading-none whitespace-nowrap"
-          style={{
-            fontFamily: "'Poppins', 'Inter', sans-serif",
-            fontSize: 'clamp(4rem, 15vw, 13.5rem)',
-            color: 'transparent',
-            WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.9)',
-          }}
-        >
-          {watermark}
-        </span>
-      </div>
-
-      {/* Walking OpenPeeps crowd rising cleanly up to meet the footer edge */}
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-full w-full"
+        className={`absolute inset-0 z-[4] flex items-end mix-blend-screen ${
+          smokeActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        }`}
         style={{
           WebkitMaskImage:
-            'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%)',
           maskImage:
-            'linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%)',
+            'linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%)',
         }}
       >
-        <CrowdCanvas src={src} rows={rows} cols={cols} />
+        <SmokeWordmark
+          word={watermark}
+          active={smokeActive}
+          transparentBlend={true}
+          revealRef={revealRef}
+          ariaLabel={`${watermark}, written in smoke`}
+          className="h-full"
+        />
       </div>
 
-      {/* Soft ground shadow anchoring the crowd to the page floor */}
+      {/* Walking OpenPeeps crowd crosses once (~3s) from left to right, unveiling each letter */}
+      {!crowdDone && (
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] h-full w-full"
+          style={{
+            WebkitMaskImage:
+              'linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%)',
+            maskImage:
+              'linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%)',
+          }}
+        >
+          <CrowdCanvas
+            src={src}
+            rows={rows}
+            cols={cols}
+            onStartCrossing={handleStartCrossing}
+            onRevealProgress={handleRevealProgress}
+            onCrossComplete={handleCrossComplete}
+          />
+        </div>
+      )}
+
+      {/* Soft ground shadow anchoring the stage floor */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 bg-gradient-to-t from-[#09090a] via-[#09090a]/45 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-[#09090a]/60 to-transparent"
       />
     </section>
   )

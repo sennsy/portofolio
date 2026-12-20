@@ -144,11 +144,10 @@ const DEFAULT_NAV_LINKS = {
     { label: 'Portofolio', href: '#portfolio' },
   ],
   right: [
-    { label: 'Prices', href: '#prices' },
-    { label: 'Order', href: '#payment' },
+    { label: 'Kontak', href: '#kontak' },
   ],
 }
-const DEFAULT_NAV_CTA = { label: '@immszkyy', href: '#payment' }
+const DEFAULT_NAV_CTA = { label: '@immszkyy', href: '#kontak' }
 const DEFAULT_NAME = { first: 'IMMS', last: 'ZKYY' }
 const DEFAULT_PORTRAIT = {
   src: './assets/hero-portrait.webp',
@@ -250,12 +249,11 @@ const DEFAULT_LETTER = {
   ],
 }
 const DEFAULT_SOCIAL: EliasSocialLink[] = [
-  { label: 'Instagram', href: 'https://instagram.com/immszkyy' },
+  { label: 'Instagram', href: 'https://www.instagram.com/izmedtzz/' },
   {
     label: 'WhatsApp',
-    href: 'https://wa.me/628138964075?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.',
+    href: 'https://wa.me/6281586917099?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.',
   },
-  { label: 'Discord', href: 'https://discord.gg/84DdJzUvvy' },
 ]
 
 /* ------------------------------ Scoped Styles ------------------------------ */
@@ -1103,11 +1101,13 @@ function InkCursor({
   active,
   label,
   pressed,
+  revealRadius = 0,
 }: {
   containerRef: React.RefObject<HTMLElement | null>
   active: boolean
   label: string | null
   pressed: boolean
+  revealRadius?: number
 }) {
   const x = useMotionValue(-120)
   const y = useMotionValue(-120)
@@ -1147,21 +1147,26 @@ function InkCursor({
   if (!active) return null
 
   const expanded = Boolean(label)
+  const isRevealing = revealRadius > 0 && !expanded
+  const ringSize = isRevealing ? revealRadius * 2 : expanded ? 40 : 36
 
   return (
     <>
-      {/* Subtle trailing monochrome ring (~2x cursor size) */}
+      {/* Trailing monochrome ring — enlarges into a lens around the Spider-Man reveal */}
       <m.div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-0 z-50 hidden md:block rounded-full border border-white/75 -translate-x-1/2 -translate-y-1/2 mix-blend-difference"
         style={{ x: smoothX, y: smoothY }}
         animate={{
           opacity: visible ? 1 : 0,
-          width: expanded ? 40 : 36,
-          height: expanded ? 40 : 36,
-          scale: pressed ? 0.85 : 1,
+          width: ringSize,
+          height: ringSize,
+          scale: pressed ? (isRevealing ? 0.96 : 0.85) : 1,
         }}
-        transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+        transition={{
+          duration: isRevealing ? 0.28 : 0.18,
+          ease: EASE_OUT_EXPO,
+        }}
       />
 
       {/* Crisp small black-and-white arrow cursor locked directly to pointer */}
@@ -1223,6 +1228,7 @@ export function Elias({
   const [splashDone, setSplashDone] = useState(skipSplash)
   const [cursorLabel, setCursorLabel] = useState<string | null>(null)
   const [cursorPressed, setCursorPressed] = useState(false)
+  const [portraitRevealRadius, setPortraitRevealRadius] = useState(0)
   const [buildStage, setBuildStage] = useState<number>(() =>
     enableCursorBuild ? 0 : 5
   )
@@ -1377,6 +1383,7 @@ export function Elias({
             active={isFinePointer}
             label={cursorLabel}
             pressed={cursorPressed}
+            revealRadius={portraitRevealRadius}
           />
 
           {/* Smooth Real-DOM Collaborative Live Cursor Builder (role-divided team) */}
@@ -1483,7 +1490,9 @@ export function Elias({
                       width={portrait.width ?? 733}
                       height={portrait.height ?? 1099}
                       active={subjectRevealed}
+                      disabled={Boolean(cursorLabel)}
                       reducedMotion={prefersReduced ?? false}
+                      onRevealChange={setPortraitRevealRadius}
                     />
                   </m.div>
 
