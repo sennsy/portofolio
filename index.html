@@ -539,10 +539,10 @@
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const lockup = intro.querySelector(".nothing-lockup");
     const logoFrames = Array.from(intro.querySelectorAll(".intro-logo-frame"));
-    const LOADER_MS = prefersReduced ? 160 : 1280;
-    const SPLIT_AT = prefersReduced ? 0 : 0.16;
-    const HOLD_MS = prefersReduced ? 50 : 140;
-    const EXIT_MS = prefersReduced ? 120 : 260;
+    const LOADER_MS = prefersReduced ? 160 : 2600;
+    const SPLIT_AT = prefersReduced ? 0 : 0.28;
+    const HOLD_MS = prefersReduced ? 50 : 160;
+    const EXIT_MS = prefersReduced ? 120 : 240;
     const startTime = performance.now();
     let lastPct = -1;
     let isOpened = false;
@@ -587,7 +587,7 @@
 
         if (isOpened && !prefersReduced && logoFrames.length > 1) {
             const openProgress = Math.min(1, (raw - SPLIT_AT) / (1 - SPLIT_AT));
-            const totalSwaps = logoFrames.length + 1;
+            const totalSwaps = logoFrames.length * 2 - 1;
             const stepIdx = Math.min(totalSwaps, Math.floor(openProgress * (totalSwaps + 0.5)));
             if (stepIdx !== lastSwapStep) {
                 lastSwapStep = stepIdx;

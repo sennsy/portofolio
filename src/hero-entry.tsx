@@ -29,7 +29,7 @@ function ImmszkyyHeroApp() {
       if (window.__introFinished || !document.getElementById('intro')) {
         setIntroDone(true)
       }
-    }, 2400)
+    }, 4200)
 
     return () => {
       window.removeEventListener('immszkyy:intro-done', onIntroDone)

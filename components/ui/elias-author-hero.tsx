@@ -33,12 +33,8 @@ import {
 } from 'motion/react'
 import type { Transition } from 'motion/react'
 import { ArrowRightIcon, ArrowUpRightIcon, MenuIcon, XIcon } from 'lucide-react'
-import {
-  DEFAULT_SUNGLASSES_EYES,
-  SunglassesGazeEyes,
-  type SunglassesEyeSpec,
-} from '@/components/ui/fuzzy-gaze-footer'
 import LiveCursorPageBuilder from '@/components/ui/live-cursor-builder-intro'
+import { ParticleAgent, type ParticleAgentState } from '@/components/ui/particle-agent'
 
 const cn = (...classes: Array<string | false | null | undefined>) =>
   classes.filter(Boolean).join(' ')
@@ -103,7 +99,6 @@ export interface EliasProps {
     width?: number
     height?: number
   }
-  portraitEyes?: readonly SunglassesEyeSpec[]
   intro?: {
     roles: string[]
     headline: string[]
@@ -1187,7 +1182,6 @@ export function Elias({
   navCta = DEFAULT_NAV_CTA,
   name = DEFAULT_NAME,
   portrait = DEFAULT_PORTRAIT,
-  portraitEyes = DEFAULT_SUNGLASSES_EYES,
   intro = DEFAULT_INTRO,
   books = DEFAULT_BOOKS,
   bookCard = DEFAULT_BOOK_CARD,
@@ -1210,6 +1204,15 @@ export function Elias({
   const [buildStage, setBuildStage] = useState<number>(() =>
     enableCursorBuild ? 0 : 5
   )
+  const [particleState, setParticleState] = useState<ParticleAgentState>('idle')
+  const [particleBurst, setParticleBurst] = useState(0)
+  const [subjectRevealed, setSubjectRevealed] = useState<boolean>(() =>
+    Boolean(prefersReduced)
+  )
+  const [particleDone, setParticleDone] = useState<boolean>(() =>
+    Boolean(prefersReduced)
+  )
+  const zoomStageRef = useRef<HTMLDivElement | null>(null)
 
   const started = skipSplash ? startedProp : splashDone && startedProp
   const useStagedBuild = enableCursorBuild && !prefersReduced
@@ -1217,6 +1220,51 @@ export function Elias({
   const wordmarkReady = started && (!useStagedBuild || buildStage >= 2)
   const portraitReady = started && (!useStagedBuild || buildStage >= 3)
   const columnsReady = started && (!useStagedBuild || buildStage >= 4)
+
+  const handleZoomChange = useCallback((zoom: number) => {
+    const el = zoomStageRef.current
+    if (!el) return
+    el.style.transform = Math.abs(zoom - 1) < 0.001 ? '' : `scale(${zoom})`
+  }, [])
+
+  const handleSubjectReveal = useCallback(() => {
+    setParticleBurst((c) => c + 1)
+    setSubjectRevealed(true)
+  }, [])
+
+  // Fallback timer when cursor builder is disabled: still play ParticleAgent -> portrait reveal
+  useEffect(() => {
+    if (!portraitReady || useStagedBuild) return
+    if (prefersReduced) {
+      setSubjectRevealed(true)
+      setParticleDone(true)
+      return
+    }
+
+    const burstTimer = window.setTimeout(() => {
+      setParticleBurst((c) => c + 1)
+    }, 2250)
+    const revealTimer = window.setTimeout(() => {
+      setSubjectRevealed(true)
+    }, 2400)
+
+    return () => {
+      window.clearTimeout(burstTimer)
+      window.clearTimeout(revealTimer)
+    }
+  }, [portraitReady, useStagedBuild, prefersReduced])
+
+  // Unmount WebGL ParticleAgent cleanly once the cross-morph fade finishes
+  useEffect(() => {
+    if (!subjectRevealed || particleDone) return
+    const unmountTimer = window.setTimeout(() => {
+      setParticleDone(true)
+    }, prefersReduced ? 0 : 1050)
+
+    return () => {
+      window.clearTimeout(unmountTimer)
+    }
+  }, [subjectRevealed, particleDone, prefersReduced])
 
   // Subtle pointer parallax for the cut-out portrait
   const mouseNX = useMotionValue(0)
@@ -1309,12 +1357,15 @@ export function Elias({
             pressed={cursorPressed}
           />
 
-          {/* Smooth Real-DOM Collaborative Live Cursor Builder (runs right after #intro finishes) */}
+          {/* Smooth Real-DOM Collaborative Live Cursor Builder (role-divided team) */}
           {enableCursorBuild && (
             <LiveCursorPageBuilder
               active={started}
               containerRef={sectionRef}
               onStageChange={setBuildStage}
+              onParticleStateChange={setParticleState}
+              onZoomChange={handleZoomChange}
+              onSubjectReveal={handleSubjectReveal}
             />
           )}
 
@@ -1378,34 +1429,76 @@ export function Elias({
                 className="relative flex items-end justify-center"
               >
                 <div
-                  className="relative h-[clamp(330px,54vh,460px)] lg:h-[clamp(540px,81vh,780px)]"
+                  ref={zoomStageRef}
+                  className="relative h-[clamp(330px,54vh,460px)] origin-[52%_38%] will-change-transform lg:h-[clamp(540px,81vh,780px)]"
                   style={{
                     aspectRatio: `${portrait.width ?? 733} / ${portrait.height ?? 1099}`,
                   }}
                 >
-                  <img
-                    src={portrait.src}
-                    alt={portrait.alt}
-                    width={portrait.width ?? 733}
-                    height={portrait.height ?? 1099}
-                    loading="eager"
-                    decoding="async"
-                    fetchPriority="high"
-                    referrerPolicy="no-referrer"
-                    style={{
-                      WebkitMaskImage:
-                        'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
-                      maskImage:
-                        'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+                  {/* Real portrait subject (GPU-smooth reveal after particle bust, no eye overlay) */}
+                  <m.div
+                    initial={
+                      prefersReduced
+                        ? { opacity: 0 }
+                        : { opacity: 0, scale: 0.97, y: 14 }
+                    }
+                    animate={
+                      subjectRevealed
+                        ? { opacity: 1, scale: 1, y: 0 }
+                        : prefersReduced
+                          ? { opacity: 0 }
+                          : { opacity: 0, scale: 0.97, y: 14 }
+                    }
+                    transition={{
+                      duration: prefersReduced ? 0.25 : 0.95,
+                      ease: EASE_OUT_EXPO,
                     }}
-                    className="block h-full w-full select-none object-contain object-bottom drop-shadow-[0_0_48px_rgba(255,255,255,0.14)]"
-                  />
-                  {portraitEyes && portraitEyes.length > 0 && (
-                    <SunglassesGazeEyes
-                      eyes={portraitEyes}
-                      active={portraitReady}
-                      reducedMotion={prefersReduced ?? false}
+                    className="relative h-full w-full will-change-transform"
+                  >
+                    <img
+                      src={portrait.src}
+                      alt={portrait.alt}
+                      width={portrait.width ?? 733}
+                      height={portrait.height ?? 1099}
+                      loading="eager"
+                      decoding="async"
+                      fetchPriority="high"
+                      referrerPolicy="no-referrer"
+                      style={{
+                        WebkitMaskImage:
+                          'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+                        maskImage:
+                          'linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%)',
+                      }}
+                      className="block h-full w-full select-none object-contain object-bottom drop-shadow-[0_0_48px_rgba(255,255,255,0.14)]"
                     />
+                  </m.div>
+
+                  {/* Initial WebGL particle bust aligned directly to portrait head & shoulders */}
+                  {portraitReady && !particleDone && !prefersReduced && (
+                    <m.div
+                      aria-hidden="true"
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={
+                        subjectRevealed
+                          ? { opacity: 0, scale: 1.05 }
+                          : { opacity: 1, scale: 1 }
+                      }
+                      transition={{
+                        duration: subjectRevealed ? 0.92 : 0.55,
+                        ease: EASE_OUT_EXPO,
+                      }}
+                      className="pointer-events-none absolute top-[1%] left-[52%] z-10 h-[96%] w-[240%] -translate-x-1/2 will-change-transform"
+                    >
+                      <ParticleAgent
+                        state={particleState}
+                        lite
+                        transparent
+                        trackWindowPointer
+                        burstTrigger={particleBurst}
+                        className="h-full w-full"
+                      />
+                    </m.div>
                   )}
                 </div>
               </m.div>
