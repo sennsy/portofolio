@@ -60,8 +60,20 @@ export function NavBar({
 
       if (!url.startsWith('#')) return
 
+      const v4GoTo = (
+        window as unknown as { __v4GoTo?: (target: number | string) => boolean }
+      ).__v4GoTo
       const lenis = (window as unknown as { __v2Lenis?: ScrollTargetLenis | null }).__v2Lenis
       const id = url.slice(1)
+
+      if (v4GoTo) {
+        const handled = v4GoTo(id || 'hero')
+        if (handled) {
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
+      }
 
       if (!id || id === 'hero') {
         e.preventDefault()
@@ -154,13 +166,25 @@ export function NavBar({
       }
     }
 
+    const onV4PageChange = (e: Event) => {
+      const detail = (e as CustomEvent<{ page?: { id?: string; navId?: string } }>).detail
+      const pageId = detail?.page?.navId ?? detail?.page?.id
+      if (!pageId) return
+      const matched = items.find((item) => item.url.replace(/^#/, '') === pageId)
+      if (matched) {
+        setActiveTab((prev) => (prev === matched.name ? prev : matched.name))
+      }
+    }
+
     updateOnScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('v4:page-change', onV4PageChange)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
+      window.removeEventListener('v4:page-change', onV4PageChange)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
   }, [items, showProgress, syncScroll])

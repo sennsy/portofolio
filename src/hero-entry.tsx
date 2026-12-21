@@ -4,7 +4,8 @@ import './hero.css'
 import Elias from '@/components/ui/elias-author-hero'
 import HelixRibbonHero from '@/components/ui/helix-ribbon-hero'
 import Skiper39 from '@/components/ui/skiper39'
-import V2ScrollEffects from '@/components/ui/v2-scroll-effects'
+import '../v4.css'
+import V4PageSnap from '@/components/ui/v4-page-snap'
 import IntroStory, { shouldPlayV3Intro } from '@/components/ui/v3-intro-story'
 import { NavBar, type NavItem } from '@/components/ui/tubelight-navbar'
 import { Briefcase, Home, Mail, User } from 'lucide-react'
@@ -309,7 +310,7 @@ const v2ScrollRootEl = document.getElementById('v2-scroll-root')
 if (v2ScrollRootEl) {
   createRoot(v2ScrollRootEl).render(
     <StrictMode>
-      <V2ScrollEffects />
+      <V4PageSnap />
     </StrictMode>
   )
 }

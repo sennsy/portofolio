@@ -205,7 +205,7 @@ const CSS = [
   '@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}',
   '@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
   '@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:82px}.hrh-foot{left:24px;right:24px;bottom:22px;flex-direction:column;align-items:flex-start;gap:10px}.hrh-grid-head{left:24px;right:24px;top:80px}.hrh-grid-ig{display:none}.hrh-card{padding:7px;border-radius:12px}.hrh-card-img{border-radius:8px}.hrh-cap{padding:7px 2px 1px}.hrh-cap-title{font-size:11px}.hrh-cap-idx{font-size:9.5px}}',
+  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:82px}.hrh-foot{left:24px;right:24px;bottom:22px;flex-direction:column;align-items:flex-start;gap:10px}.hrh-grid-head{left:14px;right:14px;top:20px}.hrh-grid-title{font-size:.7rem;gap:8px}.hrh-grid-ig{display:none}.hrh-card{padding:5px;border-radius:12px}.hrh-card-img{border-radius:8px}.hrh-cap{padding:5px 2px 1px}.hrh-cap-title{font-size:11px}.hrh-cap-idx{font-size:9px}}',
   '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-img img{transition:none}}',
 ].join('\n')
 
@@ -361,6 +361,7 @@ export default function HelixRibbonHero({
       pad: 10,
       gridH: 0,
       top: 0,
+      bottomGap: 24,
       g: 0,
     }
 
@@ -371,9 +372,9 @@ export default function HelixRibbonHero({
       L.W = W
       L.H = H
       const mobile = W < 720
-      const g = mobile ? 24 : Math.max(24, Math.min(44, Math.round(W * 0.03)))
+      const g = mobile ? 14 : Math.max(24, Math.min(44, Math.round(W * 0.03)))
       L.g = g
-      const pad = mobile ? 7 : 10
+      const pad = mobile ? 5 : 10
       L.pad = pad
 
       // 3D helix sized cleanly for vertical design posters (0.8 aspect)
@@ -468,28 +469,29 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch * 0.65)
       }
 
-      // Closing dark-glass grid sized cleanly below header & sticky-navbar
+      // Closing dark-glass grid sized cleanly below header (larger 2-col cards on mobile, dock clearance at bottom)
       const cols = mobile ? 2 : 3
-      const gx = mobile ? 12 : 24
-      const gy = mobile ? 14 : 24
+      const gx = mobile ? 10 : 24
+      const gy = mobile ? 10 : 24
       const navEl = stage.querySelector('.hrh-nav') as HTMLElement | null
       const rows = Math.ceil(tiles.length / cols)
-      const capRow = mobile ? 26 : 32
+      const capRow = mobile ? 22 : 32
       L.top = navEl
         ? navEl.offsetHeight + (mobile ? 12 : 18)
         : mobile
-          ? 112
+          ? 52
           : 144
-      const availH = Math.max(240, H - L.top - g)
-      const containerW = mobile ? W - 48 : Math.min(1080, W - 48)
-      const cardAspect = 0.8
+      L.bottomGap = mobile ? (H < 700 ? 78 : 88) : g
+      const availH = Math.max(240, H - L.top - L.bottomGap)
+      const containerW = mobile ? W - 24 : Math.min(1080, W - 48)
+      const cardAspect = mobile ? 0.9 : 0.8
       const maxTwByWidth = (containerW - (cols - 1) * gx) / cols
       const maxCardHByHeight = (availH - (rows - 1) * gy) / rows
       const maxImgWByHeight =
         (maxCardHByHeight - pad * 2 - capRow) * cardAspect + pad * 2
 
       L.cols = cols
-      L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 200 : 280)
+      L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 230 : 280)
       const imgW = Math.max(80, L.tw - pad * 2)
       const imgH = imgW / cardAspect
       L.th = imgH + pad * 2
@@ -605,10 +607,11 @@ export default function HelixRibbonHero({
 
       // Grid
       const scrollY = gridScroll(p)
-      const avail = H - L.top - L.g
-      const landY = L.top + Math.max(0, (avail - L.gridH) / 2) + 18
+      const avail = H - L.top - L.bottomGap
+      const landY =
+        L.top + Math.max(0, (avail - L.gridH) / 2) + (W < 720 ? 0 : 18)
       const endY =
-        L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.g - L.gridH
+        L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.bottomGap - L.gridH
       const baseY = landY + (endY - landY) * scrollY
       const baseImgW = Math.max(80, L.tw - L.pad * 2)
       const baseImgH = L.th - L.pad * 2

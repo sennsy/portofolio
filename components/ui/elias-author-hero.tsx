@@ -1036,7 +1036,7 @@ function InkCursor({
 
     const onMove = (e: PointerEvent) => {
       const targetEl = e.target instanceof Element ? e.target : null
-      if (targetEl?.closest('#tubelight-nav-root, .v3-intro-overlay')) {
+      if (targetEl?.closest('#tubelight-nav-root, .v4-indicator, .v3-intro-overlay')) {
         setVisible(false)
         return
       }

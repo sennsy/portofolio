@@ -446,7 +446,7 @@ if (isFinePointer) {
     document.addEventListener("mousemove", (e) => {
         const targetEl = e.target instanceof Element ? e.target : null;
         const overTopOverlay = Boolean(
-            targetEl?.closest("#tubelight-nav-root, .v3-intro-overlay, #intro")
+            targetEl?.closest("#tubelight-nav-root, .v4-indicator, .v3-intro-overlay, #intro")
         );
         const eliasEl = document.querySelector('[data-slot="elias"]');
         let inHero = false;
