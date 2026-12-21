@@ -1,4 +1,4 @@
-/* v3 Cinematic Story Intro — Mobile-first (360–430px), then desktop frame */
+/* v3 Cinematic Story Intro — Cutout actor, Scenes A–D, circle reveal ending */
 
 html.v3-scroll-locked,
 body.v3-scroll-locked {
@@ -16,7 +16,7 @@ body.v3-scroll-locked {
   justify-content: center;
   background: radial-gradient(
       ellipse 92% 68% at 50% 42%,
-      rgba(225, 29, 46, 0.1) 0%,
+      rgba(225, 29, 46, 0.12) 0%,
       transparent 62%
     ),
     linear-gradient(180deg, #0b1020 0%, #060812 100%);
@@ -47,7 +47,7 @@ body.v3-scroll-locked {
   z-index: 1;
 }
 
-/* Portrait stage: fills viewport on mobile, centered portrait frame on desktop */
+/* Stage frame: full viewport on both mobile and desktop */
 .v3-intro-frame {
   position: relative;
   z-index: 2;
@@ -59,7 +59,7 @@ body.v3-scroll-locked {
   overflow: hidden;
 }
 
-/* Subtle cinema corner registration marks inside the frame */
+/* Subtle cinema corner registration marks */
 .v3-intro-corner {
   position: absolute;
   width: 12px;
@@ -99,7 +99,7 @@ body.v3-scroll-locked {
   border-right-width: 1px;
 }
 
-/* Full-frame scanline flash layer for stronger glitch/rewind beats */
+/* Full-frame scanline flash layer for glitch/rewind beats */
 .v3-stage-scanlines {
   position: absolute;
   inset: 0;
@@ -116,7 +116,7 @@ body.v3-scroll-locked {
   will-change: opacity;
 }
 
-/* Subtle red flash edge pulse during glitch rewind */
+/* Red edge pulse during glitch rewind */
 .v3-rewind-flash {
   position: absolute;
   inset: 0;
@@ -125,7 +125,7 @@ body.v3-scroll-locked {
   opacity: 0;
   background: radial-gradient(
     circle at 50% 50%,
-    rgba(225, 29, 46, 0.16) 0%,
+    rgba(225, 29, 46, 0.18) 0%,
     rgba(225, 29, 46, 0.06) 55%,
     rgba(6, 8, 18, 0.35) 100%
   );
@@ -215,10 +215,10 @@ body.v3-scroll-locked {
   padding: 8px 16px;
 }
 
-/* Crown icon — drifts behind poster (right → left), white with red outline */
+/* Passing crown icon (default when /assets/putri-silhouette.webp is absent) */
 .v3-crown {
   position: absolute;
-  z-index: 2;
+  z-index: 3;
   width: clamp(92px, 28vw, 138px);
   height: auto;
   pointer-events: none;
@@ -228,33 +228,77 @@ body.v3-scroll-locked {
   will-change: transform, opacity;
 }
 
-/* Poster wrapper anchors both the 2:3 clown poster and attached story props */
-.v3-poster-anchor {
+/* Scene C: Large silhouette door behind the clown */
+.v3-door {
+  position: absolute;
+  z-index: 2;
+  width: clamp(190px, 52vw, 270px);
+  aspect-ratio: 2 / 3;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(40px, 16px, 0) scale(0.9);
+  will-change: transform, opacity;
+}
+
+.v3-door-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 28px 54px rgba(0, 0, 0, 0.72));
+}
+
+/* Cutout actor container (exact 2:3 canvas shared by badut-cutout.webp & badut.webp) */
+.v3-actor {
   position: relative;
   z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* Framed 2:3 Pierrot poster — preserves full portrait & red blurred background */
-.v3-poster {
-  position: relative;
   width: min(78vw, 360px, calc(min(54dvh, 470px) * 2 / 3));
   aspect-ratio: 2 / 3;
-  border-radius: 4px;
-  overflow: hidden;
-  background: #14080c;
-  border: 1px solid rgba(248, 250, 252, 0.26);
-  box-shadow:
-    0 24px 64px rgba(0, 0, 0, 0.78),
-    0 0 0 1px rgba(225, 29, 46, 0.16);
+  pointer-events: none;
   opacity: 0;
   transform: translate3d(-120%, 0, 0) scale(0.9) rotate(-5deg);
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
 }
 
-.v3-poster-img {
+/* Inner wrapper handles optional grayscale grading without stripping sticker drop-shadow */
+.v3-actor-grade {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  will-change: filter;
+}
+
+/* Ambient red glow behind the clown (boosts separation & transitions smoothly into reveal) */
+.v3-actor-aura {
+  position: absolute;
+  inset: 8% 4% 4%;
+  z-index: 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 48%,
+    rgba(225, 29, 46, 0.35) 0%,
+    rgba(225, 29, 46, 0.14) 42%,
+    transparent 72%
+  );
+  filter: blur(22px);
+  pointer-events: none;
+  opacity: 0.9;
+  will-change: opacity, transform;
+}
+
+/* Cutout layer: white sticker outline + dim red glow so dark half reads clearly on dark stage */
+.v3-cutout-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  filter: drop-shadow(1.5px 0 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(-1.5px 0 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 1.5px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 -1.5px 0 rgba(255, 255, 255, 0.95))
+    drop-shadow(0 0 26px rgba(225, 29, 46, 0.35));
+  will-change: opacity;
+}
+
+.v3-cutout-img {
   position: relative;
   z-index: 1;
   display: block;
@@ -264,23 +308,31 @@ body.v3-scroll-locked {
   object-position: center top;
 }
 
-/* Light halftone dot overlay (mix-blend-mode: multiply, opacity ~0.3, keeps original colors) */
-.v3-poster-halftone {
+/* Alpha-masked light halftone overlay strictly over the cutout silhouette */
+.v3-cutout-halftone {
   position: absolute;
   inset: 0;
   z-index: 3;
   pointer-events: none;
   background-image: radial-gradient(
-    rgba(0, 0, 0, 0.68) 1.05px,
+    rgba(0, 0, 0, 0.72) 1.05px,
     transparent 1.25px
   );
   background-size: 4px 4px;
   mix-blend-mode: multiply;
-  opacity: 0.3;
+  opacity: 0.28;
+  -webkit-mask-image: url('/assets/badut-cutout.webp');
+  mask-image: url('/assets/badut-cutout.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center top;
+  mask-position: center top;
 }
 
-/* Glitch copy layers (red + cyan screen blend) */
-.v3-poster-glitch {
+/* Glitch duplicate layers (RGB screen blend on the cutout silhouette) */
+.v3-glitch-img {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -294,16 +346,16 @@ body.v3-scroll-locked {
   will-change: transform, opacity;
 }
 
-.v3-poster-glitch--red {
+.v3-glitch-img--red {
   filter: sepia(1) saturate(6) hue-rotate(-38deg) brightness(1);
 }
 
-.v3-poster-glitch--cyan {
+.v3-glitch-img--cyan {
   filter: sepia(1) saturate(5) hue-rotate(142deg) brightness(1);
 }
 
-/* Scanline overlay inside poster for glitch frames */
-.v3-poster-scanlines {
+/* Scanline overlay masked strictly to the cutout silhouette */
+.v3-cutout-scanlines {
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -311,50 +363,214 @@ body.v3-scroll-locked {
   opacity: 0;
   background-image: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.16) 0px,
-    rgba(255, 255, 255, 0.16) 1px,
+    rgba(255, 255, 255, 0.2) 0px,
+    rgba(255, 255, 255, 0.2) 1px,
     transparent 1px,
     transparent 3px
   );
+  -webkit-mask-image: url('/assets/badut-cutout.webp');
+  mask-image: url('/assets/badut-cutout.webp');
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
   will-change: opacity;
 }
 
-/* Minimal B&W rose icon with crisp red accent beside the poster */
+/* Scene 9 reveal layer: full red-background badut.webp blooms from BEHIND the cutout silhouette */
+.v3-reveal-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #14080c;
+  clip-path: circle(0% at 50% 48%);
+  pointer-events: none;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(248, 250, 252, 0.28);
+  will-change: clip-path, opacity;
+}
+
+.v3-reveal-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.v3-reveal-halftone {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(0, 0, 0, 0.68) 1.05px,
+    transparent 1.25px
+  );
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+
+.v3-reveal-border {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: 6px;
+  border: 1.5px solid rgba(248, 250, 252, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(225, 29, 46, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Expanding red pulse ring behind the clown during the circle reveal */
+.v3-reveal-ring {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  z-index: 1;
+  width: 112%;
+  aspect-ratio: 1 / 1;
+  margin-left: -56%;
+  margin-top: -56%;
+  border-radius: 999px;
+  border: 2px solid rgba(225, 29, 46, 0.85);
+  box-shadow: 0 0 38px rgba(225, 29, 46, 0.55);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.18);
+  will-change: transform, opacity;
+}
+
+/* Minimal B&W rose icon with red accent */
 .v3-rose {
   position: absolute;
   z-index: 6;
-  left: -26px;
-  bottom: 22px;
-  width: clamp(54px, 16vw, 70px);
+  width: clamp(54px, 16vw, 72px);
   height: auto;
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(-12px, 18px, 0) scale(0.6) rotate(-18deg);
   filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.65));
   will-change: transform, opacity;
 }
 
-/* Chat bubble with status "Dibaca 23.59" */
-.v3-chat-bubble {
+/* Shared chat bubble card styling */
+.v3-chat-card {
   position: absolute;
   z-index: 7;
-  top: 22px;
-  right: -18px;
-  min-width: 158px;
-  max-width: min(56vw, 200px);
-  padding: 10px 12px 9px;
-  border-radius: 10px 10px 2px 10px;
+  min-width: 168px;
+  max-width: min(64vw, 240px);
+  padding: 11px 13px 10px;
+  border-radius: 12px 12px 2px 12px;
   background: #f8fafc;
   color: #0b1020;
   border: 1px solid rgba(11, 16, 32, 0.16);
   box-shadow:
-    0 16px 38px rgba(0, 0, 0, 0.62),
+    0 18px 42px rgba(0, 0, 0, 0.64),
     0 0 0 1px rgba(225, 29, 46, 0.22);
   pointer-events: none;
   opacity: 0;
-  transform: translate3d(18px, 12px, 0) scale(0.75);
   transform-origin: right bottom;
   will-change: transform, opacity;
+}
+
+/* Scene A: typing indicator bubble */
+.v3-typing-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.64rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(11, 16, 32, 0.52);
+  margin-bottom: 7px;
+}
+
+.v3-typing-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.v3-typing-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #e11d2e;
+  will-change: transform, opacity;
+}
+
+.v3-typing-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: rgba(11, 16, 32, 0.06);
+  transform-origin: left center;
+}
+
+.v3-typing-line {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(11, 16, 32, 0.42);
+  transform-origin: left center;
+  will-change: transform, opacity;
+}
+
+.v3-typing-line--med {
+  width: 78%;
+}
+
+.v3-typing-line--short {
+  width: 48%;
+}
+
+.v3-typing-cleared {
+  display: block;
+  margin-top: 6px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.65rem;
+  color: #e11d2e;
+  text-align: right;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Scene 3 & B: read bubble with optional "Online" header badge */
+.v3-chat-online {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 8px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.42);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: #047857;
+  line-height: 1.2;
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale(0.92);
+  will-change: transform, opacity;
+}
+
+.v3-online-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #10b981;
+  flex-shrink: 0;
 }
 
 .v3-chat-lines {
@@ -393,6 +609,51 @@ body.v3-scroll-locked {
   height: 14px;
   color: #e11d2e;
   flex-shrink: 0;
+}
+
+/* Scene D: 00.00 birthday message bubble without reply */
+.v3-bday-bubble {
+  max-width: min(70vw, 272px);
+}
+
+.v3-bday-clock {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #e11d2e;
+  background: rgba(225, 29, 46, 0.1);
+  border: 1px solid rgba(225, 29, 46, 0.28);
+  border-radius: 4px;
+  padding: 2px 6px;
+  margin-bottom: 7px;
+}
+
+.v3-bday-text {
+  margin: 0 0 8px;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #0b1020;
+}
+
+.v3-bday-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.66rem;
+  color: rgba(11, 16, 32, 0.56);
+}
+
+.v3-bday-meta-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #0b1020;
 }
 
 /* Scene 8 stamp overlay: "Move on: gagal." */
@@ -602,7 +863,7 @@ body.v3-scroll-locked {
   border-radius: 2px;
   border-left: 3px solid #e11d2e;
   text-align: center;
-  max-width: min(92vw, 420px);
+  max-width: min(92vw, 460px);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
   will-change: transform, opacity;
 }
@@ -631,17 +892,8 @@ body.v3-scroll-locked {
   will-change: transform;
 }
 
-/* Desktop: full-screen widescreen cinema layout (adapts naturally to 16:9 laptops/monitors) */
+/* Desktop: full-screen widescreen stage with tall free-roaming cutout */
 @media (min-width: 769px) {
-  .v3-intro-frame {
-    width: 100%;
-    height: 100%;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
   .v3-intro-corner {
     width: 16px;
     height: 16px;
@@ -676,7 +928,7 @@ body.v3-scroll-locked {
   }
 
   .v3-intro-stage {
-    padding: 12px 36px;
+    padding: 0;
   }
 
   .v3-intro-footer {
@@ -684,30 +936,43 @@ body.v3-scroll-locked {
     gap: 12px;
   }
 
-  .v3-poster {
-    width: min(360px, calc(min(60dvh, 520px) * 2 / 3));
+  /* Tall cutout clown: ~min(78vh, 760px) height, free to roam fullscreen */
+  .v3-actor {
+    width: calc(min(78vh, 760px) * 2 / 3);
+    height: min(78vh, 760px);
+    flex: 0 0 auto;
+  }
+
+  .v3-door {
+    width: calc(min(70vh, 660px) * 2 / 3);
+    height: min(70vh, 660px);
+    flex: 0 0 auto;
   }
 
   .v3-crown {
-    width: clamp(148px, 12vw, 190px);
+    width: clamp(148px, 12vw, 198px);
   }
 
   .v3-rose {
-    left: -48px;
-    bottom: 26px;
-    width: clamp(70px, 5.8vw, 88px);
+    width: clamp(74px, 6.2vw, 96px);
   }
 
-  .v3-chat-bubble {
-    top: 28px;
-    right: -68px;
-    min-width: 196px;
-    max-width: 240px;
-    padding: 12px 15px 11px;
+  .v3-chat-card {
+    min-width: 228px;
+    max-width: 290px;
+    padding: 14px 16px 12px;
+  }
+
+  .v3-bday-bubble {
+    max-width: 310px;
+  }
+
+  .v3-bday-text {
+    font-size: 0.96rem;
   }
 
   .v3-chat-status {
-    font-size: 0.74rem;
+    font-size: 0.76rem;
   }
 
   .v3-fail-badge {
@@ -754,6 +1019,7 @@ body.v3-scroll-locked {
     text-align: right;
     font-size: clamp(1rem, 1.25vw, 1.18rem);
     padding: 9px 18px;
+    max-width: 560px;
   }
 }
 

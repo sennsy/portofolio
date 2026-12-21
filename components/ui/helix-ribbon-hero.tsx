@@ -224,7 +224,7 @@ export default function HelixRibbonHero({
   screens = 2.6,
   greeting = 'PORTOFOLIO',
   name = 'DESAIN.',
-  portrait = './assets/Logo-navbar.webp',
+  portrait,
   portraitAlt = 'Logo Immszkyy',
   projects = DEFAULT_PROJECTS,
   brand = 'IMMSZKYY',
@@ -330,7 +330,6 @@ export default function HelixRibbonHero({
       !screw ||
       !l1 ||
       !l2 ||
-      !port ||
       !countEl ||
       !foot ||
       !grid
@@ -430,8 +429,9 @@ export default function HelixRibbonHero({
       const hasSecondWord = greeting.trim().includes(' ')
       const o2 =
         hasSecondWord && lead1 ? lead1.offsetWidth / 100 : (w1 / 100) * 0.22
-      const pw = cap * 0.92
-      const gap = 0.08
+      const hasPortrait = Boolean(port && portrait)
+      const pw = hasPortrait ? cap * 0.92 : 0
+      const gap = hasPortrait ? 0.08 : 0
       const lg = cap * 0.14
       const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100)
       const bh = cap * 2 + lg
@@ -451,10 +451,12 @@ export default function HelixRibbonHero({
       place(l2, left + o2 * f, topY + capH + lg * f)
       L.l1x = left
       L.l2x = left + o2 * f
-      port.style.width = px((pw * f) / s)
-      port.style.height = px(capH / s)
-      port.dataset.x = String((left + (w1 / 100 + gap) * f) / s)
-      port.dataset.y = String(topY / s)
+      if (port) {
+        port.style.width = px((pw * f) / s)
+        port.style.height = px(capH / s)
+        port.dataset.x = String((left + (w1 / 100 + gap) * f) / s)
+        port.dataset.y = String(topY / s)
+      }
 
       const ch = countEl.offsetHeight
       const baseline2 = topY + capH * 2 + lg * f
@@ -531,7 +533,7 @@ export default function HelixRibbonHero({
         el.style.opacity = calm ? String(out) : hd.gone ? '0' : '1'
       }
       setHead(l1, calm ? 0 : hd.l1 * shift)
-      setHead(port, calm ? 0 : hd.l1 * shift)
+      if (port) setHead(port, calm ? 0 : hd.l1 * shift)
       setHead(l2, calm ? 0 : hd.l2 * shift)
 
       const bioT = calm ? 1 - out : seg(p, PHASE.bio[0], PHASE.bio[1])
@@ -750,7 +752,7 @@ export default function HelixRibbonHero({
       window.removeEventListener('keydown', onUser)
       window.removeEventListener('scroll', onScroll)
     }
-  }, [ready, reduced, autoPlay, greeting, name, ribbon.length, tiles.length])
+  }, [ready, reduced, autoPlay, greeting, name, portrait, ribbon.length, tiles.length])
 
   const letters = (text: string, delay0: number) =>
     Array.from(text).map((c, i) => (
@@ -813,16 +815,18 @@ export default function HelixRibbonHero({
                   0.08 + (firstWord.length + 1) * 0.045
                 )}
             </h2>
-            <div ref={portRef} className="hrh-port">
-              <img
-                src={portrait}
-                alt={portraitAlt}
-                width={180}
-                height={180}
-                style={{ maxWidth: 'none' }}
-                draggable={false}
-              />
-            </div>
+            {portrait && (
+              <div ref={portRef} className="hrh-port">
+                <img
+                  src={portrait}
+                  alt={portraitAlt}
+                  width={180}
+                  height={180}
+                  style={{ maxWidth: 'none' }}
+                  draggable={false}
+                />
+              </div>
+            )}
             <div
               ref={l2Ref}
               className="hrh-line hrh-line-outline"

@@ -213,8 +213,6 @@ if (helixPortfolioEl) {
         screens={2.6}
         greeting="PORTOFOLIO"
         name="DESAIN."
-        portrait="./assets/Logo-navbar.webp"
-        portraitAlt="Logo Immszkyy"
         count="( 12 KARYA PILIHAN )"
         bio="Kumpulan karya desain poster produk, feed Instagram, grafis clothing, thumbnail, dan banner untuk brand serta creator."
         note={{
