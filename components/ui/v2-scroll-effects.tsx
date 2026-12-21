@@ -64,6 +64,7 @@ export function V2ScrollEffects() {
     let snapTimer: number | null = null
     let isAutoSnapping = false
     let userInteractedSinceSnap = false
+    let isTouchActive = false
 
     const cancelSnapTimer = () => {
       if (snapTimer !== null) {
@@ -78,12 +79,25 @@ export function V2ScrollEffects() {
       cancelSnapTimer()
     }
 
+    const onTouchStart = () => {
+      isTouchActive = true
+      markUserInteraction()
+    }
+
+    const onTouchEnd = () => {
+      isTouchActive = false
+    }
+
     window.addEventListener('wheel', markUserInteraction, { passive: true })
-    window.addEventListener('touchstart', markUserInteraction, { passive: true })
-    window.addEventListener('pointerdown', markUserInteraction, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchend', onTouchEnd, { passive: true })
+    window.addEventListener('touchcancel', onTouchEnd, { passive: true })
+    window.addEventListener('pointerdown', onTouchStart, { passive: true })
+    window.addEventListener('pointerup', onTouchEnd, { passive: true })
+    window.addEventListener('pointercancel', onTouchEnd, { passive: true })
 
     const runGentleSectionSnap = () => {
-      if (isMobile || isAutoSnapping || !userInteractedSinceSnap) return
+      if (isTouchActive || isAutoSnapping || !userInteractedSinceSnap) return
       if (
         document.body.classList.contains('intro-active') ||
         win.__v3IntroPending ||
@@ -99,11 +113,11 @@ export function V2ScrollEffects() {
         0,
         document.documentElement.scrollHeight - vh
       )
-      const threshold = vh * 0.24
+      const threshold = vh * (isMobile ? 0.28 : 0.24)
 
       // Skip snapping while scrolling inside #tentang's pinned choreography
       const aboutEl = document.getElementById('tentang')
-      if (aboutEl) {
+      if (aboutEl && !isMobile) {
         const aboutRect = aboutEl.getBoundingClientRect()
         const aboutTop = aboutRect.top + y
         const aboutBottom = aboutRect.bottom + y
@@ -139,7 +153,7 @@ export function V2ScrollEffects() {
       userInteractedSinceSnap = false
       lenis.scrollTo(bestTarget, {
         offset: 0,
-        duration: 0.65,
+        duration: isMobile ? 0.55 : 0.65,
         easing: (t) => 1 - Math.pow(1 - t, 3),
         onComplete: () => {
           isAutoSnapping = false
@@ -158,13 +172,16 @@ export function V2ScrollEffects() {
         skewSetters.forEach((setSkew) => setSkew(0))
       }, 90)
 
-      if (!isMobile && !isAutoSnapping) {
+      if (!isAutoSnapping) {
         cancelSnapTimer()
-        snapTimer = window.setTimeout(() => {
-          if (Math.abs(velocityRef.current) < 0.08) {
-            runGentleSectionSnap()
-          }
-        }, 240)
+        snapTimer = window.setTimeout(
+          () => {
+            if (!isTouchActive && Math.abs(velocityRef.current) < 0.1) {
+              runGentleSectionSnap()
+            }
+          },
+          isMobile ? 280 : 240
+        )
       }
     }
     lenis.on('scroll', onLenisScroll)
@@ -256,8 +273,12 @@ export function V2ScrollEffects() {
       cancelSnapTimer()
       if (settleTimer !== null) window.clearTimeout(settleTimer)
       window.removeEventListener('wheel', markUserInteraction)
-      window.removeEventListener('touchstart', markUserInteraction)
-      window.removeEventListener('pointerdown', markUserInteraction)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.removeEventListener('touchcancel', onTouchEnd)
+      window.removeEventListener('pointerdown', onTouchStart)
+      window.removeEventListener('pointerup', onTouchEnd)
+      window.removeEventListener('pointercancel', onTouchEnd)
       window.removeEventListener('immszkyy:intro-done', onIntroDone)
       window.removeEventListener('v3:intro-done', onV3IntroDone)
       window.removeEventListener('load', onWindowLoad)

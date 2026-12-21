@@ -486,51 +486,37 @@ body *{
 
         justify-content:space-between;
 
-        top:14px;
+        gap:10px;
 
-        left:16px;
+        top:12px;
 
-        right:16px;
+        left:12px;
+
+        right:12px;
 
         margin:0;
 
-        padding:12px 18px;
+        padding:10px 14px;
 
         border-radius:999px;
 
     }
 
-    /* Hamburger sticky navbar dibuat lebih kecil,
-       menyesuaikan ukuran sticky navbar yang lebih ringkas
-       dari navbar hero. Style tetap sama, cuma diperkecil. */
+    /* Samakan sticky navbar mobile seperti desktop: logo + links + @immszkyy */
 
     .sticky-menu-btn{
 
-        width:34px;
-
-        height:34px;
-
-        gap:5px;
-
-        flex-shrink:0;
-
-    }
-
-    .sticky-menu-btn span{
-
-        width:22px;
-
-        height:2px;
+        display:none !important;
 
     }
 
     .sticky-navbar .nav-logo{
 
-        height:26px;
+        height:24px;
 
         width:auto;
 
-        max-height:26px;
+        max-height:24px;
 
         object-fit:contain;
 
@@ -538,17 +524,79 @@ body *{
 
     }
 
-    /* sembunyikan tag sosmed & menu desktop, sama seperti navbar hero */
+    .sticky-navbar .nav-links{
 
-    .sticky-navbar .social-tag{
+        display:flex !important;
 
-        display:none;
+        align-items:center;
+
+        gap:14px;
+
+        margin:0;
+
+        padding:0;
+
+        list-style:none;
 
     }
 
-    .sticky-navbar .nav-links{
+    .sticky-navbar .nav-links a{
 
-        display:none;
+        font-size:12px;
+
+        line-height:1;
+
+        white-space:nowrap;
+
+    }
+
+    .sticky-navbar .social-tag{
+
+        display:inline-flex !important;
+
+        align-items:center;
+
+        font-size:11px;
+
+        line-height:1;
+
+        white-space:nowrap;
+
+        flex-shrink:0;
+
+    }
+
+    @media (max-width:360px){
+
+        .sticky-navbar{
+
+            left:8px;
+
+            right:8px;
+
+            padding:9px 11px;
+
+            gap:8px;
+
+        }
+
+        .sticky-navbar .nav-links{
+
+            gap:10px;
+
+        }
+
+        .sticky-navbar .nav-links a{
+
+            font-size:11px;
+
+        }
+
+        .sticky-navbar .social-tag{
+
+            font-size:10px;
+
+        }
 
     }
 

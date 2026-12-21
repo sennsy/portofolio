@@ -32,7 +32,7 @@ import {
   useTransform,
 } from 'motion/react'
 import type { Transition } from 'motion/react'
-import { ArrowRightIcon, ArrowUpRightIcon, MenuIcon, XIcon } from 'lucide-react'
+import { ArrowRightIcon, ArrowUpRightIcon } from 'lucide-react'
 import LiveCursorPageBuilder from '@/components/ui/live-cursor-builder-intro'
 import { ParticleAgent, type ParticleAgentState } from '@/components/ui/particle-agent'
 import { SpidermanPortraitReveal } from '@/components/ui/spiderman-portrait-reveal'
@@ -531,7 +531,6 @@ function TopNav({
   started: boolean
 }) {
   const { setLabel } = useContext(CursorContext)
-  const [mobileOpen, setMobileOpen] = useState(false)
   const allLinks = [...navLinks.left, ...navLinks.right]
 
   const handleLinkClick = (
@@ -539,32 +538,31 @@ function TopNav({
     href: string
   ) => {
     if (href.startsWith('#')) {
-      if (smoothScrollIfHash(href, () => setMobileOpen(false))) {
+      if (smoothScrollIfHash(href)) {
         e.preventDefault()
       }
-    } else {
-      setMobileOpen(false)
     }
   }
 
   return (
     <m.header
-      className="relative z-40 w-full px-4 pt-4 sm:px-[5%] sm:pt-5"
+      className="relative z-40 w-full px-3 pt-3 sm:px-[5%] sm:pt-5"
       initial={{ opacity: 0, y: -16 }}
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
       transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
     >
       <div
         data-build-slot="nav"
-        className="ea-pill-nav mx-auto flex h-[60px] max-w-[1440px] items-center justify-between gap-6 rounded-full px-5 sm:px-8 lg:h-[64px] lg:px-10"
+        className="ea-pill-nav mx-auto flex h-[54px] max-w-[1440px] items-center justify-between gap-2 rounded-full px-3 sm:h-[60px] sm:gap-6 sm:px-8 lg:h-[64px] lg:px-10"
       >
-        {/* Zone 1: Real Immszkyy Logo + Brand */}
+        {/* Zone 1: Real Immszkyy Logo + Brand (icon-only on narrow phones so links fit on one row) */}
         <a
           href={brand.href ?? '#hero'}
           onClick={(e) => handleLinkClick(e, brand.href ?? '#hero')}
           onMouseEnter={() => setLabel('HOME')}
           onMouseLeave={() => setLabel(null)}
-          className="inline-flex items-center gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          aria-label={brand.name}
+          className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           {brand.logoSrc && (
             <img
@@ -574,18 +572,18 @@ function TopNav({
               height={30}
               decoding="async"
               referrerPolicy="no-referrer"
-              className="h-[28px] w-[28px] rounded-[6px] object-contain"
+              className="h-[24px] w-[24px] sm:h-[28px] sm:w-[28px] rounded-[6px] object-contain"
             />
           )}
-          <span className="ea-display text-[15px] font-bold tracking-[-0.02em] text-white whitespace-nowrap">
+          <span className="ea-display hidden sm:inline text-[15px] font-bold tracking-[-0.02em] text-white whitespace-nowrap">
             {brand.name}
           </span>
         </a>
 
-        {/* Zone 2: Clean single-line nav links */}
+        {/* Zone 2: Clean single-line nav links (visible on both mobile & desktop) */}
         <nav
           aria-label="Navigasi utama"
-          className="hidden md:flex items-center gap-8 lg:gap-10"
+          className="flex items-center gap-3.5 sm:gap-8 lg:gap-10"
         >
           {allLinks.map((item) => (
             <a
@@ -596,7 +594,7 @@ function TopNav({
               onMouseEnter={() => setLabel('GO')}
               onMouseLeave={() => setLabel(null)}
               className={cn(
-                'relative py-1 text-[14px] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
+                'relative py-1 text-[12px] sm:text-[14px] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
                 item.active
                   ? 'font-semibold text-white'
                   : 'font-normal text-[#d8d8d8] hover:text-white'
@@ -606,73 +604,27 @@ function TopNav({
               {item.active && (
                 <span
                   aria-hidden="true"
-                  className="absolute inset-x-0 -bottom-1 h-[2px] rounded-full bg-white"
+                  className="absolute inset-x-0 -bottom-0.5 sm:-bottom-1 h-[2px] rounded-full bg-white"
                 />
               )}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Signature White Pill Action + Mobile Toggle */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Zone 3: Signature White Pill Action */}
+        <div className="flex items-center shrink-0">
           <a
             href={navCta.href}
             onClick={(e) => handleLinkClick(e, navCta.href)}
             onMouseEnter={() => setLabel('ORDER')}
             onMouseLeave={() => setLabel(null)}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-white px-5 py-2 text-[13.5px] font-semibold text-[#111111] whitespace-nowrap shrink-0 transition-transform duration-200 hover:scale-[1.03] hover:bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
+            className="inline-flex min-h-8 sm:min-h-9 items-center gap-1 sm:gap-1.5 rounded-full bg-white px-3 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-[13.5px] font-semibold text-[#111111] whitespace-nowrap shrink-0 transition-transform duration-200 hover:scale-[1.03] hover:bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
           >
             <span>{navCta.label}</span>
-            <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowUpRightIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
           </a>
-
-          <button
-            type="button"
-            aria-label={mobileOpen ? 'Tutup menu' : 'Buka menu'}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 text-white md:hidden"
-          >
-            {mobileOpen ? (
-              <XIcon className="h-4 w-4" aria-hidden="true" />
-            ) : (
-              <MenuIcon className="h-4 w-4" aria-hidden="true" />
-            )}
-          </button>
         </div>
       </div>
-
-      {/* Mobile Dropdown Drawer */}
-      <AnimatePresence>
-        {mobileOpen && (
-          <m.nav
-            aria-label="Navigasi mobile"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
-            className="ea-pill-nav mx-auto mt-3 max-w-[1440px] overflow-hidden rounded-[24px] px-5 py-3 md:hidden"
-          >
-            <div className="flex flex-col">
-              {allLinks.map((item) => (
-                <a
-                  key={item.label}
-                  href={item.href}
-                  aria-current={item.active ? 'page' : undefined}
-                  onClick={(e) => handleLinkClick(e, item.href)}
-                  className={cn(
-                    'flex min-h-11 items-center justify-between border-b border-white/10 text-[15px] last:border-b-0',
-                    item.active ? 'font-semibold text-white' : 'text-[#d8d8d8]'
-                  )}
-                >
-                  <span>{item.label}</span>
-                  <ArrowUpRightIcon className="h-4 w-4 opacity-50" aria-hidden="true" />
-                </a>
-              ))}
-            </div>
-          </m.nav>
-        )}
-      </AnimatePresence>
     </m.header>
   )
 }

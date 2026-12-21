@@ -724,3 +724,36 @@ html.lenis body {
         font-size: 12px;
     }
 }
+
+@media (max-width: 768px) and (max-height: 720px) {
+    .v2-about-pin {
+        padding: 76px 20px 32px;
+    }
+
+    .v2-about-text {
+        font-size: clamp(1.35rem, 5.2vw, 1.8rem);
+    }
+
+    .v2-contact {
+        padding: 76px 20px 14px;
+    }
+
+    .v2-contact .v2-label {
+        margin-bottom: 10px;
+    }
+
+    .v2-contact-lead {
+        font-size: 1rem;
+        margin-bottom: 12px;
+    }
+
+    .v2-email-link {
+        font-size: clamp(1.18rem, 6.2vw, 1.85rem);
+        margin-bottom: 14px;
+        padding-bottom: 6px;
+    }
+
+    .v2-footer-inner {
+        padding: 10px 0 4px;
+    }
+}
