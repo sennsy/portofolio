@@ -15,35 +15,27 @@ const WANITA_CUTOUT_SRC = './assets/wanita-cutout.webp'
 const CONFESS_PHRASE = 'Aku suka kamu…'
 let memorySeenThisLoad = false
 
-/** All story durations centralized here (seconds). */
+const SHARED_SCENE_TIMING = {
+  scene1: 1.6,
+  scene2: 1.8,
+  scene3: 1.8,
+  scene4: 1.6,
+  scene5: 1.3,
+  scene6: 1.3,
+  scene7: 1.2,
+  scene8: 2.2,
+  scene9: 1.6,
+  scene10: 2.4,
+  scene11Reveal: 0.8,
+  scene11: 2.6,
+  sceneExit: 0.9,
+} as const
+
+/** All story durations centralized here (seconds) — identical across desktop and mobile. */
 export const INTRO_TIMING = {
-  desktop: {
-    scene1: 1.6,
-    scene2: 1.8,
-    scene3: 1.8,
-    scene4: 1.6,
-    scene5: 1.3,
-    scene6: 1.3,
-    scene7: 1.2,
-    scene8: 2.2,
-    scene9: 1.6,
-    scene10: 2.4,
-    scene11Reveal: 0.8,
-    scene11: 2.6,
-    sceneExit: 0.9,
-  },
-  mobile: {
-    scene1: 1.2,
-    scene2: 1.3,
-    scene3: 1.5,
-    scene4: 1.25,
-    scene7: 0.95,
-    scene8: 1.45,
-    scene10: 1.15,
-    scene11Reveal: 0.8,
-    scene11: 2.25,
-    sceneExit: 0.9,
-  },
+  ...SHARED_SCENE_TIMING,
+  desktop: SHARED_SCENE_TIMING,
+  mobile: SHARED_SCENE_TIMING,
   skipCurtain: 0.45,
 } as const
 
@@ -301,8 +293,8 @@ export interface IntroStoryProps {
 
 /**
  * v3 IntroStory — Shy Pierrot & unspoken love (Scenes 1–11).
- * - Desktop (~19.4s story + 0.9s curtain exit): 1 → 2 → 3 → 4 (1/3) → 5 (2/3 blush) → 6 (3/3 hide) → 7 (red flash) → 8 (horizontal line) → 9 (fade) → 10 (3× RGB glitch) → 11 (circle reveal + wordmark + icons).
- * - Mobile (~11.05s story + 0.9s curtain exit): 1 → 2 → 3 → 4 (1/3) → 7 → 8 (vertical line) → 10 (1× glitch) → 11.
+ * - Identical duration on desktop & mobile (19.4s story + 0.9s curtain exit = 20.3s total):
+ *   1 → 2 → 3 → 4 (1/3) → 5 (2/3 blush) → 6 (3/3 hide) → 7 (red flash) → 8 (line) → 9 (fade) → 10 (3× RGB glitch) → 11 (circle reveal + wordmark + icons).
  */
 export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
   const [shouldMount, setShouldMount] = useState<boolean>(() => {
@@ -802,8 +794,8 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
 
       if (isMobile) {
         // Mobile layout: woman in UPPER half, clown in LOWER half so they never overlap.
-        // Order: 1 → 2 → 3 → 4 (only 1/3) → 7 → 8 (vertical line) → 10 (1 glitch) → 11 → exit
-        const tm = INTRO_TIMING.mobile
+        // Same 11 scenes and exact same durations as desktop (19.4s story + 0.9s exit).
+        const tm = INTRO_TIMING
         const topY = -Math.min(vh * 0.16, 138)
         const botY = Math.min(vh * 0.16, 132)
         let t = 0
@@ -814,113 +806,156 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
         gsap.set(roseEl, { x: 54, y: botY - 26 })
         gsap.set(confessEl, { x: 20, y: botY - 122 })
 
-        // 1: "Ada seseorang yang kusuka."
+        // 1: "Ada seseorang yang kusuka." (1.6s)
         tl.addLabel('scene1', t)
           .call(() => setSub('Ada seseorang yang kusuka.'), undefined, t)
-          .to(actorEl, { x: -16, y: botY, opacity: 1, duration: 0.76, ease: 'power3.out' }, t)
-          .to(womanEl, { x: 24, y: topY, opacity: 0.8, duration: 0.85, ease: 'power2.out' }, t + 0.12)
-          .to(fillEl, { scaleX: 0.14, duration: tm.scene1, ease: 'none' }, t)
+          .to(actorEl, { x: -16, y: botY, opacity: 1, duration: 0.95, ease: 'power3.out' }, t)
+          .to(womanEl, { x: 24, y: topY, opacity: 0.82, duration: 1.05, ease: 'power2.out' }, t + 0.2)
+          .to(fillEl, { scaleX: 0.08, duration: tm.scene1, ease: 'none' }, t)
         t += tm.scene1
 
-        // 2: "Tiap lihat dia, jantungku berisik."
+        // 2: "Tiap lihat dia, jantungku berisik." (1.8s)
         tl.addLabel('scene2', t)
           .call(() => setSub('Tiap lihat dia, jantungku berisik.'), undefined, t)
-          .to(actorGradeEl, { rotation: 6, duration: 0.45, ease: 'power2.out' }, t)
-          .to(heartEl, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, t + 0.08)
-          .to(heartEl, { scale: 1.24, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 3 }, t + 0.34)
-          .to(fillEl, { scaleX: 0.28, duration: tm.scene2, ease: 'none' }, t)
+          .to(actorGradeEl, { rotation: 6.5, duration: 0.52, ease: 'power2.out' }, t)
+          .to(heartEl, { opacity: 1, scale: 1, duration: 0.26, ease: 'back.out(2)' }, t + 0.1)
+          .to(heartEl, { scale: 1.24, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 4 }, t + 0.36)
+          .to(womanEl, { x: 10, duration: tm.scene2, ease: 'sine.inOut' }, t)
+          .to(fillEl, { scaleX: 0.16, duration: tm.scene2, ease: 'none' }, t)
         t += tm.scene2
 
-        // 3: "Kata-katanya sudah kusiapkan."
+        // 3: "Kata-katanya sudah kusiapkan." (1.8s)
         tl.addLabel('scene3', t)
           .call(() => setSub('Kata-katanya sudah kusiapkan.'), undefined, t)
-          .to(heartEl, { opacity: 0, scale: 0.5, duration: 0.2 }, t)
-          .to(actorGradeEl, { rotation: 0, duration: 0.32 }, t)
-          .to(confessEl, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.6)' }, t + 0.04)
-          .to(fillEl, { scaleX: 0.44, duration: tm.scene3, ease: 'none' }, t)
+          .to(heartEl, { opacity: 0, scale: 0.5, duration: 0.24 }, t)
+          .to(actorGradeEl, { rotation: 0, duration: 0.4 }, t)
+          .to(confessEl, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, t + 0.05)
+          .to(fillEl, { scaleX: 0.25, duration: tm.scene3, ease: 'none' }, t)
         addConfessTyping(t, tm.scene3)
         t += tm.scene3
 
-        // 4 (only 1/3): "Hari ini… ah, besok saja."
+        // 4: "Hari ini… ah, besok saja." — 1/3 (1.6s)
         tl.addLabel('scene4', t)
           .call(() => {
             setSub('Hari ini… ah, besok saja.')
             setCounter('Percobaan ngomong: 1/3')
           }, undefined, t)
           .to(confessEl, { opacity: 0, scale: 0.85, duration: 0.22 }, t)
-          .to(roseEl, { opacity: 1, scale: 1, rotation: -8, duration: 0.26, ease: 'back.out(1.6)' }, t + 0.04)
-          .to(actorEl, { x: 0, y: botY - 42, scale: 0.94, duration: 0.5, ease: 'power2.out' }, t)
-          .to(roseEl, { x: 64, y: botY - 68, duration: 0.5, ease: 'power2.out' }, t)
-          .to(actorEl, { x: -24, y: botY + 12, scale: 0.9, duration: 0.48, ease: 'power2.inOut' }, t + 0.62)
-          .to(roseEl, { x: 38, y: botY - 12, opacity: 0.35, duration: 0.48, ease: 'power2.inOut' }, t + 0.62)
-          .to(fillEl, { scaleX: 0.58, duration: tm.scene4, ease: 'none' }, t)
+          .to(roseEl, { opacity: 1, scale: 1, rotation: -6, duration: 0.28, ease: 'back.out(1.6)' }, t + 0.05)
+          .to(actorEl, { x: 0, y: botY - 40, scale: 0.96, duration: 0.68, ease: 'power2.out' }, t)
+          .to(roseEl, { x: 64, y: botY - 68, duration: 0.68, ease: 'power2.out' }, t)
+          .to(actorEl, { x: -24, y: botY + 12, scale: 0.92, duration: 0.68, ease: 'power2.inOut' }, t + 0.82)
+          .to(roseEl, { x: 40, y: botY - 12, duration: 0.68, ease: 'power2.inOut' }, t + 0.82)
+          .to(fillEl, { scaleX: 0.34, duration: tm.scene4, ease: 'none' }, t)
         t += tm.scene4
 
-        // 7: "Ungkapin: gagal." + thin red flash & small shake
+        // 5: "Mulutku kaku." — 2/3 + blushing cheeks (1.3s)
+        tl.addLabel('scene5', t)
+          .call(() => {
+            setSub('Mulutku kaku.')
+            setCounter('Percobaan ngomong: 2/3')
+          }, undefined, t)
+          .to(actorBlushEl, { opacity: 0.92, duration: 0.36, ease: 'power2.out' }, t + 0.08)
+          .to(actorEl, { x: 6, y: botY - 48, scale: 0.97, duration: 0.52, ease: 'power2.out' }, t)
+          .to(roseEl, { x: 70, y: botY - 78, rotation: -12, duration: 0.52, ease: 'power2.out' }, t)
+          .to(actorEl, { x: -30, y: botY + 16, scale: 0.9, duration: 0.56, ease: 'power2.inOut' }, t + 0.62)
+          .to(roseEl, { x: 34, y: botY - 8, duration: 0.56, ease: 'power2.inOut' }, t + 0.62)
+          .to(fillEl, { scaleX: 0.42, duration: tm.scene5, ease: 'none' }, t)
+        t += tm.scene5
+
+        // 6: "Dia lewat. Aku sembunyi." — 3/3 (1.3s)
+        tl.addLabel('scene6', t)
+          .call(() => {
+            setSub('Dia lewat. Aku sembunyi.')
+            setCounter('Percobaan ngomong: 3/3')
+          }, undefined, t)
+          .to(womanEl, { x: -42, opacity: 0.9, duration: tm.scene6, ease: 'power1.inOut' }, t)
+          .to(roseEl, { opacity: 0, y: botY + 24, duration: 0.3 }, t)
+          .to(actorEl, { x: -vw * 0.42, scale: 0.84, rotation: -6, duration: 0.64, ease: 'power3.in' }, t + 0.08)
+          .to(actorBlushEl, { opacity: 0.45, duration: 0.5 }, t + 0.4)
+          .to(fillEl, { scaleX: 0.5, duration: tm.scene6, ease: 'none' }, t)
+        t += tm.scene6
+
+        // 7: "Ungkapin: gagal." + thin red flash & small shake (1.2s)
         tl.addLabel('scene7', t)
           .call(() => setSub('Ungkapin: gagal.'), undefined, t)
-          .to(roseEl, { opacity: 0, duration: 0.2 }, t)
-          .to(failBadge, { opacity: 1, scale: 1, rotation: -5, duration: 0.24, ease: 'back.out(1.9)' }, t + 0.05)
-          .to(fillEl, { scaleX: 0.68, duration: tm.scene7, ease: 'none' }, t)
+          .to(actorBlushEl, { opacity: 0, duration: 0.3 }, t)
+          .to(failBadge, { opacity: 1, scale: 1, rotation: -5, duration: 0.26, ease: 'back.out(1.9)' }, t + 0.06)
+          .to(fillEl, { scaleX: 0.57, duration: tm.scene7, ease: 'none' }, t)
         addRedFlashAndShake(t)
         t += tm.scene7
 
-        // 8: "Ya sudah. Kucintai dalam diam." (VERTICAL red line stops short!)
+        // 8: "Ya sudah. Kucintai dalam diam." (2.2s) — VERTICAL red line stops short!
         tl.addLabel('scene8', t)
           .call(() => {
             setSub('Ya sudah. Kucintai dalam diam.')
             setCounter('')
           }, undefined, t)
-          .to(failBadge, { opacity: 0, scale: 0.8, duration: 0.22 }, t)
-          .to(womanEl, { x: 0, y: topY - 10, scale: 0.86, opacity: 0.78, duration: 0.55 }, t)
-          .to(actorEl, { x: 0, y: botY + 10, scale: 0.86, duration: 0.55 }, t)
-          .to(lineMobileSvg, { opacity: 1, duration: 0.2 }, t + 0.1)
-          .to(lineMobileT, { strokeDashoffset: 56, duration: 0.95, ease: 'power2.inOut' }, t + 0.12)
-          .to(lineMobileB, { strokeDashoffset: 56, duration: 0.95, ease: 'power2.inOut' }, t + 0.12)
-          .to(fillEl, { scaleX: 0.84, duration: tm.scene8, ease: 'none' }, t)
+          .to(failBadge, { opacity: 0, scale: 0.82, duration: 0.26 }, t)
+          .to(womanEl, { x: 0, y: topY - 10, scale: 0.86, opacity: 0.8, duration: 0.72, ease: 'power3.inOut' }, t)
+          .to(actorEl, { x: 0, y: botY + 10, scale: 0.86, rotation: 0, duration: 0.72, ease: 'power3.inOut' }, t)
+          .to(lineMobileSvg, { opacity: 1, duration: 0.25 }, t + 0.28)
+          .to(lineMobileT, { strokeDashoffset: 56, duration: 1.35, ease: 'power2.inOut' }, t + 0.32)
+          .to(lineMobileB, { strokeDashoffset: 56, duration: 1.35, ease: 'power2.inOut' }, t + 0.32)
+          .to(fillEl, { scaleX: 0.69, duration: tm.scene8, ease: 'none' }, t)
         t += tm.scene8
 
-        // 10 (single glitch): "Melupakan: gagal."
+        // 9: "Aku berusaha melupakan." (1.6s) — progress fills, woman fades out
+        tl.addLabel('scene9', t)
+          .call(() => setSub('Aku berusaha melupakan.'), undefined, t)
+          .to(lineMobileSvg, { opacity: 0, duration: 0.55, ease: 'power2.in' }, t)
+          .to(womanEl, { opacity: 0, y: topY - 34, duration: 1.1, ease: 'power2.in' }, t + 0.08)
+          .to(actorEl, { x: 0, y: botY, scale: 0.92, duration: 0.9, ease: 'power2.inOut' }, t + 0.2)
+          .to(fillEl, { scaleX: 1, duration: tm.scene9, ease: 'power2.inOut' }, t)
+        t += tm.scene9
+
+        // 10: "Melupakan: gagal." (2.4s) — 3× accelerating RGB-split glitch!
         tl.addLabel('scene10', t)
           .call(() => {
             setSub('Melupakan: gagal.')
             setCounter('Percobaan lupa: 1/3')
           }, undefined, t)
-          .to(lineMobileSvg, { opacity: 0, duration: 0.2 }, t)
-          .to(womanEl, { opacity: 0, duration: 0.24 }, t)
-          .to(fillEl, { scaleX: 0.94, duration: tm.scene10, ease: 'none' }, t)
-        addWomanGlitch(t + 0.32, 0.42, 10, 1.35, 0, topY - 10, 0.86)
+          .to(fillEl, { scaleX: 0.48, duration: 0.45, ease: 'power2.in' }, t)
+
+        addWomanGlitch(t + 0.14, 0.54, 8, 1.1, 0, topY - 10, 0.86)
+        tl.call(() => setCounter('Percobaan lupa: 2/3'), undefined, t + 0.88)
+        tl.to(womanEl, { opacity: 0.18, duration: 0.14 }, t + 0.72)
+        addWomanGlitch(t + 0.88, 0.42, 12, 1.38, 0, topY - 14, 0.9)
+        tl.call(() => setCounter('Percobaan lupa: 3/3'), undefined, t + 1.52)
+        tl.to(womanEl, { opacity: 0.15, duration: 0.12 }, t + 1.36)
+        addWomanGlitch(t + 1.52, 0.34, 16, 1.65, 0, topY - 18, 0.94)
+        tl.to(fillEl, { scaleX: 0.32, duration: 0.38, ease: 'power2.in' }, t + 1.52)
         t += tm.scene10
 
-        // 11: "Yang tak terucap, kujadikan karya." + reveal + wordmark + icons
+        // 11: "Yang tak terucap, kujadikan karya." (2.6s) + reveal + wordmark + icons
         tl.addLabel('scene11', t)
           .call(() => {
             setSub('Yang tak terucap, kujadikan karya.')
             setCounter('')
           }, undefined, t)
-          .to(womanEl, { opacity: 0, y: topY - 24, duration: 0.32, ease: 'power2.in' }, t)
-          .to(actorEl, { x: 0, y: 0, scale: 1.06, opacity: 1, duration: 0.38, ease: 'power2.out' }, t)
+          .to(womanEl, { opacity: 0, y: topY - 28, duration: 0.42, ease: 'power2.in' }, t)
+          .to(actorEl, { x: 0, y: 0, scale: 1.06, rotation: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, t)
           .to(fillEl, { scaleX: 1, duration: tm.scene11, ease: 'power2.inOut' }, t)
 
-        addCircleReveal(t + 0.08, tm.scene11Reveal)
+        addCircleReveal(t + 0.1, tm.scene11Reveal)
 
-        const tuckAt = t + tm.scene11Reveal * 0.94
+        const tuckAt = t + tm.scene11Reveal * 1.02
         tl.to(
           actorEl,
-          { x: -Math.min(vw * 0.3, 118), y: 156, scale: 0.44, rotation: -8, opacity: 0.94, duration: 0.72, ease: 'power3.inOut' },
+          { x: -Math.min(vw * 0.3, 118), y: 156, scale: 0.44, rotation: -8, opacity: 0.94, duration: 0.85, ease: 'power3.inOut' },
           tuckAt
         ).to(
           finaleWordmark,
-          { opacity: 1, y: -14, scale: 1, duration: 0.65, ease: 'expo.out' },
-          tuckAt + 0.14
+          { opacity: 1, y: -14, scale: 1, duration: 0.72, ease: 'expo.out' },
+          tuckAt + 0.16
         )
         orbitEls.forEach((el, idx) => {
           const meta = FINALE_ORBIT_ASSETS[idx]
           if (!meta) return
           tl.to(
             el,
-            { x: meta.toXMobile, y: meta.toYMobile, scale: 1, rotation: meta.rot, opacity: 1, duration: 0.76, ease: 'power3.out' },
-            tuckAt + 0.12 + idx * 0.06
+            { x: meta.toXMobile, y: meta.toYMobile, scale: 1, rotation: meta.rot, opacity: 1, duration: 0.84, ease: 'power3.out' },
+            tuckAt + 0.14 + idx * 0.06
           )
         })
         t += tm.scene11
