@@ -397,12 +397,79 @@
 
 <script>
 (() => {
+    const SESSION_SEEN_KEY = "immszkyy_session_seen";
+    const FORCE_HARD_KEY = "immszkyy_force_hard_intro";
+    const SAW_304_KEY = "immszkyy_saw_304";
+    const V3_SEEN_KEY = "v3_intro_seen";
+
+    // Detect keyboard hard-refresh shortcuts so Ctrl+Shift+R / Cmd+Shift+R / Ctrl+F5 / Shift+F5 always replay intro
+    window.addEventListener("keydown", (e) => {
+        const key = (e.key || "").toLowerCase();
+        const isHardR = (e.ctrlKey || e.metaKey) && e.shiftKey && key === "r";
+        const isHardF5 = key === "f5" && (e.ctrlKey || e.shiftKey || e.metaKey);
+        if (isHardR || isHardF5) {
+            try {
+                window.sessionStorage.setItem(FORCE_HARD_KEY, "1");
+                window.sessionStorage.removeItem(V3_SEEN_KEY);
+            } catch {}
+        }
+    }, true);
+
+    const forceQuery = (() => {
+        try {
+            return new URLSearchParams(window.location.search).get("intro") === "1";
+        } catch {
+            return false;
+        }
+    })();
+
+    let sessionSeen = false;
+    let forceHardFlag = false;
+    let saw304Before = false;
+    try {
+        sessionSeen = window.sessionStorage.getItem(SESSION_SEEN_KEY) === "1";
+        forceHardFlag = window.sessionStorage.getItem(FORCE_HARD_KEY) === "1";
+        saw304Before = window.sessionStorage.getItem(SAW_304_KEY) === "1";
+        window.sessionStorage.removeItem(FORCE_HARD_KEY);
+    } catch {}
+
+    const navEntry = (() => {
+        try {
+            const entries = performance.getEntriesByType?.("navigation");
+            return entries && entries.length ? entries[0] : null;
+        } catch {
+            return null;
+        }
+    })();
+
+    const isReload = navEntry?.type === "reload";
+    const docStatus = typeof navEntry?.responseStatus === "number" ? navEntry.responseStatus : 0;
+    const is304 = docStatus === 304 || (isReload && navEntry && navEntry.encodedBodySize > 0 && navEntry.transferSize > 0 && navEntry.transferSize < Math.min(450, navEntry.encodedBodySize * 0.5));
+    const isBypassedReload = isReload && saw304Before && docStatus === 200 && navEntry && navEntry.encodedBodySize > 0 && navEntry.transferSize >= navEntry.encodedBodySize;
+
+    try {
+        if (is304) window.sessionStorage.setItem(SAW_304_KEY, "1");
+    } catch {}
+
+    const shouldPlayIntro = forceQuery || forceHardFlag || !sessionSeen || isBypassedReload;
+    window.__shouldPlayIntro = shouldPlayIntro;
+
+    try {
+        window.sessionStorage.setItem(SESSION_SEEN_KEY, "1");
+        if (shouldPlayIntro) {
+            window.sessionStorage.removeItem(V3_SEEN_KEY);
+        }
+    } catch {}
+
     const intro = document.getElementById("intro");
     const number = document.getElementById("loading-number");
     const navbarLogo = document.getElementById("navbar-logo");
 
-    if (!intro || !number) {
+    if (!shouldPlayIntro || !intro || !number) {
+        intro?.remove();
         window.__introFinished = true;
+        window.__v3IntroPending = false;
+        window.__v3IntroActive = false;
         document.body.classList.remove("intro-active");
         window.dispatchEvent(new Event("immszkyy:intro-done"));
         return;

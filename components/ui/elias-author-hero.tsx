@@ -1035,6 +1035,11 @@ function InkCursor({
     if (!el || !active) return
 
     const onMove = (e: PointerEvent) => {
+      const targetEl = e.target instanceof Element ? e.target : null
+      if (targetEl?.closest('#tubelight-nav-root, .v3-intro-overlay')) {
+        setVisible(false)
+        return
+      }
       const rect = el.getBoundingClientRect()
       const inside =
         e.clientX >= rect.left &&

@@ -128,6 +128,7 @@ interface LenisLike {
 declare global {
   interface Window {
     __introFinished?: boolean
+    __shouldPlayIntro?: boolean
     __v3IntroPending?: boolean
     __v3IntroActive?: boolean
     __v2Lenis?: LenisLike | null
@@ -169,6 +170,8 @@ export function shouldPlayV3Intro(): boolean {
     }
   })()
   if (forcePreview) return true
+  if (window.__shouldPlayIntro === false) return false
+  if (window.__shouldPlayIntro === true) return true
   if (hasSeenV3Intro()) return false
   return true
 }

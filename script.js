@@ -444,11 +444,18 @@ if (isFinePointer) {
     }
 
     document.addEventListener("mousemove", (e) => {
+        const targetEl = e.target instanceof Element ? e.target : null;
+        const overTopOverlay = Boolean(
+            targetEl?.closest("#tubelight-nav-root, .v3-intro-overlay, #intro")
+        );
         const eliasEl = document.querySelector('[data-slot="elias"]');
-        let inHero = Boolean(e.target && e.target.closest && e.target.closest('[data-slot="elias"]'));
-        if (!inHero && eliasEl) {
-            const r = eliasEl.getBoundingClientRect();
-            inHero = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        let inHero = false;
+        if (!overTopOverlay) {
+            inHero = Boolean(targetEl?.closest('[data-slot="elias"]'));
+            if (!inHero && eliasEl) {
+                const r = eliasEl.getBoundingClientRect();
+                inHero = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+            }
         }
         document.body.classList.toggle("in-elias-hero", inHero);
 
@@ -462,18 +469,23 @@ if (isFinePointer) {
         }
     }, { passive: true });
 
-    /* Cursor Hover Effect */
-    const hoverTargets = document.querySelectorAll("a, button, .btn, .cta-button, .contact-btn, .nav-links a");
-    hoverTargets.forEach(item => {
-        item.addEventListener("mouseenter", () => {
+    /* Cursor Hover Effect (delegated so dynamically mounted navbar & Skip Intro buttons work) */
+    const hoverSelector = "a, button, .btn, .cta-button, .contact-btn, .nav-links a";
+    document.addEventListener("pointerover", (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        if (t?.closest(hoverSelector)) {
             cursorRing?.classList.add("active");
             if (cursorText) cursorText.textContent = "";
-        });
-        item.addEventListener("mouseleave", () => {
+        }
+    }, { passive: true });
+    document.addEventListener("pointerout", (e) => {
+        const t = e.target instanceof Element ? e.target : null;
+        const related = e.relatedTarget instanceof Element ? e.relatedTarget : null;
+        if (t?.closest(hoverSelector) && !related?.closest(hoverSelector)) {
             cursorRing?.classList.remove("active");
             if (cursorText) cursorText.textContent = "";
-        });
-    });
+        }
+    }, { passive: true });
 
     /* Parallax Card Effect (cached rect on mouseenter + rAF) */
     document.querySelectorAll(".card").forEach(card => {
