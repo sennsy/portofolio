@@ -5,36 +5,63 @@ import Elias from '@/components/ui/elias-author-hero'
 import HelixRibbonHero from '@/components/ui/helix-ribbon-hero'
 import Skiper39 from '@/components/ui/skiper39'
 import V2ScrollEffects from '@/components/ui/v2-scroll-effects'
+import IntroStory, { shouldPlayV3Intro } from '@/components/ui/v3-intro-story'
 
 declare global {
   interface Window {
     __introFinished?: boolean
+    __v3IntroPending?: boolean
+    __v3IntroActive?: boolean
   }
+}
+
+const initialWillPlayV3Intro =
+  typeof window !== 'undefined' ? shouldPlayV3Intro() : false
+if (typeof window !== 'undefined') {
+  window.__v3IntroPending = initialWillPlayV3Intro
 }
 
 function ImmszkyyHeroApp() {
   const [introDone, setIntroDone] = useState<boolean>(() =>
     typeof window !== 'undefined' ? Boolean(window.__introFinished) : false
   )
+  const [v3Revealed, setV3Revealed] = useState<boolean>(
+    () => !initialWillPlayV3Intro
+  )
 
   useEffect(() => {
     if (window.__introFinished) {
       setIntroDone(true)
-      return
+    } else {
+      const onIntroDone = () => setIntroDone(true)
+      window.addEventListener('immszkyy:intro-done', onIntroDone, {
+        once: true,
+      })
+
+      const safetyTimer = window.setTimeout(() => {
+        if (window.__introFinished || !document.getElementById('intro')) {
+          setIntroDone(true)
+        }
+      }, 4200)
+
+      const onV3Reveal = () => setV3Revealed(true)
+      window.addEventListener('v3:intro-reveal', onV3Reveal, { once: true })
+      window.addEventListener('v3:intro-done', onV3Reveal, { once: true })
+
+      return () => {
+        window.removeEventListener('immszkyy:intro-done', onIntroDone)
+        window.removeEventListener('v3:intro-reveal', onV3Reveal)
+        window.removeEventListener('v3:intro-done', onV3Reveal)
+        window.clearTimeout(safetyTimer)
+      }
     }
 
-    const onIntroDone = () => setIntroDone(true)
-    window.addEventListener('immszkyy:intro-done', onIntroDone, { once: true })
-
-    const safetyTimer = window.setTimeout(() => {
-      if (window.__introFinished || !document.getElementById('intro')) {
-        setIntroDone(true)
-      }
-    }, 4200)
-
+    const onV3Reveal = () => setV3Revealed(true)
+    window.addEventListener('v3:intro-reveal', onV3Reveal, { once: true })
+    window.addEventListener('v3:intro-done', onV3Reveal, { once: true })
     return () => {
-      window.removeEventListener('immszkyy:intro-done', onIntroDone)
-      window.clearTimeout(safetyTimer)
+      window.removeEventListener('v3:intro-reveal', onV3Reveal)
+      window.removeEventListener('v3:intro-done', onV3Reveal)
     }
   }, [])
 
@@ -163,7 +190,7 @@ function ImmszkyyHeroApp() {
         },
       ]}
       skipSplash={true}
-      started={introDone}
+      started={introDone && v3Revealed}
       enableCursorBuild={true}
     />
   )
@@ -220,4 +247,30 @@ if (v2ScrollRootEl) {
       <V2ScrollEffects />
     </StrictMode>
   )
+}
+
+if (initialWillPlayV3Intro) {
+  let v3RootEl = document.getElementById('v3-intro-root')
+  if (!v3RootEl) {
+    v3RootEl = document.createElement('div')
+    v3RootEl.id = 'v3-intro-root'
+    document.body.appendChild(v3RootEl)
+  }
+  const v3Root = createRoot(v3RootEl)
+  let cleanedUp = false
+  const handleV3Complete = () => {
+    if (cleanedUp) return
+    cleanedUp = true
+    window.setTimeout(() => {
+      v3Root.unmount()
+      v3RootEl?.remove()
+    }, 0)
+  }
+  v3Root.render(
+    <StrictMode>
+      <IntroStory onComplete={handleV3Complete} />
+    </StrictMode>
+  )
+} else {
+  window.dispatchEvent(new Event('v3:intro-done'))
 }

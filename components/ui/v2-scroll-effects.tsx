@@ -80,14 +80,34 @@ export function V2ScrollEffects() {
     gsap.ticker.add(onTicker)
     gsap.ticker.lagSmoothing(0)
 
-    if (document.body.classList.contains('intro-active')) {
+    const win = window as Window & {
+      __v2Lenis?: Lenis | null
+      __v3IntroPending?: boolean
+      __v3IntroActive?: boolean
+    }
+    win.__v2Lenis = lenis
+
+    if (
+      document.body.classList.contains('intro-active') ||
+      win.__v3IntroPending ||
+      win.__v3IntroActive
+    ) {
       lenis.stop()
     }
     const onIntroDone = () => {
+      if (win.__v3IntroPending || win.__v3IntroActive) {
+        lenis.stop()
+        return
+      }
+      lenis.start()
+      ScrollTrigger.refresh()
+    }
+    const onV3IntroDone = () => {
       lenis.start()
       ScrollTrigger.refresh()
     }
     window.addEventListener('immszkyy:intro-done', onIntroDone, { once: true })
+    window.addEventListener('v3:intro-done', onV3IntroDone, { once: true })
 
     const onDocumentClick = (e: MouseEvent) => {
       if (e.defaultPrevented) return
@@ -122,9 +142,13 @@ export function V2ScrollEffects() {
       cancelled = true
       if (settleTimer !== null) window.clearTimeout(settleTimer)
       window.removeEventListener('immszkyy:intro-done', onIntroDone)
+      window.removeEventListener('v3:intro-done', onV3IntroDone)
       window.removeEventListener('load', onWindowLoad)
       document.removeEventListener('click', onDocumentClick)
       gsap.ticker.remove(onTicker)
+      if (win.__v2Lenis === lenis) {
+        win.__v2Lenis = null
+      }
       lenis.destroy()
     }
   }, [])

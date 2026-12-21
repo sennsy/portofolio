@@ -1,0 +1,739 @@
+/* v3 Cinematic Story Intro — Mobile-first (360–430px), then desktop frame */
+
+html.v3-scroll-locked,
+body.v3-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.v3-intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(
+      ellipse 92% 68% at 50% 42%,
+      rgba(225, 29, 46, 0.1) 0%,
+      transparent 62%
+    ),
+    linear-gradient(180deg, #0b1020 0%, #060812 100%);
+  color: #f8fafc;
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  clip-path: inset(0% 0% 0% 0%);
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  will-change: clip-path, opacity;
+}
+
+.v3-intro-overlay.v3-is-hidden {
+  pointer-events: none;
+}
+
+/* Subtle atmospheric edge vignette */
+.v3-intro-overlay::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 82% 76% at 50% 50%,
+    transparent 38%,
+    rgba(3, 5, 10, 0.74) 100%
+  );
+  z-index: 1;
+}
+
+/* Portrait stage: fills viewport on mobile, centered portrait frame on desktop */
+.v3-intro-frame {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+/* Subtle cinema corner registration marks inside the frame */
+.v3-intro-corner {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+  z-index: 3;
+  border-color: rgba(248, 250, 252, 0.22);
+  border-style: solid;
+  border-width: 0;
+}
+
+.v3-intro-corner--tl {
+  top: 64px;
+  left: 16px;
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.v3-intro-corner--tr {
+  top: 64px;
+  right: 16px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
+
+.v3-intro-corner--bl {
+  bottom: 92px;
+  left: 16px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+}
+
+.v3-intro-corner--br {
+  bottom: 92px;
+  right: 16px;
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* Full-frame scanline flash layer for stronger glitch/rewind beats */
+.v3-stage-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  opacity: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  will-change: opacity;
+}
+
+/* Subtle red flash edge pulse during glitch rewind */
+.v3-rewind-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(225, 29, 46, 0.16) 0%,
+    rgba(225, 29, 46, 0.06) 55%,
+    rgba(6, 8, 18, 0.35) 100%
+  );
+  will-change: opacity;
+}
+
+/* Top bar: brand left, Skip intro right */
+.v3-intro-header {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: max(14px, env(safe-area-inset-top)) 16px 8px;
+}
+
+.v3-intro-brand {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: lowercase;
+  color: rgba(248, 250, 252, 0.92);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.v3-intro-brand::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #e11d2e;
+  flex-shrink: 0;
+}
+
+.v3-intro-skip {
+  appearance: none;
+  border: 1px solid rgba(248, 250, 252, 0.28);
+  background: rgba(6, 8, 18, 0.78);
+  color: #f8fafc;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.v3-intro-skip:hover {
+  background: rgba(225, 29, 46, 0.18);
+  border-color: #e11d2e;
+}
+
+.v3-intro-skip:focus-visible {
+  outline: 2px solid #e11d2e;
+  outline-offset: 2px;
+  background: rgba(225, 29, 46, 0.2);
+}
+
+.v3-intro-skip:active {
+  transform: scale(0.97);
+}
+
+/* Central story stage */
+.v3-intro-stage {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  overflow: hidden;
+  padding: 8px 16px;
+}
+
+/* Crown icon — drifts behind poster (right → left), white with red outline */
+.v3-crown {
+  position: absolute;
+  z-index: 2;
+  width: clamp(92px, 28vw, 138px);
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(260px, -110px, 0) scale(0.92);
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55));
+  will-change: transform, opacity;
+}
+
+/* Poster wrapper anchors both the 2:3 clown poster and attached story props */
+.v3-poster-anchor {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Framed 2:3 Pierrot poster — preserves full portrait & red blurred background */
+.v3-poster {
+  position: relative;
+  width: min(78vw, 360px, calc(min(54dvh, 470px) * 2 / 3));
+  aspect-ratio: 2 / 3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #14080c;
+  border: 1px solid rgba(248, 250, 252, 0.26);
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(225, 29, 46, 0.16);
+  opacity: 0;
+  transform: translate3d(-120%, 0, 0) scale(0.9) rotate(-5deg);
+  will-change: transform, opacity, filter;
+}
+
+.v3-poster-img {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+/* Light halftone dot overlay (mix-blend-mode: multiply, opacity ~0.3, keeps original colors) */
+.v3-poster-halftone {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(0, 0, 0, 0.68) 1.05px,
+    transparent 1.25px
+  );
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.3;
+}
+
+/* Glitch copy layers (red + cyan screen blend) */
+.v3-poster-glitch {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.v3-poster-glitch--red {
+  filter: sepia(1) saturate(6) hue-rotate(-38deg) brightness(1);
+}
+
+.v3-poster-glitch--cyan {
+  filter: sepia(1) saturate(5) hue-rotate(142deg) brightness(1);
+}
+
+/* Scanline overlay inside poster for glitch frames */
+.v3-poster-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.16) 0px,
+    rgba(255, 255, 255, 0.16) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  will-change: opacity;
+}
+
+/* Minimal B&W rose icon with crisp red accent beside the poster */
+.v3-rose {
+  position: absolute;
+  z-index: 6;
+  left: -26px;
+  bottom: 22px;
+  width: clamp(54px, 16vw, 70px);
+  height: auto;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-12px, 18px, 0) scale(0.6) rotate(-18deg);
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.65));
+  will-change: transform, opacity;
+}
+
+/* Chat bubble with status "Dibaca 23.59" */
+.v3-chat-bubble {
+  position: absolute;
+  z-index: 7;
+  top: 22px;
+  right: -18px;
+  min-width: 158px;
+  max-width: min(56vw, 200px);
+  padding: 10px 12px 9px;
+  border-radius: 10px 10px 2px 10px;
+  background: #f8fafc;
+  color: #0b1020;
+  border: 1px solid rgba(11, 16, 32, 0.16);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.62),
+    0 0 0 1px rgba(225, 29, 46, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(18px, 12px, 0) scale(0.75);
+  transform-origin: right bottom;
+  will-change: transform, opacity;
+}
+
+.v3-chat-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.v3-chat-line {
+  display: block;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(11, 16, 32, 0.18);
+}
+
+.v3-chat-line--short {
+  width: 62%;
+}
+
+.v3-chat-status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #0b1020;
+  line-height: 1;
+}
+
+.v3-chat-checks {
+  width: 14px;
+  height: 14px;
+  color: #e11d2e;
+  flex-shrink: 0;
+}
+
+/* Scene 8 stamp overlay: "Move on: gagal." */
+.v3-fail-badge {
+  position: absolute;
+  z-index: 9;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.22) rotate(-6deg);
+  background: #060812;
+  border: 2px solid #e11d2e;
+  border-radius: 4px;
+  padding: 10px 18px;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.78),
+    0 0 0 4px rgba(225, 29, 46, 0.14);
+  text-align: center;
+  will-change: transform, opacity;
+}
+
+.v3-fail-badge-label {
+  display: block;
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #e11d2e;
+  margin-bottom: 2px;
+}
+
+.v3-fail-badge-title {
+  display: block;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(1.3rem, 5.5vw, 1.7rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f8fafc;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+/* Scene 9 finale: giant immszkyy wordmark + gathering halftone asset icons */
+.v3-finale-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.v3-finale-wordmark {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  transform: translate3d(0, 22px, 0) scale(0.88);
+  will-change: transform, opacity;
+}
+
+.v3-finale-eyebrow {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #e11d2e;
+  margin-bottom: 6px;
+}
+
+.v3-finale-name {
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: clamp(2.45rem, 12vw, 3.85rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+  color: #f8fafc;
+  text-transform: lowercase;
+  text-shadow: 0 14px 40px rgba(0, 0, 0, 0.72);
+}
+
+.v3-finale-name-dot {
+  color: #e11d2e;
+}
+
+.v3-orbit-icon {
+  position: absolute;
+  z-index: 2;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0b1020;
+  border: 1px solid rgba(248, 250, 252, 0.28);
+  box-shadow:
+    0 14px 32px rgba(0, 0, 0, 0.66),
+    0 0 0 1px rgba(225, 29, 46, 0.14);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.v3-orbit-icon--logo {
+  width: clamp(50px, 14vw, 64px);
+  height: clamp(50px, 14vw, 64px);
+  padding: 6px;
+  background: #060812;
+  border-color: rgba(225, 29, 46, 0.55);
+}
+
+.v3-orbit-icon--card {
+  width: clamp(58px, 16vw, 76px);
+  aspect-ratio: 3 / 4;
+}
+
+.v3-orbit-icon--wide {
+  width: clamp(74px, 21vw, 96px);
+  aspect-ratio: 16 / 10;
+}
+
+.v3-orbit-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.35) contrast(1.08);
+}
+
+.v3-orbit-icon--logo .v3-orbit-img {
+  object-fit: contain;
+  filter: none;
+}
+
+.v3-orbit-halftone {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(
+    rgba(0, 0, 0, 0.72) 1px,
+    transparent 1.2px
+  );
+  background-size: 4px 4px;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+
+/* Footer area: counter + film subtitle + progress line */
+.v3-intro-footer {
+  position: relative;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 16px max(18px, env(safe-area-inset-bottom));
+}
+
+.v3-intro-hud-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 54px;
+}
+
+.v3-intro-counter {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: #f8fafc;
+  background: rgba(225, 29, 46, 0.16);
+  border: 1px solid rgba(225, 29, 46, 0.45);
+  border-radius: 3px;
+  padding: 3px 8px;
+  align-self: flex-start;
+  min-height: 1em;
+  will-change: transform, opacity;
+}
+
+.v3-intro-counter:empty {
+  opacity: 0;
+  padding: 0;
+  border-width: 0;
+  background: transparent;
+}
+
+/* Film-style subtitle block: solid black background, white text, >=16px mobile */
+.v3-intro-subtitle-wrap {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 2.5em;
+}
+
+.v3-intro-subtitle {
+  display: inline-block;
+  background-color: #000000;
+  color: #ffffff;
+  font-family: 'Poppins', system-ui, sans-serif;
+  font-size: max(16px, 1rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  padding: 7px 14px;
+  border-radius: 2px;
+  border-left: 3px solid #e11d2e;
+  text-align: center;
+  max-width: min(92vw, 420px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  will-change: transform, opacity;
+}
+
+.v3-intro-subtitle:empty {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Thin progress line (2px), scaleX transform only */
+.v3-intro-progress-track {
+  position: relative;
+  width: 100%;
+  height: 2px;
+  background: rgba(248, 250, 252, 0.16);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.v3-intro-progress-fill {
+  width: 100%;
+  height: 100%;
+  background: #e11d2e;
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* Desktop: centered portrait cinema frame on full dark midnight backdrop */
+@media (min-width: 769px) {
+  .v3-intro-frame {
+    width: min(92vw, 520px);
+    height: min(90vh, 780px);
+    border: 1px solid rgba(248, 250, 252, 0.12);
+    border-radius: 8px;
+    background: linear-gradient(
+      180deg,
+      rgba(11, 16, 32, 0.94) 0%,
+      rgba(6, 8, 18, 0.98) 100%
+    );
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.76),
+      0 0 0 1px rgba(225, 29, 46, 0.09);
+  }
+
+  .v3-intro-corner--tl {
+    top: 72px;
+    left: 20px;
+  }
+
+  .v3-intro-corner--tr {
+    top: 72px;
+    right: 20px;
+  }
+
+  .v3-intro-corner--bl {
+    bottom: 98px;
+    left: 20px;
+  }
+
+  .v3-intro-corner--br {
+    bottom: 98px;
+    right: 20px;
+  }
+
+  .v3-intro-header {
+    padding: 18px 20px 8px;
+  }
+
+  .v3-intro-footer {
+    padding: 8px 20px 20px;
+  }
+
+  .v3-poster {
+    width: min(330px, calc(min(58vh, 480px) * 2 / 3));
+  }
+
+  .v3-crown {
+    width: 148px;
+  }
+
+  .v3-rose {
+    left: -38px;
+    bottom: 24px;
+    width: 72px;
+  }
+
+  .v3-chat-bubble {
+    top: 26px;
+    right: -46px;
+    min-width: 176px;
+  }
+
+  .v3-finale-name {
+    font-size: 4.1rem;
+  }
+
+  .v3-orbit-icon--logo {
+    width: 68px;
+    height: 68px;
+  }
+
+  .v3-orbit-icon--card {
+    width: 82px;
+  }
+
+  .v3-orbit-icon--wide {
+    width: 108px;
+  }
+
+  .v3-intro-hud-row {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .v3-intro-subtitle-wrap {
+    justify-content: flex-end;
+    width: auto;
+    max-width: 70%;
+  }
+
+  .v3-intro-subtitle {
+    text-align: right;
+    font-size: 1rem;
+  }
+}
+
+/* Hard fallback for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .v3-intro-overlay {
+    display: none !important;
+  }
+}
