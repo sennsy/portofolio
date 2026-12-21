@@ -342,15 +342,23 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     })
 
     if (stage) {
+      setWC(stage, 'transform, clip-path, opacity')
       tl.fromTo(
         stage,
-        { opacity: 0.35, y: 26 },
         {
+          clipPath: 'inset(0% 92% 0% 0% round 0px)',
+          xPercent: 5,
+          skewX: -2,
+          opacity: 0.65,
+        },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          xPercent: 0,
+          skewX: 0,
           opacity: 1,
-          y: 0,
-          duration: 0.44,
-          ease: 'power3.out',
-          onComplete: () => gsap.set(stage, { clearProps: 'transform,opacity' }),
+          duration: 0.56,
+          ease: 'expo.out',
+          onComplete: () => gsap.set(stage, { clearProps: 'transform,clipPath,opacity,willChange' }),
         },
         0
       )
@@ -425,6 +433,27 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
         },
       })
     )
+
+    const aboutContent = tentang.querySelector<HTMLElement>('.v2-about-content')
+    if (aboutContent) {
+      setWC(aboutContent, 'transform, clip-path, opacity')
+      tl.fromTo(
+        aboutContent,
+        {
+          clipPath: 'polygon(0% 100%, 100% 70%, 100% 100%, 0% 100%)',
+          scale: 1.04,
+        },
+        {
+          clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)',
+          scale: 1,
+          duration: 0.54,
+          ease: 'power4.out',
+          onComplete: () =>
+            gsap.set(aboutContent, { clearProps: 'transform,clipPath,willChange' }),
+        },
+        0
+      )
+    }
 
     if (tentangMq) {
       tl.fromTo(tentangMq.el, { opacity: 0 }, { opacity: 1, duration: 0.45 }, 0)
@@ -571,6 +600,29 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
           clearWC([label, footer, ...chars, ...links, ...floatEls].filter(Boolean)),
       })
     )
+
+    const contactInner = penutup.querySelector<HTMLElement>('.v2-contact-inner')
+    if (contactInner) {
+      setWC(contactInner, 'transform, clip-path, opacity')
+      tl.fromTo(
+        contactInner,
+        {
+          clipPath: 'inset(14% 8% 14% 8% round 22px)',
+          scale: 0.9,
+          opacity: 0.35,
+        },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          scale: 1,
+          opacity: 1,
+          duration: 0.62,
+          ease: 'power4.out',
+          onComplete: () =>
+            gsap.set(contactInner, { clearProps: 'transform,clipPath,opacity,willChange' }),
+        },
+        0
+      )
+    }
 
     kontakFloats.forEach((f, i) => {
       tl.fromTo(
@@ -734,7 +786,7 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     targets.forEach((sec) => {
       sec
         .querySelectorAll(
-          '.ea-wordmark-solid, .ea-wordmark-hollow, [data-build-slot="portrait"] > div, [data-build-slot="left-col"], [data-build-slot="right-col"], .hrh-stage, .v2-label, .v2-word, .v2-char, .v2-skill-frame, .v2-social-link, .v2-footer'
+          '.ea-wordmark-solid, .ea-wordmark-hollow, [data-build-slot="portrait"] > div, [data-build-slot="left-col"], [data-build-slot="right-col"], .hrh-stage, .v2-about-content, .v2-contact-inner, .v2-label, .v2-word, .v2-char, .v2-skill-frame, .v2-social-link, .v2-footer'
         )
         .forEach((n) => cleanNodes.push(n))
     })

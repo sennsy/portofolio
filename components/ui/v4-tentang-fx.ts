@@ -1,11 +1,14 @@
 import gsap from 'gsap'
 import {
+  applySectionEnterVisual,
+  applySectionLeaveVisual,
   clearWillChange,
   getBrutalScale,
   seededUnit,
   setWillChange,
   triggerCameraShake,
   type PageTransitionCallbacks,
+  type ScrollStyle,
 } from './v4-brutal-motion'
 
 const MARQUEE_ROW_1 = ['IMMSZKYY', 'LOGO', 'BANNER', 'POSTER', 'DESIGN']
@@ -335,7 +338,12 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
     window.addEventListener('pointermove', onPointerMove, { passive: true })
   }
 
-  const onEnter = (el: HTMLElement, direction: 1 | -1) => {
+  const onEnter = (
+    el: HTMLElement,
+    direction: 1 | -1,
+    _isMobile: boolean,
+    style: ScrollStyle = 'horizontal-curtain'
+  ) => {
     const veil = ensureDimVeil(el)
     const content = el.querySelector<HTMLElement>('.v2-about-content')
     const label = el.querySelector<HTMLElement>('.v2-label')
@@ -345,13 +353,6 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
 
     killTimelines()
     gsap.killTweensOf([el, veil, marqueeWrap, label, skillFrame, ...words, ...floatEls])
-
-    // 1. Diagonal clip-path wipe + veil clear
-    const startClip =
-      direction > 0
-        ? 'polygon(0% 100%, 100% 80%, 100% 100%, 0% 100%)'
-        : 'polygon(0% 0%, 100% 0%, 100% 20%, 0% 0%)'
-    const fullClip = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
 
     setWillChange([el, veil, marqueeWrap], 'transform, clip-path, opacity')
     setAmbientRunning(true)
@@ -374,30 +375,20 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
       })
     )
 
-    pageTl
-      .fromTo(
-        el,
-        { clipPath: startClip, scale: 1 + 0.04 * scale },
-        {
-          clipPath: fullClip,
-          scale: 1,
-          duration: isMobile ? 0.56 : 0.78,
-          ease: 'power4.out',
-        },
-        0
-      )
-      .fromTo(
-        veil,
-        { opacity: 0.44 },
-        { opacity: 0, duration: 0.52, ease: 'power3.out' },
-        0.06
-      )
-      .fromTo(
-        marqueeWrap,
-        { opacity: 0, yPercent: direction * 18 },
-        { opacity: 1, yPercent: 0, duration: 0.65, ease: 'power3.out' },
-        0.08
-      )
+    applySectionEnterVisual(pageTl, el, veil, style, direction, scale, isMobile)
+
+    const mqFrom =
+      style === 'horizontal-curtain'
+        ? { opacity: 0, xPercent: direction * 14, yPercent: 0 }
+        : style === 'iris-zoom'
+          ? { opacity: 0, scale: 0.88, yPercent: 0 }
+          : { opacity: 0, yPercent: direction * 18 }
+    pageTl.fromTo(
+      marqueeWrap,
+      mqFrom,
+      { opacity: 1, xPercent: 0, yPercent: 0, scale: 1, duration: 0.65, ease: 'power3.out' },
+      0.08
+    )
 
     // 2. 3-depth floating thumbnails fly in from varied outer edges
     floatItems.forEach((item, i) => {
@@ -503,18 +494,55 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
       })
     }
 
-    // 5. Skill image flying reveal with rotation + diagonal clip-path wipe + camera shake on land
+    // 5. Skill image reveal matched to active ScrollStyle + camera shake on land
     if (skillFrame) {
       setWillChange(skillFrame, 'transform, clip-path, opacity')
       const startFrameClip =
-        direction > 0
-          ? 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)'
-          : 'polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)'
-      const endFrameClip = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+        style === 'iris-zoom'
+          ? 'inset(22% 22% 22% 22% round 18px)'
+          : style === 'horizontal-curtain'
+            ? direction > 0
+              ? 'inset(0% 100% 0% 0% round 0px)'
+              : 'inset(0% 0% 0% 100% round 0px)'
+            : style === 'slide-snappy'
+              ? direction > 0
+                ? 'inset(100% 0% 0% 0% round 0px)'
+                : 'inset(0% 0% 100% 0% round 0px)'
+              : direction > 0
+                ? 'polygon(0% 0%, 0% 0%, 0% 100%, 0% 100%)'
+                : 'polygon(100% 0%, 100% 0%, 100% 100%, 100% 100%)'
+      const endFrameClip =
+        style === 'diagonal-blade'
+          ? 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+          : 'inset(0% 0% 0% 0% round 0px)'
+
+      const frameFrom =
+        style === 'horizontal-curtain'
+          ? {
+              x: Math.round((isMobile ? 88 : 220) * scale),
+              y: 0,
+              rotate: Number(((isMobile ? 2 : 5) * scale).toFixed(2)),
+              scale: 1.04,
+            }
+          : style === 'iris-zoom'
+            ? { x: 0, y: 0, rotate: 0, scale: 0.84 }
+            : style === 'slide-snappy'
+              ? {
+                  x: 0,
+                  y: Math.round(direction * (isMobile ? 54 : 130) * scale),
+                  rotate: 0,
+                  scale: 1.06,
+                }
+              : {
+                  x: Math.round((isMobile ? 64 : 185) * scale),
+                  y: Math.round(direction * (isMobile ? 36 : 95) * scale),
+                  rotate: Number(((isMobile ? -5 : -14) * scale).toFixed(2)),
+                  scale: 1 + 0.16 * scale,
+                }
 
       const frameTl = trackTl(
         gsap.timeline({
-          delay: isMobile ? 0.24 : 0.3,
+          delay: isMobile ? 0.24 : 0.28,
           onComplete: () => {
             gsap.set(skillFrame, { clearProps: 'clipPath' })
             clearWillChange(skillFrame)
@@ -530,10 +558,7 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
         .fromTo(
           skillFrame,
           {
-            x: Math.round((isMobile ? 64 : 185) * scale),
-            y: Math.round(direction * (isMobile ? 36 : 95) * scale),
-            rotate: Number(((isMobile ? -5 : -14) * scale).toFixed(2)),
-            scale: 1 + 0.16 * scale,
+            ...frameFrom,
             clipPath: startFrameClip,
             opacity: 0,
           },
@@ -544,7 +569,7 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
             scale: 1,
             clipPath: endFrameClip,
             duration: isMobile ? 0.56 : 0.72,
-            ease: 'back.out(1.6)',
+            ease: style === 'iris-zoom' ? 'power4.out' : 'back.out(1.6)',
           },
           0
         )
@@ -552,7 +577,12 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
     }
   }
 
-  const onLeave = (el: HTMLElement, direction: 1 | -1) => {
+  const onLeave = (
+    el: HTMLElement,
+    direction: 1 | -1,
+    _isMobile: boolean,
+    style: ScrollStyle = 'slide-snappy'
+  ) => {
     const veil = ensureDimVeil(el)
     const label = el.querySelector<HTMLElement>('.v2-label')
     const words = Array.from(el.querySelectorAll<HTMLElement>('.v2-about-text .v2-word'))
@@ -569,7 +599,6 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
       gsap.to(tw, { timeScale: 4.2, duration: 0.28, ease: 'power2.in' })
     })
 
-    const leaveScale = Number((1 - 0.08 * scale).toFixed(3))
     const leaveTl = trackTl(
       gsap.timeline({
         onComplete: () => {
@@ -582,14 +611,18 @@ export function createTentangFx(isMobile: boolean): TentangFxController {
       })
     )
 
-    leaveTl
-      .to(el, { scale: leaveScale, duration: 0.48, ease: 'power3.inOut' }, 0)
-      .to(veil, { opacity: 0.5, duration: 0.42, ease: 'power2.out' }, 0)
-      .to(
-        marqueeWrap,
-        { opacity: 0, yPercent: -direction * 14, duration: 0.36, ease: 'power2.in' },
-        0
-      )
+    applySectionLeaveVisual(leaveTl, el, veil, style, direction, scale, isMobile)
+    leaveTl.to(
+      marqueeWrap,
+      {
+        opacity: 0,
+        xPercent: style === 'horizontal-curtain' ? -direction * 14 : 0,
+        yPercent: style === 'horizontal-curtain' ? 0 : -direction * 14,
+        duration: 0.36,
+        ease: 'power2.in',
+      },
+      0
+    )
 
     // Scatter 3-depth floating thumbnails outward proportionally to depth
     floatItems.forEach((item, i) => {

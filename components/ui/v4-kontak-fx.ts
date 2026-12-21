@@ -1,11 +1,14 @@
 import gsap from 'gsap'
 import {
+  applySectionEnterVisual,
+  applySectionLeaveVisual,
   clearWillChange,
   getBrutalScale,
   seededUnit,
   setWillChange,
   triggerCameraShake,
   type PageTransitionCallbacks,
+  type ScrollStyle,
 } from './v4-brutal-motion'
 
 interface ContactFloatSpec {
@@ -154,7 +157,12 @@ export function createKontakFx(isMobile: boolean): KontakFxController {
     }
   }
 
-  const onEnter = (el: HTMLElement, direction: 1 | -1) => {
+  const onEnter = (
+    el: HTMLElement,
+    direction: 1 | -1,
+    _isMobile: boolean,
+    style: ScrollStyle = 'iris-zoom'
+  ) => {
     const veil = ensureDimVeil(el)
     const inner = el.querySelector<HTMLElement>('.v2-contact-inner')
     const label = el.querySelector<HTMLElement>('.v2-label')
@@ -176,41 +184,18 @@ export function createKontakFx(isMobile: boolean): KontakFxController {
       ...floatEls,
     ])
 
-    // 1. Diagonal clip-path wipe + veil clear
-    const startClip =
-      direction > 0
-        ? 'polygon(0% 100%, 100% 80%, 100% 100%, 0% 100%)'
-        : 'polygon(0% 0%, 100% 0%, 100% 20%, 0% 0%)'
-    const fullClip = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
-
     setWillChange([el, veil], 'transform, clip-path, opacity')
     setAmbientRunning(true)
 
-    trackTl(
+    const shellTl = trackTl(
       gsap.timeline({
         onComplete: () => {
           gsap.set(el, { clearProps: 'transform,clipPath' })
           clearWillChange([el, veil])
         },
       })
-        .fromTo(
-          el,
-          { clipPath: startClip, scale: 1 + 0.035 * scale },
-          {
-            clipPath: fullClip,
-            scale: 1,
-            duration: isMobile ? 0.56 : 0.78,
-            ease: 'power4.out',
-          },
-          0
-        )
-        .fromTo(
-          veil,
-          { opacity: 0.44 },
-          { opacity: 0, duration: 0.52, ease: 'power3.out' },
-          0.06
-        )
     )
+    applySectionEnterVisual(shellTl, el, veil, style, direction, scale, isMobile)
 
     // 2. Subtle background floating thumbnails fly in
     floatItems.forEach((item, i) => {
@@ -402,7 +387,12 @@ export function createKontakFx(isMobile: boolean): KontakFxController {
     }
   }
 
-  const onLeave = (el: HTMLElement, direction: 1 | -1) => {
+  const onLeave = (
+    el: HTMLElement,
+    direction: 1 | -1,
+    _isMobile: boolean,
+    style: ScrollStyle = 'diagonal-blade'
+  ) => {
     const veil = ensureDimVeil(el)
     const label = el.querySelector<HTMLElement>('.v2-label')
     const leadWords = Array.from(el.querySelectorAll<HTMLElement>('.v2-contact-lead .v2-word'))
@@ -424,7 +414,6 @@ export function createKontakFx(isMobile: boolean): KontakFxController {
     ])
 
     setWillChange([el, veil, ...floatEls], 'transform, opacity')
-    const leaveScale = Number((1 - 0.08 * scale).toFixed(3))
 
     const leaveTl = trackTl(
       gsap.timeline({
@@ -437,9 +426,7 @@ export function createKontakFx(isMobile: boolean): KontakFxController {
       })
     )
 
-    leaveTl
-      .to(el, { scale: leaveScale, duration: 0.48, ease: 'power3.inOut' }, 0)
-      .to(veil, { opacity: 0.48, duration: 0.42, ease: 'power2.out' }, 0)
+    applySectionLeaveVisual(leaveTl, el, veil, style, direction, scale, isMobile)
 
     floatItems.forEach((item, i) => {
       leaveTl.to(

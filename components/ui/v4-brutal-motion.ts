@@ -295,16 +295,324 @@ export function createVelocityFxController(isMobile: boolean): VelocityFxControl
 }
 
 /* -------------------------------------------------------------------------- */
-/* Page Transition Engine (onEnter / onLeave, diagonal clip-path wipe + veil) */
+/* Multi-Style Scroll Choreography (never repeats same style consecutively)   */
+/* -------------------------------------------------------------------------- */
+
+export type ScrollStyle =
+  | 'slide-snappy'
+  | 'horizontal-curtain'
+  | 'iris-zoom'
+  | 'diagonal-blade'
+
+export interface ScrollStyleConfig {
+  id: ScrollStyle
+  label: string
+  duration: number
+  cooldownMs: number
+  easing: (t: number) => number
+}
+
+const easePower3InOut = (t: number): number =>
+  t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+// Crisp fast acceleration & taut razor landing (horizontal curtain whip)
+const easeExpoWhip = (t: number): number =>
+  t === 0 ? 0 : t === 1 ? 1 : t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2
+
+// Silky deep cinematic glide (iris portal zoom-through)
+const easeCinematicGlide = (t: number): number =>
+  1 - Math.pow(1 - t, 3.6)
+
+// Punchy sharp quint snap (diagonal blade slash)
+const easeSharpBlade = (t: number): number =>
+  t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2
+
+export const SCROLL_STYLES: Record<ScrollStyle, ScrollStyleConfig> = {
+  'slide-snappy': {
+    id: 'slide-snappy',
+    label: 'SNAP SLIDE',
+    duration: 0.72,
+    cooldownMs: 140,
+    easing: easePower3InOut,
+  },
+  'horizontal-curtain': {
+    id: 'horizontal-curtain',
+    label: 'CURTAIN WIPE',
+    duration: 0.62,
+    cooldownMs: 130,
+    easing: easeExpoWhip,
+  },
+  'iris-zoom': {
+    id: 'iris-zoom',
+    label: 'IRIS ZOOM',
+    duration: 0.86,
+    cooldownMs: 150,
+    easing: easeCinematicGlide,
+  },
+  'diagonal-blade': {
+    id: 'diagonal-blade',
+    label: 'BLADE SLASH',
+    duration: 0.56,
+    cooldownMs: 120,
+    easing: easeSharpBlade,
+  },
+}
+
+const STYLE_CYCLE: ScrollStyle[] = [
+  'slide-snappy',
+  'horizontal-curtain',
+  'iris-zoom',
+  'diagonal-blade',
+]
+
+// Distinct signature style per forward transition so every scroll step feels new
+const PAIR_STYLE_MAP: Record<string, ScrollStyle> = {
+  'hero->portfolio': 'slide-snappy',
+  'portfolio->tentang': 'horizontal-curtain',
+  'tentang->penutup': 'iris-zoom',
+  'penutup->tentang': 'diagonal-blade',
+  'tentang->portfolio': 'iris-zoom',
+  'portfolio->hero': 'horizontal-curtain',
+}
+
+export function pickNextScrollStyle(
+  fromId: string | null,
+  toId: string,
+  lastStyle: ScrollStyle | null
+): ScrollStyle {
+  const pairKey = fromId ? `${fromId}->${toId}` : ''
+  let candidate = PAIR_STYLE_MAP[pairKey]
+  if (!candidate) {
+    const prevIdx = lastStyle ? STYLE_CYCLE.indexOf(lastStyle) : -1
+    candidate = STYLE_CYCLE[(prevIdx + 1) % STYLE_CYCLE.length]
+  }
+  // Never repeat the exact same scroll style consecutively
+  if (candidate === lastStyle) {
+    const idx = STYLE_CYCLE.indexOf(candidate)
+    candidate = STYLE_CYCLE[(idx + 1) % STYLE_CYCLE.length]
+  }
+  return candidate
+}
+
+/**
+ * Applies the matching shell entrance animation (clip-path + transform + veil)
+ * for any of the 4 scroll styles. Always clears transform/clipPath on completion
+ * so settled pages rest pixel-exact.
+ */
+export function applySectionEnterVisual(
+  tl: gsap.core.Timeline,
+  visualTarget: HTMLElement,
+  veil: HTMLElement,
+  style: ScrollStyle,
+  direction: 1 | -1,
+  scale: number,
+  isMobile: boolean
+): void {
+  const fullInset = 'inset(0% 0% 0% 0% round 0px)'
+  const fullPoly = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+
+  if (style === 'horizontal-curtain') {
+    const startClip =
+      direction > 0
+        ? 'inset(0% 96% 0% 0% round 0px)'
+        : 'inset(0% 0% 0% 96% round 0px)'
+    tl.fromTo(
+      visualTarget,
+      {
+        clipPath: startClip,
+        xPercent: direction * (isMobile ? 4 : 6),
+        skewX: -direction * (isMobile ? 1.5 : 3.2) * scale,
+      },
+      {
+        clipPath: fullInset,
+        xPercent: 0,
+        skewX: 0,
+        duration: isMobile ? 0.5 : 0.66,
+        ease: 'expo.out',
+      },
+      0
+    ).fromTo(
+      veil,
+      { opacity: 0.36 },
+      { opacity: 0, duration: 0.42, ease: 'power3.out' },
+      0.06
+    )
+    return
+  }
+
+  if (style === 'iris-zoom') {
+    const startClip = isMobile
+      ? 'inset(12% 9% 12% 9% round 22px)'
+      : 'inset(15% 11% 15% 11% round 30px)'
+    tl.fromTo(
+      visualTarget,
+      {
+        clipPath: startClip,
+        scale: 1 - 0.08 * scale,
+      },
+      {
+        clipPath: fullInset,
+        scale: 1,
+        duration: isMobile ? 0.62 : 0.86,
+        ease: 'power4.out',
+      },
+      0
+    ).fromTo(
+      veil,
+      { opacity: 0.5 },
+      { opacity: 0, duration: 0.64, ease: 'power2.out' },
+      0.08
+    )
+    return
+  }
+
+  if (style === 'diagonal-blade') {
+    const startClip =
+      direction > 0
+        ? 'polygon(0% 100%, 100% 68%, 100% 100%, 0% 100%)'
+        : 'polygon(0% 0%, 100% 0%, 100% 32%, 0% 0%)'
+    tl.fromTo(
+      visualTarget,
+      {
+        clipPath: startClip,
+        scale: 1 + 0.055 * scale,
+      },
+      {
+        clipPath: fullPoly,
+        scale: 1,
+        duration: isMobile ? 0.46 : 0.6,
+        ease: 'power4.out',
+      },
+      0
+    ).fromTo(
+      veil,
+      { opacity: 0.44 },
+      { opacity: 0, duration: 0.38, ease: 'steps(4)' },
+      0.04
+    )
+    return
+  }
+
+  // Default: 'slide-snappy' (crisp vertical curtain lift/drop)
+  const startClip =
+    direction > 0
+      ? 'inset(22% 0% 0% 0% round 0px)'
+      : 'inset(0% 0% 22% 0% round 0px)'
+  tl.fromTo(
+    visualTarget,
+    {
+      clipPath: startClip,
+      yPercent: direction * (isMobile ? 4 : 6),
+      scale: 1 - 0.025 * scale,
+    },
+    {
+      clipPath: fullInset,
+      yPercent: 0,
+      scale: 1,
+      duration: isMobile ? 0.5 : 0.68,
+      ease: 'power3.out',
+    },
+    0
+  ).fromTo(
+    veil,
+    { opacity: 0.38 },
+    { opacity: 0, duration: 0.48, ease: 'power3.out' },
+    0.04
+  )
+}
+
+/** Applies the contrasting outgoing motion matching the active ScrollStyle. */
+export function applySectionLeaveVisual(
+  tl: gsap.core.Timeline,
+  visualTarget: HTMLElement,
+  veil: HTMLElement,
+  style: ScrollStyle,
+  direction: 1 | -1,
+  scale: number,
+  isMobile: boolean
+): void {
+  if (style === 'horizontal-curtain') {
+    tl.to(
+      visualTarget,
+      {
+        xPercent: -direction * (isMobile ? 4 : 8),
+        skewX: direction * (isMobile ? 1 : 2.2) * scale,
+        scale: 1 - 0.03 * scale,
+        duration: 0.46,
+        ease: 'power3.inOut',
+      },
+      0
+    ).to(veil, { opacity: 0.46, duration: 0.4, ease: 'power2.out' }, 0)
+    return
+  }
+
+  if (style === 'iris-zoom') {
+    tl.to(
+      visualTarget,
+      {
+        scale: 1 + 0.1 * scale,
+        duration: 0.56,
+        ease: 'power2.inOut',
+      },
+      0
+    ).to(veil, { opacity: 0.55, duration: 0.48, ease: 'power2.out' }, 0)
+    return
+  }
+
+  if (style === 'diagonal-blade') {
+    tl.to(
+      visualTarget,
+      {
+        scale: 1 - 0.09 * scale,
+        rotate: -direction * (isMobile ? 0.6 : 1.2) * scale,
+        duration: 0.4,
+        ease: 'power3.in',
+      },
+      0
+    ).to(veil, { opacity: 0.52, duration: 0.34, ease: 'power2.out' }, 0)
+    return
+  }
+
+  // 'slide-snappy'
+  tl.to(
+    visualTarget,
+    {
+      yPercent: -direction * (isMobile ? 3 : 4.5),
+      scale: 1 - 0.045 * scale,
+      duration: 0.48,
+      ease: 'power3.inOut',
+    },
+    0
+  ).to(veil, { opacity: 0.44, duration: 0.42, ease: 'power2.out' }, 0)
+}
+
+/* -------------------------------------------------------------------------- */
+/* Page Transition Engine (onEnter / onLeave, multi-style choreography)       */
 /* -------------------------------------------------------------------------- */
 
 export interface PageTransitionCallbacks {
-  onEnter?: (el: HTMLElement, direction: 1 | -1, isMobile: boolean) => void
-  onLeave?: (el: HTMLElement, direction: 1 | -1, isMobile: boolean) => void
+  onEnter?: (
+    el: HTMLElement,
+    direction: 1 | -1,
+    isMobile: boolean,
+    style: ScrollStyle
+  ) => void
+  onLeave?: (
+    el: HTMLElement,
+    direction: 1 | -1,
+    isMobile: boolean,
+    style: ScrollStyle
+  ) => void
 }
 
 export interface PageTransitionEngine {
-  transition: (fromId: string | null, toId: string, direction: 1 | -1) => void
+  transition: (
+    fromId: string | null,
+    toId: string,
+    direction: 1 | -1,
+    style?: ScrollStyle
+  ) => ScrollStyle
+  getLastStyle: () => ScrollStyle | null
   destroy: () => void
 }
 
@@ -319,13 +627,24 @@ function ensureDimVeil(section: HTMLElement): HTMLElement {
   return veil
 }
 
+/**
+ * For #portfolio (HelixRibbonHero), target inner .hrh-stage so the outer
+ * section's position: sticky stacking context is never shifted or clipped.
+ */
+function resolveVisualTarget(section: HTMLElement, id: string): HTMLElement {
+  if (id === 'portfolio') {
+    return section.querySelector<HTMLElement>('.hrh-stage') ?? section
+  }
+  return section
+}
+
 export function createPageTransitionEngine(
   isMobile: boolean,
   customCallbacks: Record<string, PageTransitionCallbacks> = {}
 ): PageTransitionEngine {
   const scale = getBrutalScale(isMobile)
-  const leaveScale = Number((1 - 0.08 * scale).toFixed(3))
   const activeTimelines: gsap.core.Timeline[] = []
+  let lastStyle: ScrollStyle | null = null
 
   const track = (tl: gsap.core.Timeline) => {
     activeTimelines.push(tl)
@@ -340,70 +659,32 @@ export function createPageTransitionEngine(
     return document.getElementById(id)
   }
 
-  const defaultEnter = (el: HTMLElement, direction: 1 | -1, id: string) => {
+  const defaultEnter = (
+    el: HTMLElement,
+    direction: 1 | -1,
+    id: string,
+    style: ScrollStyle
+  ) => {
     const veil = ensureDimVeil(el)
-    gsap.killTweensOf([el, veil])
+    const visualTarget = resolveVisualTarget(el, id)
+    gsap.killTweensOf([el, visualTarget, veil])
 
-    // Keep #hero and #portfolio clean (carousel/helix preserve their own choreography)
-    if (id === 'hero' || id === 'portfolio') {
-      const tl = track(
-        gsap.timeline({
-          onComplete: () => {
-            gsap.set(el, { clearProps: 'transform,clipPath' })
-            clearWillChange([el, veil])
-          },
-        })
-      )
-      setWillChange([el, veil], 'transform, opacity')
-      tl.fromTo(
-        veil,
-        { opacity: 0.45 },
-        { opacity: 0, duration: 0.55, ease: 'power3.out' },
-        0
-      ).fromTo(
-        el,
-        { scale: 1 - 0.03 * scale },
-        { scale: 1, duration: 0.72, ease: 'power4.out' },
-        0
-      )
-      return
-    }
-
-    // Dramatic diagonal clip-path wipe for #tentang and #penutup (#kontak)
-    const startClip =
-      direction > 0
-        ? 'polygon(0% 100%, 100% 82%, 100% 100%, 0% 100%)'
-        : 'polygon(0% 0%, 100% 0%, 100% 18%, 0% 0%)'
-    const fullClip = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
-
-    setWillChange([el, veil], 'transform, clip-path, opacity')
+    setWillChange([visualTarget, veil], 'transform, clip-path, opacity')
     const tl = track(
       gsap.timeline({
         onComplete: () => {
+          gsap.set(visualTarget, { clearProps: 'transform,clipPath' })
           gsap.set(el, { clearProps: 'transform,clipPath' })
-          clearWillChange([el, veil])
+          clearWillChange([visualTarget, veil])
         },
       })
     )
 
-    tl.fromTo(
-      el,
-      { clipPath: startClip, scale: 1 + 0.035 * scale },
-      {
-        clipPath: fullClip,
-        scale: 1,
-        duration: isMobile ? 0.58 : 0.78,
-        ease: 'power4.out',
-      },
-      0
-    ).fromTo(
-      veil,
-      { opacity: 0.42 },
-      { opacity: 0, duration: 0.55, ease: 'power3.out' },
-      0.08
-    )
+    applySectionEnterVisual(tl, visualTarget, veil, style, direction, scale, isMobile)
 
-    // Brief signature slam entrance for primary page content (full page choreography expands in Tahap 3 & 4)
+    // For #hero and #portfolio, keep internal choreography untouched
+    if (id === 'hero' || id === 'portfolio') return
+
     const primaryTargets =
       id === 'tentang'
         ? el.querySelectorAll('.v2-label, .v2-about-copy, .v2-skill-frame')
@@ -433,29 +714,30 @@ export function createPageTransitionEngine(
     }
   }
 
-  const defaultLeave = (el: HTMLElement, direction: 1 | -1, id: string) => {
+  const defaultLeave = (
+    el: HTMLElement,
+    direction: 1 | -1,
+    id: string,
+    style: ScrollStyle
+  ) => {
     const veil = ensureDimVeil(el)
-    gsap.killTweensOf([el, veil])
-    setWillChange([el, veil], 'transform, opacity')
+    const visualTarget = resolveVisualTarget(el, id)
+    gsap.killTweensOf([el, visualTarget, veil])
+    setWillChange([visualTarget, veil], 'transform, opacity')
 
     const tl = track(
       gsap.timeline({
         onComplete: () => {
-          // Reset transform & veil smoothly once offscreen so revisiting starts clean
+          gsap.set(visualTarget, { clearProps: 'transform,clipPath' })
           gsap.set(el, { clearProps: 'transform,clipPath' })
           gsap.set(veil, { opacity: 0 })
-          clearWillChange([el, veil])
+          clearWillChange([visualTarget, veil])
         },
       })
     )
 
-    tl.to(el, { scale: leaveScale, duration: 0.52, ease: 'power3.inOut' }, 0).to(
-      veil,
-      { opacity: 0.48, duration: 0.46, ease: 'power2.out' },
-      0
-    )
+    applySectionLeaveVisual(tl, visualTarget, veil, style, direction, scale, isMobile)
 
-    // Scatter outgoing elements slightly outward on content pages
     if (id === 'tentang' || id === 'penutup') {
       const leaveTargets =
         id === 'tentang'
@@ -475,22 +757,32 @@ export function createPageTransitionEngine(
     }
   }
 
-  const transition = (fromId: string | null, toId: string, direction: 1 | -1) => {
+  const transition = (
+    fromId: string | null,
+    toId: string,
+    direction: 1 | -1,
+    forcedStyle?: ScrollStyle
+  ): ScrollStyle => {
+    const style = forcedStyle ?? pickNextScrollStyle(fromId, toId, lastStyle)
+    lastStyle = style
+
     if (fromId && fromId !== toId) {
       const fromEl = getSection(fromId)
       if (fromEl) {
         const cb = customCallbacks[fromId]?.onLeave
-        if (cb) cb(fromEl, direction, isMobile)
-        else defaultLeave(fromEl, direction, fromId)
+        if (cb) cb(fromEl, direction, isMobile, style)
+        else defaultLeave(fromEl, direction, fromId, style)
       }
     }
 
     const toEl = getSection(toId)
     if (toEl) {
       const cb = customCallbacks[toId]?.onEnter
-      if (cb) cb(toEl, direction, isMobile)
-      else defaultEnter(toEl, direction, toId)
+      if (cb) cb(toEl, direction, isMobile, style)
+      else defaultEnter(toEl, direction, toId, style)
     }
+
+    return style
   }
 
   const destroy = () => {
@@ -498,11 +790,12 @@ export function createPageTransitionEngine(
     activeTimelines.length = 0
     document.querySelectorAll<HTMLElement>('.v4-dim-veil').forEach((v) => v.remove())
     document
-      .querySelectorAll<HTMLElement>('#hero, #portfolio, #tentang, #penutup')
+      .querySelectorAll<HTMLElement>('#hero, #portfolio, #portfolio .hrh-stage, #tentang, #penutup')
       .forEach((el) => {
         gsap.set(el, { clearProps: 'transform,clipPath,willChange' })
       })
   }
 
-  return { transition, destroy }
+  return { transition, getLastStyle: () => lastStyle, destroy }
 }
+

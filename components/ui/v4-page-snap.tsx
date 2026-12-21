@@ -5,9 +5,12 @@ import Lenis from 'lenis'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import {
+  SCROLL_STYLES,
   createPageTransitionEngine,
   createVelocityFxController,
+  pickNextScrollStyle,
   type PageTransitionEngine,
+  type ScrollStyle,
   type VelocityFxController,
 } from './v4-brutal-motion'
 import { createTentangFx, type TentangFxController } from './v4-tentang-fx'
@@ -59,16 +62,7 @@ const ANCHOR_ALIAS: Record<string, string> = {
   'crowd-showcase': 'kontak',
 }
 
-const SNAP_DURATION = 1.05
-const INERTIA_COOLDOWN_MS = 180
-const WHEEL_THRESHOLD = 18
 const EDGE_EPS = 4
-
-function easePower4InOut(t: number): number {
-  return t < 0.5
-    ? 8 * t * t * t * t
-    : 1 - Math.pow(-2 * t + 2, 4) / 2
-}
 
 interface V4Win extends Window {
   __v2Lenis?: Lenis | null
@@ -350,8 +344,8 @@ export function V4PageSnap() {
 
       let isTransitioning = false
       let cooldownUntil = 0
-      let lastWheelTime = 0
-      let lastWheelAbs = 0
+      let wheelSum = 0
+      let lastRawWheelTime = 0
       let isPointerDragging = false
       let lenis: Lenis | null = null
       let tickerFn: ((time: number) => void) | null = null
@@ -372,19 +366,39 @@ export function V4PageSnap() {
         velocityFx = createVelocityFxController(false)
       }
 
-      const verifyExactSnap = (targetIdx: number) => {
+      const easePower3InOut = (t: number): number =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+      const verifyExactSnap = (targetIdx: number, alignEnd = false) => {
         const page = V4_PAGES[targetIdx]
         if (!page) return
         const el = document.getElementById(page.elementId)
         if (!el) return
-        const relTop = el.getBoundingClientRect().top
+        const rect = el.getBoundingClientRect()
+        const vh = Math.round(window.innerHeight)
+
+        if (page.allowInternalScroll && alignEnd) {
+          const endOffset = rect.bottom - vh
+          if (Math.abs(endOffset) > 1) {
+            const corrected = Math.round(window.scrollY + endOffset)
+            const maxScroll = Math.max(
+              0,
+              Math.round(document.documentElement.scrollHeight - window.innerHeight)
+            )
+            const clamped = Math.max(0, Math.min(maxScroll, corrected))
+            if (lenis) lenis.scrollTo(clamped, { immediate: true, force: true })
+            window.scrollTo({ top: clamped, behavior: 'auto' })
+          }
+          return
+        }
+
         // Allow #portfolio to rest anywhere inside its valid internal range
         if (page.allowInternalScroll) {
-          const rect = el.getBoundingClientRect()
-          const vh = Math.round(window.innerHeight)
           const withinInner = rect.top <= 1 && rect.bottom >= vh - 1
           if (withinInner) return
         }
+
+        const relTop = rect.top
         if (Math.abs(relTop) > 1) {
           const corrected = Math.round(window.scrollY + relTop)
           const maxScroll = Math.max(
@@ -399,41 +413,71 @@ export function V4PageSnap() {
         }
       }
 
-      const publishDesktop = (index: number, opts?: { skipTransition?: boolean }) => {
+      let lastScrollStyle: ScrollStyle | null = null
+
+      const publishDesktop = (
+        index: number,
+        opts?: { skipTransition?: boolean; style?: ScrollStyle }
+      ): ScrollStyle | null => {
         const prevIdx = emitPageChange(index)
-        if (prevIdx === -1) return
+        if (prevIdx === -1) return null
         if (!opts?.skipTransition && !isIntroLocked() && !reduced) {
           const safeIdx = Math.max(0, Math.min(V4_PAGES.length - 1, index))
+          const fromId = V4_PAGES[prevIdx].elementId
+          const toId = V4_PAGES[safeIdx].elementId
+          const chosen =
+            opts?.style ?? pickNextScrollStyle(fromId, toId, lastScrollStyle)
+          lastScrollStyle = chosen
           transitionEngine?.transition(
-            V4_PAGES[prevIdx].elementId,
-            V4_PAGES[safeIdx].elementId,
-            safeIdx >= prevIdx ? 1 : -1
+            fromId,
+            toId,
+            safeIdx >= prevIdx ? 1 : -1,
+            chosen
           )
+          return chosen
         }
+        return null
       }
 
-      const goToDesktop = (target: number | string, opts?: { instant?: boolean }): boolean => {
+      const goToDesktop = (
+        target: number | string,
+        opts?: { instant?: boolean; alignEnd?: boolean }
+      ): boolean => {
         const targetIdx = resolveTargetIndex(target)
         if (targetIdx < 0) return false
         const page = V4_PAGES[targetIdx]
         const bounds = getPageBoundsDesktop(page)
         if (!bounds) return false
 
+        const vh = Math.round(window.innerHeight || 1)
         const maxScroll = Math.max(
           0,
-          Math.round(document.documentElement.scrollHeight - (window.innerHeight || 1))
+          Math.round(document.documentElement.scrollHeight - vh)
         )
-        const destY = Math.round(Math.min(maxScroll, Math.max(0, bounds.top)))
+        const rawDest =
+          opts?.alignEnd && page.allowInternalScroll
+            ? Math.max(bounds.top, bounds.bottom - vh)
+            : bounds.top
+        const destY = Math.round(Math.min(maxScroll, Math.max(0, rawDest)))
 
-        publishDesktop(targetIdx, { skipTransition: Boolean(opts?.instant) })
+        const prevIdx = activeIndexRef.current
+        const fromId = V4_PAGES[prevIdx]?.elementId ?? null
+        const style = pickNextScrollStyle(fromId, page.elementId, lastScrollStyle)
+        const styleCfg = SCROLL_STYLES[style]
+
+        publishDesktop(targetIdx, {
+          skipTransition: Boolean(opts?.instant),
+          style,
+        })
 
         if (reduced || opts?.instant) {
           if (lenis) lenis.scrollTo(destY, { immediate: true, force: true })
           window.scrollTo({ top: destY, behavior: 'auto' })
           if (!reduced) {
-            verifyExactSnap(targetIdx)
+            verifyExactSnap(targetIdx, Boolean(opts?.alignEnd))
             if (!isIntroLocked()) {
-              transitionEngine?.transition(null, page.elementId, 1)
+              lastScrollStyle = style
+              transitionEngine?.transition(null, page.elementId, 1, style)
             }
           }
           return true
@@ -442,22 +486,28 @@ export function V4PageSnap() {
         if (lenis) {
           const t0 = performance.now()
           isTransitioning = true
+          wheelSum = 0
           if (unlockSafetyTimer !== null) window.clearTimeout(unlockSafetyTimer)
           const finish = () => {
             if (!isTransitioning) return
             isTransitioning = false
-            cooldownUntil = Date.now() + 220
+            wheelSum = 0
+            cooldownUntil = Date.now() + styleCfg.cooldownMs
             win.__v4LastTransitionMs = Math.round(performance.now() - t0)
-            verifyExactSnap(targetIdx)
+            verifyExactSnap(targetIdx, Boolean(opts?.alignEnd))
             ScrollTrigger.update()
           }
           lenis.scrollTo(destY, {
-            duration: 1.0,
-            easing: easePower4InOut,
+            duration: styleCfg.duration,
+            easing: styleCfg.easing,
             lock: true,
+            force: true,
             onComplete: finish,
           })
-          unlockSafetyTimer = window.setTimeout(finish, 1220)
+          unlockSafetyTimer = window.setTimeout(
+            finish,
+            Math.round(styleCfg.duration * 1000) + 180
+          )
         } else {
           window.scrollTo({ top: destY, behavior: 'smooth' })
         }
@@ -472,8 +522,8 @@ export function V4PageSnap() {
           orientation: 'vertical',
           gestureOrientation: 'vertical',
           smoothWheel: true,
-          duration: 1.0,
-          easing: easePower4InOut,
+          lerp: 0.14,
+          wheelMultiplier: 0.9,
           prevent: (node) =>
             node instanceof HTMLElement &&
             (node.hasAttribute('data-lenis-prevent') ||
@@ -590,6 +640,7 @@ export function V4PageSnap() {
         isPointerDragging = false
       }
 
+      // CAPTURE phase intercepts wheel BEFORE Lenis so Lenis never double-scrolls ("kebablasan")
       const onWheel = (e: WheelEvent) => {
         if (reduced || isIntroLocked() || isPointerDragging) return
         const target = e.target instanceof HTMLElement ? e.target : null
@@ -600,42 +651,90 @@ export function V4PageSnap() {
 
         const now = Date.now()
         const absY = Math.abs(e.deltaY)
+        const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1
 
-        // Swallow wheel events during active snap or post-transition inertia cooldown
+        // Swallow wheel completely during active snap transition or short cooldown (stop Lenis too!)
         if (isTransitioning || now < cooldownUntil) {
           e.preventDefault()
-          lastWheelTime = now
-          lastWheelAbs = absY
+          e.stopPropagation()
+          wheelSum = 0
           return
         }
-
-        const dir: 1 | -1 = e.deltaY > 0 ? 1 : -1
 
         // Allow inner scrollable containers (modals, panels, tall overflow) to scroll to edge first
         if (canAncestorScroll(target, dir)) return
 
-        // Allow #portfolio internal scroll story until its top/bottom edge
         const currentIdx = findActivePageIndexDesktop(window.scrollY)
-        if (canScrollInternally(V4_PAGES[currentIdx], dir)) {
-          lastWheelTime = now
-          lastWheelAbs = absY
+        const currentPage = V4_PAGES[currentIdx]
+
+        // Inside #portfolio: let Lenis scroll smoothly within its bounds, clamped so it never blasts into #tentang
+        if (canScrollInternally(currentPage, dir)) {
+          wheelSum = 0
+          lastRawWheelTime = now
+          const b = getPageBoundsDesktop(currentPage)
+          if (b && lenis) {
+            const vh = window.innerHeight || 1
+            const lenisTarget = (lenis as unknown as { targetScroll?: number }).targetScroll
+            const base =
+              typeof lenisTarget === 'number'
+                ? dir > 0
+                  ? Math.max(window.scrollY, lenisTarget)
+                  : Math.min(window.scrollY, lenisTarget)
+                : window.scrollY
+            const projected = base + e.deltaY
+            if (dir > 0 && projected > b.bottom - vh) {
+              e.preventDefault()
+              e.stopPropagation()
+              lenis.scrollTo(Math.round(b.bottom - vh), {
+                duration: 0.36,
+                easing: easePower3InOut,
+                force: true,
+              })
+            } else if (dir < 0 && projected < b.top) {
+              e.preventDefault()
+              e.stopPropagation()
+              lenis.scrollTo(Math.round(b.top), {
+                duration: 0.36,
+                easing: easePower3InOut,
+                force: true,
+              })
+            }
+          }
           return
         }
 
-        // Inertia decay guard: ignore trailing momentum ticks after a snap
-        const dt = now - lastWheelTime
-        const isDecayingTail = dt < 460 && absY <= lastWheelAbs * 1.18 && absY < 45
-        lastWheelTime = now
-        lastWheelAbs = absY
-        if (absY < Math.max(WHEEL_THRESHOLD, 22) || isDecayingTail) {
+        // Reset accumulator after a brief pause between separate gestures
+        if (now - lastRawWheelTime > 140) {
+          wheelSum = 0
+        }
+        lastRawWheelTime = now
+
+        // Ignore tiny residual momentum ticks right after cooldown ends
+        const sinceCooldown = now - cooldownUntil
+        if (sinceCooldown >= 0 && sinceCooldown < 200 && absY < 20) {
           e.preventDefault()
+          e.stopPropagation()
           return
         }
 
         const nextIdx = currentIdx + dir
-        if (nextIdx < 0 || nextIdx >= V4_PAGES.length) return
+        if (nextIdx < 0 || nextIdx >= V4_PAGES.length) {
+          e.preventDefault()
+          e.stopPropagation()
+          return
+        }
+
+        // Always prevent Lenis from running free momentum on snap pages!
         e.preventDefault()
-        goToDesktop(nextIdx)
+        e.stopPropagation()
+
+        wheelSum += e.deltaY
+        if (Math.abs(wheelSum) < 26) return
+
+        wheelSum = 0
+        const goingUpIntoPortfolio =
+          dir < 0 && Boolean(V4_PAGES[nextIdx]?.allowInternalScroll)
+        goToDesktop(nextIdx, { alignEnd: goingUpIntoPortfolio })
       }
 
       const onKeyDown = (e: KeyboardEvent) => {
@@ -674,7 +773,9 @@ export function V4PageSnap() {
         const nextIdx = currentIdx + dir
         if (nextIdx < 0 || nextIdx >= V4_PAGES.length) return
         e.preventDefault()
-        goToDesktop(nextIdx)
+        const goingUpIntoPortfolio =
+          dir < 0 && Boolean(V4_PAGES[nextIdx]?.allowInternalScroll)
+        goToDesktop(nextIdx, { alignEnd: goingUpIntoPortfolio })
       }
 
       const onDocumentClick = (e: MouseEvent) => {
@@ -690,7 +791,7 @@ export function V4PageSnap() {
       window.addEventListener('pointerdown', onPointerDown, { passive: true })
       window.addEventListener('pointerup', onPointerUp, { passive: true })
       window.addEventListener('pointercancel', onPointerUp, { passive: true })
-      window.addEventListener('wheel', onWheel, { passive: false })
+      window.addEventListener('wheel', onWheel, { passive: false, capture: true })
       window.addEventListener('keydown', onKeyDown)
       document.addEventListener('click', onDocumentClick)
 
@@ -710,7 +811,7 @@ export function V4PageSnap() {
         window.removeEventListener('pointerdown', onPointerDown)
         window.removeEventListener('pointerup', onPointerUp)
         window.removeEventListener('pointercancel', onPointerUp)
-        window.removeEventListener('wheel', onWheel)
+        window.removeEventListener('wheel', onWheel, { capture: true })
         window.removeEventListener('keydown', onKeyDown)
         window.removeEventListener('immszkyy:intro-done', syncIntroLock)
         window.removeEventListener('v3:intro-reveal', syncIntroLock)
