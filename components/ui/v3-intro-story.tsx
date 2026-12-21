@@ -11,42 +11,37 @@ export const SHOW_INTRO = true
 const STORAGE_KEY = 'v3_intro_seen'
 const BADUT_CUTOUT_SRC = './assets/badut-cutout.webp'
 const BADUT_PHOTO_SRC = './assets/badut.webp'
+const WANITA_CUTOUT_SRC = './assets/wanita-cutout.webp'
+const CONFESS_PHRASE = 'Aku suka kamu…'
 let memorySeenThisLoad = false
 
 /** All story durations centralized here (seconds). */
 export const INTRO_TIMING = {
   desktop: {
     scene1: 1.6,
-    scene2: 1.6,
-    sceneA: 1.8,
-    scene3: 1.7,
-    sceneB: 1.6,
-    scene4: 1.4,
-    sceneC: 1.5,
-    sceneD: 1.7,
-    scene5: 1.6,
-    scene6: 1.2,
+    scene2: 1.8,
+    scene3: 1.8,
+    scene4: 1.6,
+    scene5: 1.3,
+    scene6: 1.3,
     scene7: 1.2,
-    scene7Glitch: 0.42,
-    scene8Round2: 1.0,
-    scene8Glitch2: 0.3,
-    scene8Round3: 1.0,
-    scene8Glitch3: 0.34,
-    scene8Fail: 1.0,
-    scene9Reveal: 0.8,
-    scene9: 2.4,
+    scene8: 2.2,
+    scene9: 1.6,
+    scene10: 2.4,
+    scene11Reveal: 0.8,
+    scene11: 2.6,
     sceneExit: 0.9,
   },
   mobile: {
     scene1: 1.2,
-    sceneA: 1.3,
-    scene3: 1.25,
-    scene5: 1.15,
-    scene7: 1.2,
-    scene7Glitch: 0.4,
-    scene8Fail: 1.0,
-    scene9Reveal: 0.8,
-    scene9: 2.25,
+    scene2: 1.3,
+    scene3: 1.5,
+    scene4: 1.25,
+    scene7: 0.95,
+    scene8: 1.45,
+    scene10: 1.15,
+    scene11Reveal: 0.8,
+    scene11: 2.25,
     sceneExit: 0.9,
   },
   skipCurtain: 0.45,
@@ -186,35 +181,21 @@ export function shouldPlayV3Intro(): boolean {
   return true
 }
 
-function CrownSvg() {
+function HeartSvg() {
   return (
     <svg
-      viewBox="0 0 120 80"
+      viewBox="0 0 64 58"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
       <path
-        d="M14 62L6 20L36 40L60 10L84 40L114 20L106 62H14Z"
-        fill="#FFFFFF"
-        stroke="#e11d2e"
-        strokeWidth="4"
+        d="M32 54C32 54 6 37.8 6 19.6C6 10.7 13.1 4 21.4 4C26.7 4 30.2 6.8 32 10.3C33.8 6.8 37.3 4 42.6 4C50.9 4 58 10.7 58 19.6C58 37.8 32 54 32 54Z"
+        fill="#e11d2e"
+        stroke="#FFFFFF"
+        strokeWidth="3"
         strokeLinejoin="round"
       />
-      <rect
-        x="14"
-        y="62"
-        width="92"
-        height="11"
-        rx="2"
-        fill="#FFFFFF"
-        stroke="#e11d2e"
-        strokeWidth="4"
-      />
-      <circle cx="6" cy="18" r="5" fill="#e11d2e" />
-      <circle cx="60" cy="8" r="5.5" fill="#e11d2e" />
-      <circle cx="114" cy="18" r="5" fill="#e11d2e" />
-      <circle cx="60" cy="48" r="4.5" fill="#e11d2e" />
     </svg>
   )
 }
@@ -265,94 +246,47 @@ function RoseSvg() {
   )
 }
 
-function DoorSvg() {
+/**
+ * Fallback placeholder SVG silhouette of a woman in a long dress (halftone style).
+ * Used automatically only if /assets/wanita-cutout.webp fails to load.
+ */
+function WomanSilhouetteFallbackSvg() {
   return (
     <svg
-      className="v3-door-svg"
+      className="v3-woman-svg-fallback"
       viewBox="0 0 260 390"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
     >
-      {/* Ambient floor spill */}
-      <polygon points="36,374 224,374 252,388 8,388" fill="#e11d2e" opacity="0.22" />
-      {/* Outer door frame */}
-      <rect
-        x="26"
-        y="16"
-        width="208"
-        height="358"
-        rx="4"
-        fill="#05070f"
-        stroke="rgba(248,250,252,0.34)"
-        strokeWidth="2.5"
-      />
-      {/* Red light sliver along closed edge */}
-      <rect x="218" y="24" width="6" height="346" fill="#e11d2e" opacity="0.72" />
-      <rect x="34" y="368" width="190" height="4" fill="#e11d2e" opacity="0.6" />
-      {/* Door leaf */}
-      <rect
-        x="38"
-        y="28"
-        width="180"
-        height="340"
-        rx="2"
-        fill="#0c1224"
-        stroke="rgba(248,250,252,0.22)"
-        strokeWidth="1.5"
-      />
-      {/* Upper & lower recessed panels */}
-      <rect
-        x="62"
-        y="56"
-        width="132"
-        height="136"
-        rx="2"
-        fill="#080d1a"
-        stroke="rgba(248,250,252,0.14)"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="62"
-        y="218"
-        width="132"
-        height="122"
-        rx="2"
-        fill="#080d1a"
-        stroke="rgba(248,250,252,0.14)"
-        strokeWidth="1.5"
-      />
-      {/* Door knob */}
-      <circle cx="192" cy="204" r="7" fill="#e11d2e" />
-      <circle cx="192" cy="204" r="3" fill="#ffffff" />
-      {/* Threshold line */}
-      <line x1="10" y1="374" x2="250" y2="374" stroke="rgba(248,250,252,0.3)" strokeWidth="2" />
-    </svg>
-  )
-}
-
-function DoubleCheckSvg() {
-  return (
-    <svg
-      className="v3-chat-checks"
-      viewBox="0 0 20 14"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
+      <defs>
+        <pattern
+          id="v3-dress-halftone"
+          width="5"
+          height="5"
+          patternUnits="userSpaceOnUse"
+        >
+          <circle cx="2" cy="2" r="1.15" fill="rgba(255,255,255,0.22)" />
+        </pattern>
+      </defs>
+      {/* Head / facing away with soft hair */}
+      <ellipse cx="132" cy="64" rx="22" ry="26" fill="#0f172a" />
       <path
-        d="M1.5 7.5L5.2 11.2L12.5 2.8"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M110 56C106 84 102 106 94 128C108 118 124 114 134 118C146 112 162 118 176 130C168 104 162 78 154 56C146 36 118 36 110 56Z"
+        fill="#0f172a"
+        stroke="rgba(248,250,252,0.55)"
+        strokeWidth="1.5"
+      />
+      {/* Long dress silhouette */}
+      <path
+        d="M114 104C116 96 146 96 148 104L158 164L198 368C164 382 96 382 64 368L104 164L114 104Z"
+        fill="#1e293b"
+        stroke="rgba(248,250,252,0.58)"
+        strokeWidth="1.8"
       />
       <path
-        d="M7 7.5L10.7 11.2L18 2.8"
-        stroke="currentColor"
-        strokeWidth="1.9"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        d="M114 104C116 96 146 96 148 104L158 164L198 368C164 382 96 382 64 368L104 164L114 104Z"
+        fill="url(#v3-dress-halftone)"
       />
     </svg>
   )
@@ -366,10 +300,9 @@ export interface IntroStoryProps {
 }
 
 /**
- * v3 IntroStory — Cutout Pierrot roaming fullscreen + Scenes A–D + circular photo reveal ending.
- * - Desktop (~22.3s story + 0.9s curtain): 1 → 2 → A → 3 → B → 4 → C → D → 5 → 6 → 7 (1/3) → 8 (2/3, 3/3, gagal) → 9 (reveal + wordmark + icons) → exit.
- * - Mobile (~10.25s total): 1 → A → 3 → 5 → 7 (1/3) → gagal → 9 (reveal + wordmark + icons) → exit.
- * - Crown icon remains active whenever /assets/putri-silhouette.webp is not provided.
+ * v3 IntroStory — Shy Pierrot & unspoken love (Scenes 1–11).
+ * - Desktop (~19.4s story + 0.9s curtain exit): 1 → 2 → 3 → 4 (1/3) → 5 (2/3 blush) → 6 (3/3 hide) → 7 (red flash) → 8 (horizontal line) → 9 (fade) → 10 (3× RGB glitch) → 11 (circle reveal + wordmark + icons).
+ * - Mobile (~11.05s story + 0.9s curtain exit): 1 → 2 → 3 → 4 (1/3) → 7 → 8 (vertical line) → 10 (1× glitch) → 11.
  */
 export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
   const [shouldMount, setShouldMount] = useState<boolean>(() => {
@@ -382,38 +315,44 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
   const [loadingDone, setLoadingDone] = useState<boolean>(() =>
     typeof window !== 'undefined' ? Boolean(window.__introFinished) : false
   )
+  const [womanLoadFailed, setWomanLoadFailed] = useState(false)
   const [subtitle, setSubtitle] = useState<string>('')
   const [attemptLabel, setAttemptLabel] = useState<string>('')
 
   const overlayRef = useRef<HTMLDivElement>(null)
+  const frameRef = useRef<HTMLDivElement>(null)
   const skipBtnRef = useRef<HTMLButtonElement>(null)
   const progressFillRef = useRef<HTMLDivElement>(null)
   const subtitleElRef = useRef<HTMLSpanElement>(null)
   const counterElRef = useRef<HTMLSpanElement>(null)
 
+  const redFlashRef = useRef<HTMLDivElement>(null)
+  const stageScanlinesRef = useRef<HTMLDivElement>(null)
+
   const actorRef = useRef<HTMLDivElement>(null)
   const actorGradeRef = useRef<HTMLDivElement>(null)
   const actorAuraRef = useRef<HTMLDivElement>(null)
+  const actorBlushRef = useRef<HTMLDivElement>(null)
   const cutoutLayerRef = useRef<HTMLDivElement>(null)
-  const glitchRedRef = useRef<HTMLImageElement>(null)
-  const glitchCyanRef = useRef<HTMLImageElement>(null)
-  const cutoutScanlinesRef = useRef<HTMLDivElement>(null)
   const revealLayerRef = useRef<HTMLDivElement>(null)
   const revealBorderRef = useRef<HTMLDivElement>(null)
   const revealRingRef = useRef<HTMLDivElement>(null)
 
-  const stageScanlinesRef = useRef<HTMLDivElement>(null)
-  const rewindFlashRef = useRef<HTMLDivElement>(null)
-  const crownRef = useRef<HTMLDivElement>(null)
-  const doorRef = useRef<HTMLDivElement>(null)
+  const womanRef = useRef<HTMLDivElement>(null)
+  const womanGlitchRedRef = useRef<HTMLImageElement>(null)
+  const womanGlitchCyanRef = useRef<HTMLImageElement>(null)
+
+  const linkLineDesktopRef = useRef<SVGSVGElement>(null)
+  const linkLineDesktopLeftRef = useRef<SVGLineElement>(null)
+  const linkLineDesktopRightRef = useRef<SVGLineElement>(null)
+  const linkLineMobileRef = useRef<SVGSVGElement>(null)
+  const linkLineMobileTopRef = useRef<SVGLineElement>(null)
+  const linkLineMobileBottomRef = useRef<SVGLineElement>(null)
+
+  const heartRef = useRef<HTMLDivElement>(null)
   const roseRef = useRef<HTMLDivElement>(null)
-  const typingRef = useRef<HTMLDivElement>(null)
-  const typingDotRefs = useRef<(HTMLSpanElement | null)[]>([])
-  const typingLineRefs = useRef<(HTMLSpanElement | null)[]>([])
-  const typingClearedRef = useRef<HTMLSpanElement>(null)
-  const chatRef = useRef<HTMLDivElement>(null)
-  const onlineBadgeRef = useRef<HTMLDivElement>(null)
-  const bdayRef = useRef<HTMLDivElement>(null)
+  const confessRef = useRef<HTMLDivElement>(null)
+  const confessTextRef = useRef<HTMLSpanElement>(null)
   const failBadgeRef = useRef<HTMLDivElement>(null)
   const finaleWordmarkRef = useRef<HTMLDivElement>(null)
   const orbitRefs = useRef<(HTMLDivElement | null)[]>([])
@@ -531,11 +470,11 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
     }
   }, [shouldMount])
 
-  // Conditionally preload both cutout and full-photo WebP assets only when the intro plays.
+  // Conditionally preload cutout + woman + reveal photo only when intro plays.
   useEffect(() => {
     if (!shouldMount) return
     const appended: HTMLLinkElement[] = []
-    ;[BADUT_CUTOUT_SRC, BADUT_PHOTO_SRC].forEach((href) => {
+    ;[BADUT_CUTOUT_SRC, WANITA_CUTOUT_SRC, BADUT_PHOTO_SRC].forEach((href) => {
       if (document.querySelector(`link[rel="preload"][href="${href}"]`)) return
       const link = document.createElement('link')
       link.rel = 'preload'
@@ -588,35 +527,33 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
     () => {
       if (!shouldMount || !loadingDone || finishedRef.current) return
       const overlay = overlayRef.current
+      const frameEl = frameRef.current
       const fillEl = progressFillRef.current
       const subtitleEl = subtitleElRef.current
       const counterEl = counterElRef.current
+      const redFlashEl = redFlashRef.current
+      const stageScanlines = stageScanlinesRef.current
       const actorEl = actorRef.current
       const actorGradeEl = actorGradeRef.current
       const actorAuraEl = actorAuraRef.current
+      const actorBlushEl = actorBlushRef.current
       const cutoutLayerEl = cutoutLayerRef.current
-      const glitchRed = glitchRedRef.current
-      const glitchCyan = glitchCyanRef.current
-      const cutoutScanlines = cutoutScanlinesRef.current
       const revealLayerEl = revealLayerRef.current
       const revealBorderEl = revealBorderRef.current
       const revealRingEl = revealRingRef.current
-      const stageScanlines = stageScanlinesRef.current
-      const rewindFlash = rewindFlashRef.current
-      const crownEl = crownRef.current
-      const doorEl = doorRef.current
+      const womanEl = womanRef.current
+      const wGlitchRed = womanGlitchRedRef.current
+      const wGlitchCyan = womanGlitchCyanRef.current
+      const lineDesktopSvg = linkLineDesktopRef.current
+      const lineDesktopL = linkLineDesktopLeftRef.current
+      const lineDesktopR = linkLineDesktopRightRef.current
+      const lineMobileSvg = linkLineMobileRef.current
+      const lineMobileT = linkLineMobileTopRef.current
+      const lineMobileB = linkLineMobileBottomRef.current
+      const heartEl = heartRef.current
       const roseEl = roseRef.current
-      const typingEl = typingRef.current
-      const typingDots = typingDotRefs.current.filter(
-        (el): el is HTMLSpanElement => el !== null
-      )
-      const typingLines = typingLineRefs.current.filter(
-        (el): el is HTMLSpanElement => el !== null
-      )
-      const typingClearedEl = typingClearedRef.current
-      const chatEl = chatRef.current
-      const onlineBadgeEl = onlineBadgeRef.current
-      const bdayEl = bdayRef.current
+      const confessEl = confessRef.current
+      const confessTextEl = confessTextRef.current
       const failBadge = failBadgeRef.current
       const finaleWordmark = finaleWordmarkRef.current
       const orbitEls = orbitRefs.current.filter(
@@ -625,29 +562,31 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
 
       if (
         !overlay ||
+        !frameEl ||
         !fillEl ||
         !subtitleEl ||
         !counterEl ||
+        !redFlashEl ||
+        !stageScanlines ||
         !actorEl ||
         !actorGradeEl ||
         !actorAuraEl ||
+        !actorBlushEl ||
         !cutoutLayerEl ||
-        !glitchRed ||
-        !glitchCyan ||
-        !cutoutScanlines ||
         !revealLayerEl ||
         !revealBorderEl ||
         !revealRingEl ||
-        !stageScanlines ||
-        !rewindFlash ||
-        !crownEl ||
-        !doorEl ||
+        !womanEl ||
+        !lineDesktopSvg ||
+        !lineDesktopL ||
+        !lineDesktopR ||
+        !lineMobileSvg ||
+        !lineMobileT ||
+        !lineMobileB ||
+        !heartEl ||
         !roseEl ||
-        !typingEl ||
-        !typingClearedEl ||
-        !chatEl ||
-        !onlineBadgeEl ||
-        !bdayEl ||
+        !confessEl ||
+        !confessTextEl ||
         !failBadge ||
         !finaleWordmark
       ) {
@@ -657,11 +596,6 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
       const isMobile = window.matchMedia('(max-width: 768px)').matches
       const vw = window.innerWidth
       const vh = window.innerHeight
-
-      const crownStartX = isMobile ? 190 : Math.min(vw * 0.44, 620)
-      const crownEndX = isMobile ? -190 : -Math.min(vw * 0.46, 640)
-      const crownMidX = isMobile ? -16 : -Math.min(vw * 0.14, 190)
-      const crownY = isMobile ? -135 : -Math.min(vh * 0.24, 190)
 
       const desktopOrbitCoords = [
         { x: -Math.min(vw * 0.22, 290), y: -Math.min(vh * 0.22, 170) },
@@ -697,97 +631,99 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
       })
       timelineRef.current = tl
 
-      // Helper: stepped RGB glitch + scanlines on cutout silhouette
-      const addGlitchBurst = (
+      // Helper: letter-by-letter typing then deleting on "Aku suka kamu…"
+      const addConfessTyping = (atTime: number, totalDur: number) => {
+        const proxy = { count: 0 }
+        confessTextEl.textContent = ''
+        tl.to(
+          proxy,
+          {
+            count: CONFESS_PHRASE.length,
+            duration: totalDur * 0.44,
+            ease: 'none',
+            onUpdate: () => {
+              confessTextEl.textContent = CONFESS_PHRASE.slice(
+                0,
+                Math.round(proxy.count)
+              )
+            },
+          },
+          atTime + 0.08
+        )
+        tl.to(
+          proxy,
+          {
+            count: 0,
+            duration: totalDur * 0.3,
+            ease: 'none',
+            onUpdate: () => {
+              confessTextEl.textContent = CONFESS_PHRASE.slice(
+                0,
+                Math.round(proxy.count)
+              )
+            },
+          },
+          atTime + totalDur * 0.64
+        )
+      }
+
+      // Helper: RGB-split glitch pulse on woman silhouette (Scene 10)
+      const addWomanGlitch = (
         atTime: number,
         duration: number,
         shiftPx: number,
         intensity: number,
-        baseX = 0
+        baseX: number,
+        baseY: number,
+        baseScale: number
       ) => {
         const steps = 4
         const stepDur = duration / steps
-        const pattern = [1, -1, 0.75, -0.4]
+        const pattern = [1, -1, 0.7, -0.35]
 
-        tl.set(
-          [glitchRed, glitchCyan, cutoutScanlines, stageScanlines, rewindFlash],
-          { opacity: 0 },
-          atTime
-        )
-        tl.to(cutoutScanlines, { opacity: Math.min(0.95, 0.6 * intensity), duration: 0.05 }, atTime)
-        tl.to(stageScanlines, { opacity: Math.min(0.85, 0.42 * intensity), duration: 0.05 }, atTime)
-        tl.to(
-          rewindFlash,
-          { opacity: Math.min(0.95, 0.45 * intensity), duration: stepDur * 1.4, ease: 'power1.out' },
-          atTime
-        )
+        tl.set(womanEl, { x: baseX, y: baseY, scale: baseScale, opacity: 0.85 }, atTime)
+        tl.to(stageScanlines, { opacity: Math.min(0.85, 0.45 * intensity), duration: 0.05 }, atTime)
 
         pattern.forEach((dir, idx) => {
           const t = atTime + idx * stepDur
-          const offset = dir * shiftPx
+          if (wGlitchRed && wGlitchCyan) {
+            tl.set(
+              wGlitchRed,
+              { x: dir * shiftPx, y: (idx % 2 === 0 ? -1 : 1) * intensity * 1.4, opacity: Math.min(0.9, 0.64 * intensity) },
+              t
+            )
+            tl.set(
+              wGlitchCyan,
+              { x: -dir * shiftPx, y: (idx % 2 === 0 ? 1 : -1) * intensity * 1.4, opacity: Math.min(0.85, 0.58 * intensity) },
+              t
+            )
+          }
           tl.set(
-            glitchRed,
-            { x: offset, y: (idx % 2 === 0 ? -1 : 1) * intensity * 1.5, opacity: Math.min(0.92, 0.62 * intensity) },
-            t
-          )
-          tl.set(
-            glitchCyan,
-            { x: -offset, y: (idx % 2 === 0 ? 1 : -1) * intensity * 1.5, opacity: Math.min(0.88, 0.56 * intensity) },
-            t
-          )
-          tl.set(
-            actorEl,
-            { x: baseX + dir * (shiftPx * 0.44), rotation: dir * 1.6 * intensity },
+            womanEl,
+            { x: baseX + dir * shiftPx * 0.35, opacity: idx % 2 === 0 ? 0.92 : 0.72 },
             t
           )
         })
 
         const endT = atTime + duration
-        tl.set([glitchRed, glitchCyan, cutoutScanlines, stageScanlines], { x: 0, y: 0, opacity: 0 }, endT)
-        tl.set(rewindFlash, { opacity: 0 }, endT)
-        tl.set(actorEl, { x: baseX, rotation: 0 }, endT)
+        if (wGlitchRed && wGlitchCyan) {
+          tl.set([wGlitchRed, wGlitchCyan], { x: 0, y: 0, opacity: 0 }, endT)
+        }
+        tl.set(stageScanlines, { opacity: 0 }, endT)
+        tl.set(womanEl, { x: baseX, opacity: 0.84 }, endT)
       }
 
-      // Helper: typing dots bounce + draft typed then wiped
-      const addTypingSequence = (atTime: number, dur: number) => {
-        tl.set(typingLines, { scaleX: 0, opacity: 1 }, atTime)
-        tl.set(typingClearedEl, { opacity: 0, y: 4 }, atTime)
-        tl.set(typingDots, { y: 0, opacity: 0.45 }, atTime)
-
-        // Bounce dots across the typing phase
-        typingDots.forEach((dot, i) => {
-          const dotStart = atTime + 0.08 + i * 0.09
-          tl.to(
-            dot,
-            { y: -4, opacity: 1, duration: 0.16, ease: 'sine.inOut', repeat: 3, yoyo: true },
-            dotStart
-          )
-        })
-
-        // Draft lines appear ("ngetik panjang")
-        typingLines.forEach((line, i) => {
-          tl.to(
-            line,
-            { scaleX: 1, duration: dur * 0.22, ease: 'power2.out' },
-            atTime + 0.12 + i * 0.14
-          )
-        })
-
-        // Draft lines erase ("dihapus lagi")
-        const eraseAt = atTime + dur * 0.62
-        tl.to(
-          typingLines,
-          { scaleX: 0, opacity: 0.25, duration: dur * 0.18, ease: 'power2.in', stagger: 0.04 },
-          eraseAt
-        )
-        tl.to(
-          typingClearedEl,
-          { opacity: 1, y: 0, duration: 0.2, ease: 'power2.out' },
-          eraseAt + dur * 0.14
-        )
+      // Helper: thin red flash + small frame shake (Scene 7)
+      const addRedFlashAndShake = (atTime: number) => {
+        tl.to(redFlashEl, { opacity: 0.25, duration: 0.06, ease: 'power1.out' }, atTime)
+          .to(redFlashEl, { opacity: 0, duration: 0.14, ease: 'power2.in' }, atTime + 0.06)
+          .to(frameEl, { x: -7, duration: 0.04, ease: 'power1.inOut' }, atTime)
+          .to(frameEl, { x: 7, duration: 0.04, ease: 'power1.inOut' }, atTime + 0.04)
+          .to(frameEl, { x: -4, duration: 0.04, ease: 'power1.inOut' }, atTime + 0.08)
+          .to(frameEl, { x: 0, duration: 0.05, ease: 'power2.out' }, atTime + 0.12)
       }
 
-      // Helper: ending circle reveal (cutout -> full red-background badut.webp)
+      // Helper: Scene 11 circular reveal (cutout -> full red-background badut.webp)
       const addCircleReveal = (atTime: number, revealDur: number) => {
         tl.to(
           revealRingEl,
@@ -821,56 +757,35 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           )
       }
 
+      // Prepare SVG line lengths for stroke-dashoffset draw (stops short of meeting!)
+      const setupLineDash = (el: SVGLineElement, len: number) => {
+        gsap.set(el, { strokeDasharray: len, strokeDashoffset: len })
+      }
+      setupLineDash(lineDesktopL, 418)
+      setupLineDash(lineDesktopR, 418)
+      setupLineDash(lineMobileT, 238)
+      setupLineDash(lineMobileB, 238)
+
       // Explicit initial states
       setAttemptLabel('')
-      gsap.set(actorEl, {
-        x: isMobile ? -vw * 0.9 : -vw * 0.55,
-        xPercent: 0,
-        y: 0,
-        scale: 0.9,
-        rotation: -5,
-        opacity: 0,
-      })
-      gsap.set(actorGradeEl, { filter: 'grayscale(0)' })
+      confessTextEl.textContent = ''
+      gsap.set(frameEl, { x: 0 })
+      gsap.set([redFlashEl, stageScanlines], { opacity: 0 })
+      gsap.set(actorGradeEl, { filter: 'grayscale(0)', rotation: 0 })
       gsap.set(actorAuraEl, { opacity: 0.9, scale: 1 })
+      gsap.set(actorBlushEl, { opacity: 0 })
       gsap.set(cutoutLayerEl, { opacity: 1 })
-      gsap.set([glitchRed, glitchCyan], { x: 0, y: 0, opacity: 0 })
-      gsap.set([cutoutScanlines, stageScanlines, rewindFlash], { opacity: 0 })
       gsap.set(revealLayerEl, { clipPath: 'circle(0% at 50% 48%)' })
       gsap.set(revealBorderEl, { opacity: 0 })
       gsap.set(revealRingEl, { opacity: 0, scale: 0.18 })
-      gsap.set(crownEl, { x: crownStartX, y: crownY, scale: 0.92, rotation: 8, opacity: 0 })
-      gsap.set(doorEl, { x: isMobile ? 0 : vw * 0.11, y: vh * 0.02, scale: 0.92, opacity: 0 })
-      gsap.set(roseEl, {
-        x: isMobile ? -vw * 0.26 : -vw * 0.21,
-        y: isMobile ? vh * 0.16 : vh * 0.19,
-        scale: 0.6,
-        rotation: -18,
-        opacity: 0,
-      })
-      gsap.set(typingEl, {
-        x: isMobile ? 26 : vw * 0.16,
-        y: isMobile ? -112 : -vh * 0.04,
-        scale: 0.78,
-        opacity: 0,
-      })
-      gsap.set(typingLines, { scaleX: 0, opacity: 1 })
-      gsap.set(typingClearedEl, { opacity: 0, y: 4 })
-      gsap.set(chatEl, {
-        x: isMobile ? 34 : vw * 0.16,
-        y: isMobile ? -116 : -vh * 0.08,
-        scale: 0.76,
-        rotation: 2,
-        opacity: 0,
-      })
-      gsap.set(onlineBadgeEl, { opacity: 0, y: 4, scale: 0.92 })
-      gsap.set(bdayEl, {
-        x: isMobile ? 24 : vw * 0.15,
-        y: isMobile ? -90 : -vh * 0.03,
-        scale: 0.78,
-        opacity: 0,
-      })
-      gsap.set(failBadge, { scale: 1.25, rotation: -6, opacity: 0 })
+      gsap.set([lineDesktopSvg, lineMobileSvg], { opacity: 0 })
+      if (wGlitchRed && wGlitchCyan) {
+        gsap.set([wGlitchRed, wGlitchCyan], { x: 0, y: 0, opacity: 0 })
+      }
+      gsap.set(heartEl, { scale: 0.4, opacity: 0 })
+      gsap.set(roseEl, { scale: 0.6, rotation: -16, opacity: 0 })
+      gsap.set(confessEl, { scale: 0.8, opacity: 0 })
+      gsap.set(failBadge, { scale: 1.24, rotation: -5, opacity: 0 })
       gsap.set(finaleWordmark, { y: 22, scale: 0.88, opacity: 0 })
       orbitEls.forEach((el, idx) => {
         const meta = FINALE_ORBIT_ASSETS[idx]
@@ -886,108 +801,119 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
       gsap.set(fillEl, { scaleX: 0 })
 
       if (isMobile) {
-        // Mobile sequence (~10.25s total): 1 → A → 3 → 5 → 7 (1/3) → gagal → 9 (with circle reveal) → exit
+        // Mobile layout: woman in UPPER half, clown in LOWER half so they never overlap.
+        // Order: 1 → 2 → 3 → 4 (only 1/3) → 7 → 8 (vertical line) → 10 (1 glitch) → 11 → exit
         const tm = INTRO_TIMING.mobile
+        const topY = -Math.min(vh * 0.16, 138)
+        const botY = Math.min(vh * 0.16, 132)
         let t = 0
 
-        // Scene 1
+        gsap.set(actorEl, { x: -vw * 0.72, y: botY, scale: 1, opacity: 0 })
+        gsap.set(womanEl, { x: 20, y: topY, scale: 0.94, opacity: 0 })
+        gsap.set(heartEl, { x: -58, y: botY - 88 })
+        gsap.set(roseEl, { x: 54, y: botY - 26 })
+        gsap.set(confessEl, { x: 20, y: botY - 122 })
+
+        // 1: "Ada seseorang yang kusuka."
         tl.addLabel('scene1', t)
-          .call(() => setSub('Ini aku. Orangnya baik.'), undefined, t)
-          .to(actorEl, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.82, ease: 'power3.out' }, t)
-          .to(fillEl, { scaleX: 0.18, duration: tm.scene1, ease: 'none' }, t)
+          .call(() => setSub('Ada seseorang yang kusuka.'), undefined, t)
+          .to(actorEl, { x: -16, y: botY, opacity: 1, duration: 0.76, ease: 'power3.out' }, t)
+          .to(womanEl, { x: 24, y: topY, opacity: 0.8, duration: 0.85, ease: 'power2.out' }, t + 0.12)
+          .to(fillEl, { scaleX: 0.14, duration: tm.scene1, ease: 'none' }, t)
         t += tm.scene1
 
-        // Scene A (typing then deleted)
-        tl.addLabel('sceneA', t)
-          .call(() => setSub('Ngetik panjang. Dihapus lagi.'), undefined, t)
-          .to(actorEl, { x: -18, scale: 0.94, duration: 0.45, ease: 'power2.inOut' }, t)
-          .to(typingEl, { x: 24, y: -112, scale: 1, opacity: 1, duration: 0.36, ease: 'back.out(1.6)' }, t)
-          .to(fillEl, { scaleX: 0.38, duration: tm.sceneA, ease: 'none' }, t)
-        addTypingSequence(t + 0.08, tm.sceneA - 0.12)
-        t += tm.sceneA
+        // 2: "Tiap lihat dia, jantungku berisik."
+        tl.addLabel('scene2', t)
+          .call(() => setSub('Tiap lihat dia, jantungku berisik.'), undefined, t)
+          .to(actorGradeEl, { rotation: 6, duration: 0.45, ease: 'power2.out' }, t)
+          .to(heartEl, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, t + 0.08)
+          .to(heartEl, { scale: 1.24, duration: 0.14, ease: 'power2.out', yoyo: true, repeat: 3 }, t + 0.34)
+          .to(fillEl, { scaleX: 0.28, duration: tm.scene2, ease: 'none' }, t)
+        t += tm.scene2
 
-        // Scene 3
+        // 3: "Kata-katanya sudah kusiapkan."
         tl.addLabel('scene3', t)
-          .call(() => setSub('Dibaca. Tidak dibalas.'), undefined, t)
-          .to(typingEl, { opacity: 0, y: -124, scale: 0.9, duration: 0.25, ease: 'power2.in' }, t)
-          .fromTo(
-            crownEl,
-            { x: 190, y: -135, scale: 0.78, rotation: 8, opacity: 0 },
-            { x: -190, y: -115, scale: 0.74, rotation: -8, opacity: 0.84, duration: tm.scene3, ease: 'power1.inOut' },
-            t
-          )
-          .to(chatEl, { x: 32, y: -112, scale: 1, rotation: 0, opacity: 1, duration: 0.38, ease: 'back.out(1.6)' }, t + 0.08)
-          .to(fillEl, { scaleX: 0.58, duration: tm.scene3, ease: 'none' }, t)
+          .call(() => setSub('Kata-katanya sudah kusiapkan.'), undefined, t)
+          .to(heartEl, { opacity: 0, scale: 0.5, duration: 0.2 }, t)
+          .to(actorGradeEl, { rotation: 0, duration: 0.32 }, t)
+          .to(confessEl, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(1.6)' }, t + 0.04)
+          .to(fillEl, { scaleX: 0.44, duration: tm.scene3, ease: 'none' }, t)
+        addConfessTyping(t, tm.scene3)
         t += tm.scene3
 
-        // Scene 5
-        tl.addLabel('scene5', t)
-          .call(() => setSub('Aku baik-baik saja.'), undefined, t)
-          .to(crownEl, { opacity: 0, duration: 0.24 }, t)
-          .to(chatEl, { opacity: 0, y: -126, scale: 0.9, duration: 0.28 }, t)
-          .to(actorEl, { x: 0, scale: 1, duration: 0.42, ease: 'power2.out' }, t)
-          .to(actorEl, { y: -8, duration: 0.24, ease: 'sine.inOut' }, t + 0.32)
-          .to(actorEl, { y: 4, duration: 0.24, ease: 'sine.inOut' }, t + 0.56)
-          .to(actorEl, { y: 0, duration: 0.22, ease: 'sine.out' }, t + 0.8)
-          .to(fillEl, { scaleX: 0.82, duration: tm.scene5, ease: 'none' }, t)
-        t += tm.scene5
-
-        // Scene 7 (1/3 + glitch/rewind)
-        tl.addLabel('scene7', t)
+        // 4 (only 1/3): "Hari ini… ah, besok saja."
+        tl.addLabel('scene4', t)
           .call(() => {
-            setSub('…Hai.')
-            setCounter('Percobaan move on: 1/3')
+            setSub('Hari ini… ah, besok saja.')
+            setCounter('Percobaan ngomong: 1/3')
           }, undefined, t)
-          .fromTo(
-            crownEl,
-            { x: 185, y: -135, scale: 0.82, rotation: 6, opacity: 0 },
-            { x: -16, y: -130, scale: 0.9, rotation: -5, opacity: 0.95, duration: 0.54, ease: 'power2.out' },
-            t
-          )
-          .to(actorEl, { rotation: 3.5, x: 6, duration: 0.14, ease: 'power2.out' }, t + 0.16)
-          .to(actorEl, { rotation: -2.5, x: -5, duration: 0.14, ease: 'power2.out' }, t + 0.3)
-          .to(actorEl, { rotation: 0, x: 0, duration: 0.12, ease: 'power2.out' }, t + 0.44)
-          .to(fillEl, { scaleX: 1, duration: tm.scene7 - tm.scene7Glitch, ease: 'none' }, t)
+          .to(confessEl, { opacity: 0, scale: 0.85, duration: 0.22 }, t)
+          .to(roseEl, { opacity: 1, scale: 1, rotation: -8, duration: 0.26, ease: 'back.out(1.6)' }, t + 0.04)
+          .to(actorEl, { x: 0, y: botY - 42, scale: 0.94, duration: 0.5, ease: 'power2.out' }, t)
+          .to(roseEl, { x: 64, y: botY - 68, duration: 0.5, ease: 'power2.out' }, t)
+          .to(actorEl, { x: -24, y: botY + 12, scale: 0.9, duration: 0.48, ease: 'power2.inOut' }, t + 0.62)
+          .to(roseEl, { x: 38, y: botY - 12, opacity: 0.35, duration: 0.48, ease: 'power2.inOut' }, t + 0.62)
+          .to(fillEl, { scaleX: 0.58, duration: tm.scene4, ease: 'none' }, t)
+        t += tm.scene4
 
-        const mobileGlitchAt = t + tm.scene7 - tm.scene7Glitch
-        addGlitchBurst(mobileGlitchAt, tm.scene7Glitch, 7, 1.15, 0)
-        tl.to(crownEl, { x: -220, opacity: 0, duration: tm.scene7Glitch * 0.85, ease: 'power2.in' }, mobileGlitchAt)
-          .to(fillEl, { scaleX: 0.25, duration: tm.scene7Glitch * 0.85, ease: 'power2.in' }, mobileGlitchAt)
+        // 7: "Ungkapin: gagal." + thin red flash & small shake
+        tl.addLabel('scene7', t)
+          .call(() => setSub('Ungkapin: gagal.'), undefined, t)
+          .to(roseEl, { opacity: 0, duration: 0.2 }, t)
+          .to(failBadge, { opacity: 1, scale: 1, rotation: -5, duration: 0.24, ease: 'back.out(1.9)' }, t + 0.05)
+          .to(fillEl, { scaleX: 0.68, duration: tm.scene7, ease: 'none' }, t)
+        addRedFlashAndShake(t)
         t += tm.scene7
 
-        // Scene 8 fail ("Move on: gagal.")
+        // 8: "Ya sudah. Kucintai dalam diam." (VERTICAL red line stops short!)
         tl.addLabel('scene8', t)
-          .call(() => setSub('Move on: gagal.'), undefined, t)
-          .to(failBadge, { opacity: 1, scale: 1, rotation: -5, duration: 0.26, ease: 'back.out(1.8)' }, t)
-          .to(actorGradeEl, { filter: 'grayscale(0.55)', duration: 0.45 }, t)
-          .to(actorEl, { scale: 0.94, duration: 0.45 }, t)
-          .to(fillEl, { scaleX: 0.44, duration: tm.scene8Fail, ease: 'none' }, t)
-        t += tm.scene8Fail
-
-        // Scene 9 (reveal ending 0.8s + wordmark + icons)
-        tl.addLabel('scene9', t)
           .call(() => {
-            setSub('Ya sudah. Desainnya jalan terus.')
+            setSub('Ya sudah. Kucintai dalam diam.')
             setCounter('')
           }, undefined, t)
-          .to(failBadge, { opacity: 0, scale: 0.8, y: -14, duration: 0.26, ease: 'power2.in' }, t)
-          .to(actorGradeEl, { filter: 'grayscale(0)', duration: 0.35 }, t)
-          .to(actorEl, { x: 0, y: 0, scale: 0.96, rotation: 0, duration: 0.35, ease: 'power2.out' }, t)
-          .to(fillEl, { scaleX: 1, duration: tm.scene9, ease: 'power2.inOut' }, t)
+          .to(failBadge, { opacity: 0, scale: 0.8, duration: 0.22 }, t)
+          .to(womanEl, { x: 0, y: topY - 10, scale: 0.86, opacity: 0.78, duration: 0.55 }, t)
+          .to(actorEl, { x: 0, y: botY + 10, scale: 0.86, duration: 0.55 }, t)
+          .to(lineMobileSvg, { opacity: 1, duration: 0.2 }, t + 0.1)
+          .to(lineMobileT, { strokeDashoffset: 56, duration: 0.95, ease: 'power2.inOut' }, t + 0.12)
+          .to(lineMobileB, { strokeDashoffset: 56, duration: 0.95, ease: 'power2.inOut' }, t + 0.12)
+          .to(fillEl, { scaleX: 0.84, duration: tm.scene8, ease: 'none' }, t)
+        t += tm.scene8
 
-        addCircleReveal(t + 0.08, tm.scene9Reveal)
+        // 10 (single glitch): "Melupakan: gagal."
+        tl.addLabel('scene10', t)
+          .call(() => {
+            setSub('Melupakan: gagal.')
+            setCounter('Percobaan lupa: 1/3')
+          }, undefined, t)
+          .to(lineMobileSvg, { opacity: 0, duration: 0.2 }, t)
+          .to(womanEl, { opacity: 0, duration: 0.24 }, t)
+          .to(fillEl, { scaleX: 0.94, duration: tm.scene10, ease: 'none' }, t)
+        addWomanGlitch(t + 0.32, 0.42, 10, 1.35, 0, topY - 10, 0.86)
+        t += tm.scene10
 
-        const tuckAt = t + tm.scene9Reveal * 0.92
+        // 11: "Yang tak terucap, kujadikan karya." + reveal + wordmark + icons
+        tl.addLabel('scene11', t)
+          .call(() => {
+            setSub('Yang tak terucap, kujadikan karya.')
+            setCounter('')
+          }, undefined, t)
+          .to(womanEl, { opacity: 0, y: topY - 24, duration: 0.32, ease: 'power2.in' }, t)
+          .to(actorEl, { x: 0, y: 0, scale: 1.06, opacity: 1, duration: 0.38, ease: 'power2.out' }, t)
+          .to(fillEl, { scaleX: 1, duration: tm.scene11, ease: 'power2.inOut' }, t)
+
+        addCircleReveal(t + 0.08, tm.scene11Reveal)
+
+        const tuckAt = t + tm.scene11Reveal * 0.94
         tl.to(
           actorEl,
-          { x: -Math.min(vw * 0.3, 118), y: 156, scale: 0.36, rotation: -8, opacity: 0.94, duration: 0.72, ease: 'power3.inOut' },
+          { x: -Math.min(vw * 0.3, 118), y: 156, scale: 0.44, rotation: -8, opacity: 0.94, duration: 0.72, ease: 'power3.inOut' },
           tuckAt
         ).to(
           finaleWordmark,
           { opacity: 1, y: -14, scale: 1, duration: 0.65, ease: 'expo.out' },
           tuckAt + 0.14
         )
-
         orbitEls.forEach((el, idx) => {
           const meta = FINALE_ORBIT_ASSETS[idx]
           if (!meta) return
@@ -997,208 +923,158 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
             tuckAt + 0.12 + idx * 0.06
           )
         })
-        t += tm.scene9
+        t += tm.scene11
 
-        // Curtain exit
         tl.addLabel('sceneExit', t)
           .call(triggerRevealStart, undefined, t)
           .to(overlay, { clipPath: 'inset(0% 0% 100% 0%)', duration: tm.sceneExit, ease: 'expo.inOut' }, t)
       } else {
-        // Desktop sequence (~22.3s story + 0.9s curtain exit, all durations from INTRO_TIMING.desktop)
+        // Desktop fullscreen sequence (~19.4s story + 0.9s curtain exit, all durations in INTRO_TIMING.desktop)
         const td = INTRO_TIMING.desktop
+        const actorLeftX = -Math.min(vw * 0.25, 340)
+        const womanRightX = Math.min(vw * 0.26, 360)
         let t = 0
 
-        // Scene 1: "Ini aku. Orangnya baik." (1.6s)
+        gsap.set(actorEl, { x: -vw * 0.62, y: 16, scale: 0.98, opacity: 0 })
+        gsap.set(womanEl, { x: womanRightX + 90, y: 20, scale: 0.94, opacity: 0 })
+        gsap.set(heartEl, { x: actorLeftX + 108, y: -vh * 0.16 })
+        gsap.set(roseEl, { x: actorLeftX + 128, y: vh * 0.08 })
+        gsap.set(confessEl, { x: actorLeftX + 175, y: -vh * 0.12 })
+
+        // 1: "Ada seseorang yang kusuka." (1.6s)
         tl.addLabel('scene1', t)
-          .call(() => setSub('Ini aku. Orangnya baik.'), undefined, t)
-          .to(actorEl, { x: 0, y: 0, scale: 1, rotation: 0, opacity: 1, duration: 0.95, ease: 'power3.out' }, t)
+          .call(() => setSub('Ada seseorang yang kusuka.'), undefined, t)
+          .to(actorEl, { x: actorLeftX, y: 14, scale: 1, opacity: 1, duration: 0.95, ease: 'power3.out' }, t)
+          .to(womanEl, { x: womanRightX, y: 20, scale: 0.96, opacity: 0.82, duration: 1.05, ease: 'power2.out' }, t + 0.2)
           .to(fillEl, { scaleX: 0.08, duration: td.scene1, ease: 'none' }, t)
         t += td.scene1
 
-        // Scene 2: "Selalu ada buat dia." (1.6s)
+        // 2: "Tiap lihat dia, jantungku berisik." (1.8s)
         tl.addLabel('scene2', t)
-          .call(() => setSub('Selalu ada buat dia.'), undefined, t)
-          .to(actorEl, { x: -vw * 0.08, y: vh * 0.01, scale: 0.96, rotation: -1.5, duration: 0.72, ease: 'power2.inOut' }, t)
-          .to(crownEl, { x: crownMidX + 40, y: crownY, scale: 1, rotation: -6, opacity: 0.96, duration: td.scene2, ease: 'power2.inOut' }, t)
-          .to(roseEl, { x: -vw * 0.21, y: vh * 0.17, scale: 1, rotation: -6, opacity: 1, duration: 0.56, ease: 'back.out(1.6)' }, t + 0.2)
+          .call(() => setSub('Tiap lihat dia, jantungku berisik.'), undefined, t)
+          .to(actorGradeEl, { rotation: 6.5, duration: 0.52, ease: 'power2.out' }, t)
+          .to(heartEl, { opacity: 1, scale: 1, duration: 0.26, ease: 'back.out(2)' }, t + 0.1)
+          .to(heartEl, { scale: 1.24, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 4 }, t + 0.36)
+          .to(womanEl, { x: womanRightX - 18, duration: td.scene2, ease: 'sine.inOut' }, t)
           .to(fillEl, { scaleX: 0.16, duration: td.scene2, ease: 'none' }, t)
         t += td.scene2
 
-        // Scene A: "Ngetik panjang. Dihapus lagi." (1.8s)
-        tl.addLabel('sceneA', t)
-          .call(() => setSub('Ngetik panjang. Dihapus lagi.'), undefined, t)
-          .to(actorEl, { x: -vw * 0.14, y: 0, scale: 0.94, rotation: 0, duration: 0.6, ease: 'power2.inOut' }, t)
-          .to(roseEl, { opacity: 0.25, y: vh * 0.21, duration: 0.45, ease: 'power2.out' }, t)
-          .to(typingEl, { x: vw * 0.15, y: -vh * 0.04, scale: 1, opacity: 1, duration: 0.42, ease: 'back.out(1.6)' }, t + 0.08)
-          .to(fillEl, { scaleX: 0.25, duration: td.sceneA, ease: 'none' }, t)
-        addTypingSequence(t + 0.12, td.sceneA - 0.16)
-        t += td.sceneA
-
-        // Scene 3: "Dibaca. Tidak dibalas." (1.7s)
+        // 3: "Kata-katanya sudah kusiapkan." (1.8s)
         tl.addLabel('scene3', t)
-          .call(() => setSub('Dibaca. Tidak dibalas.'), undefined, t)
-          .to(typingEl, { opacity: 0, x: vw * 0.18, y: -vh * 0.08, scale: 0.9, duration: 0.3, ease: 'power2.in' }, t)
-          .to(actorEl, { x: -vw * 0.12, scale: 0.95, duration: 0.55, ease: 'power2.inOut' }, t)
-          .to(chatEl, { x: vw * 0.16, y: -vh * 0.07, scale: 1, rotation: 0, opacity: 1, duration: 0.44, ease: 'back.out(1.6)' }, t + 0.1)
-          .to(crownEl, { x: crownMidX - 150, y: crownY - 12, rotation: -9, duration: td.scene3, ease: 'sine.inOut' }, t)
-          .to(fillEl, { scaleX: 0.34, duration: td.scene3, ease: 'none' }, t)
+          .call(() => setSub('Kata-katanya sudah kusiapkan.'), undefined, t)
+          .to(heartEl, { opacity: 0, scale: 0.5, duration: 0.24 }, t)
+          .to(actorGradeEl, { rotation: 0, duration: 0.4 }, t)
+          .to(confessEl, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.6)' }, t + 0.05)
+          .to(fillEl, { scaleX: 0.25, duration: td.scene3, ease: 'none' }, t)
+        addConfessTyping(t, td.scene3)
         t += td.scene3
 
-        // Scene B: "Online. Tapi bukan buat aku." (1.6s)
-        tl.addLabel('sceneB', t)
-          .call(() => setSub('Online. Tapi bukan buat aku.'), undefined, t)
-          .to(actorEl, { x: -vw * 0.16, y: vh * 0.03, scale: 0.91, rotation: -2, duration: 0.65, ease: 'power2.inOut' }, t)
-          .to(onlineBadgeEl, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: 'back.out(1.8)' }, t + 0.16)
-          .to(chatEl, { x: vw * 0.14, scale: 1.04, duration: 0.45, ease: 'power2.out' }, t + 0.12)
-          .to(crownEl, { x: crownMidX - 240, y: crownY - 22, rotation: -12, duration: td.sceneB, ease: 'sine.inOut' }, t)
-          .to(fillEl, { scaleX: 0.42, duration: td.sceneB, ease: 'none' }, t)
-        t += td.sceneB
-
-        // Scene 4: "Ditinggal. Lagi." (1.4s)
+        // 4: "Hari ini… ah, besok saja." — 1/3 (1.6s)
         tl.addLabel('scene4', t)
-          .call(() => setSub('Ditinggal. Lagi.'), undefined, t)
-          .to(crownEl, { x: crownEndX, y: crownY - 40, scale: 0.72, rotation: -18, opacity: 0, duration: 0.9, ease: 'power2.in' }, t)
-          .to(actorEl, { x: -vw * 0.22, y: vh * 0.05, scale: 0.8, rotation: -4, duration: 0.85, ease: 'power3.inOut' }, t)
-          .to(roseEl, { opacity: 0, y: vh * 0.26, rotation: -30, duration: 0.65, ease: 'power2.in' }, t)
-          .to(chatEl, { opacity: 0, y: -vh * 0.02, scale: 0.88, duration: 0.6, ease: 'power2.in' }, t + 0.12)
-          .to(fillEl, { scaleX: 0.5, duration: td.scene4, ease: 'none' }, t)
+          .call(() => {
+            setSub('Hari ini… ah, besok saja.')
+            setCounter('Percobaan ngomong: 1/3')
+          }, undefined, t)
+          .to(confessEl, { opacity: 0, scale: 0.85, duration: 0.22 }, t)
+          .to(roseEl, { opacity: 1, scale: 1, rotation: -6, duration: 0.28, ease: 'back.out(1.6)' }, t + 0.05)
+          .to(actorEl, { x: -34, scale: 1.01, duration: 0.68, ease: 'power2.out' }, t)
+          .to(roseEl, { x: 96, y: vh * 0.06, duration: 0.68, ease: 'power2.out' }, t)
+          .to(actorEl, { x: actorLeftX - 10, scale: 0.96, duration: 0.68, ease: 'power2.inOut' }, t + 0.82)
+          .to(roseEl, { x: actorLeftX + 118, y: vh * 0.09, duration: 0.68, ease: 'power2.inOut' }, t + 0.82)
+          .to(fillEl, { scaleX: 0.34, duration: td.scene4, ease: 'none' }, t)
         t += td.scene4
 
-        // Scene C: "Nunggu di depan pintu." (1.5s)
-        tl.addLabel('sceneC', t)
-          .call(() => setSub('Nunggu di depan pintu.'), undefined, t)
-          .to(doorEl, { x: vw * 0.1, y: vh * 0.02, scale: 1, opacity: 1, duration: 0.65, ease: 'power3.out' }, t)
-          .to(actorEl, { x: -vw * 0.05, y: vh * 0.04, scale: 0.84, rotation: 0, duration: 0.75, ease: 'power3.inOut' }, t)
-          .to(fillEl, { scaleX: 0.58, duration: td.sceneC, ease: 'none' }, t)
-        t += td.sceneC
-
-        // Scene D: "Orang pertama yang ngucapin. Tidak dibalas." (1.7s)
-        tl.addLabel('sceneD', t)
-          .call(() => setSub('Orang pertama yang ngucapin. Tidak dibalas.'), undefined, t)
-          .to(doorEl, { opacity: 0.36, scale: 0.96, duration: 0.5, ease: 'power2.out' }, t)
-          .to(actorEl, { x: -vw * 0.16, y: vh * 0.03, scale: 0.88, rotation: -1.5, duration: 0.65, ease: 'power2.inOut' }, t)
-          .to(bdayEl, { x: vw * 0.14, y: -vh * 0.04, scale: 1, opacity: 1, duration: 0.45, ease: 'back.out(1.6)' }, t + 0.12)
-          .to(fillEl, { scaleX: 0.66, duration: td.sceneD, ease: 'none' }, t)
-        t += td.sceneD
-
-        // Scene 5: "Aku baik-baik saja." (1.6s)
+        // 5: "Mulutku kaku." — 2/3 + blushing cheeks (1.3s)
         tl.addLabel('scene5', t)
-          .call(() => setSub('Aku baik-baik saja.'), undefined, t)
-          .to(doorEl, { opacity: 0, scale: 0.92, duration: 0.35, ease: 'power2.in' }, t)
-          .to(bdayEl, { opacity: 0, y: -vh * 0.09, scale: 0.88, duration: 0.32, ease: 'power2.in' }, t)
-          .to(actorEl, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.68, ease: 'power3.out' }, t)
-          .to(actorEl, { y: -12, duration: 0.32, ease: 'sine.inOut' }, t + 0.66)
-          .to(actorEl, { y: 6, duration: 0.28, ease: 'sine.inOut' }, t + 0.98)
-          .to(actorEl, { y: 0, duration: 0.26, ease: 'sine.out' }, t + 1.26)
-          .to(fillEl, { scaleX: 0.78, duration: td.scene5, ease: 'none' }, t)
+          .call(() => {
+            setSub('Mulutku kaku.')
+            setCounter('Percobaan ngomong: 2/3')
+          }, undefined, t)
+          .to(actorBlushEl, { opacity: 0.92, duration: 0.36, ease: 'power2.out' }, t + 0.08)
+          .to(actorEl, { x: 8, scale: 1.02, duration: 0.52, ease: 'power2.out' }, t)
+          .to(roseEl, { x: 138, y: vh * 0.06, rotation: -12, duration: 0.52, ease: 'power2.out' }, t)
+          .to(actorEl, { x: actorLeftX - 24, scale: 0.94, duration: 0.56, ease: 'power2.inOut' }, t + 0.62)
+          .to(roseEl, { x: actorLeftX + 104, y: vh * 0.1, duration: 0.56, ease: 'power2.inOut' }, t + 0.62)
+          .to(fillEl, { scaleX: 0.42, duration: td.scene5, ease: 'none' }, t)
         t += td.scene5
 
-        // Scene 6: "Oke. Saatnya move on." (1.2s)
+        // 6: "Dia lewat. Aku sembunyi." — 3/3 (1.3s)
         tl.addLabel('scene6', t)
-          .call(() => setSub('Oke. Saatnya move on.'), undefined, t)
-          .to(actorEl, { x: vw * 0.06, scale: 1.03, rotation: 1.5, duration: 0.56, ease: 'sine.out' }, t)
-          .to(actorEl, { x: 0, scale: 1, rotation: 0, duration: 0.54, ease: 'sine.inOut' }, t + 0.56)
-          .to(fillEl, { scaleX: 1, duration: td.scene6, ease: 'power2.inOut' }, t)
+          .call(() => {
+            setSub('Dia lewat. Aku sembunyi.')
+            setCounter('Percobaan ngomong: 3/3')
+          }, undefined, t)
+          .to(womanEl, { x: -vw * 0.08, opacity: 0.9, duration: td.scene6, ease: 'power1.inOut' }, t)
+          .to(roseEl, { opacity: 0, y: vh * 0.18, duration: 0.3 }, t)
+          .to(actorEl, { x: -vw * 0.44, scale: 0.88, rotation: -6, duration: 0.64, ease: 'power3.in' }, t + 0.08)
+          .to(actorBlushEl, { opacity: 0.45, duration: 0.5 }, t + 0.4)
+          .to(fillEl, { scaleX: 0.5, duration: td.scene6, ease: 'none' }, t)
         t += td.scene6
 
-        // Scene 7: "…Hai." + glitch 1/3 (1.2s)
+        // 7: "Ungkapin: gagal." — thin red flash + small shake (1.2s)
         tl.addLabel('scene7', t)
-          .call(() => {
-            setSub('…Hai.')
-            setCounter('Percobaan move on: 1/3')
-          }, undefined, t)
-          .fromTo(
-            crownEl,
-            { x: crownStartX, y: crownY, scale: 0.9, rotation: 8, opacity: 0 },
-            { x: crownMidX + 80, y: crownY, scale: 1, rotation: -5, opacity: 0.96, duration: 0.56, ease: 'power2.out' },
-            t
-          )
-          .to(actorEl, { rotation: 3.2, x: 8, duration: 0.14, ease: 'power2.out' }, t + 0.18)
-          .to(actorEl, { rotation: -2.4, x: -7, duration: 0.14, ease: 'power2.out' }, t + 0.32)
-          .to(actorEl, { rotation: 0, x: 0, duration: 0.14, ease: 'power2.out' }, t + 0.46)
-
-        const g1At = t + td.scene7 - td.scene7Glitch
-        tl.addLabel('scene7glitch', g1At)
-        addGlitchBurst(g1At, td.scene7Glitch, 7, 1.05, 0)
-        tl.to(crownEl, { x: crownEndX, opacity: 0, duration: td.scene7Glitch * 0.85, ease: 'power2.in' }, g1At)
-          .to(fillEl, { scaleX: 0.28, duration: td.scene7Glitch * 0.9, ease: 'power2.in' }, g1At)
+          .call(() => setSub('Ungkapin: gagal.'), undefined, t)
+          .to(actorBlushEl, { opacity: 0, duration: 0.3 }, t)
+          .to(failBadge, { opacity: 1, scale: 1, rotation: -5, duration: 0.26, ease: 'back.out(1.9)' }, t + 0.06)
+          .to(fillEl, { scaleX: 0.57, duration: td.scene7, ease: 'none' }, t)
+        addRedFlashAndShake(t)
         t += td.scene7
 
-        // Scene 8 — Fast Loop 2/3 (1.0s)
+        // 8: "Ya sudah. Kucintai dalam diam." (2.2s) — horizontal red line stops before meeting!
         tl.addLabel('scene8', t)
           .call(() => {
-            setSub('Dibaca. Tidak dibalas.')
-            setCounter('Percobaan move on: 2/3')
-          }, undefined, t)
-          .fromTo(
-            crownEl,
-            { x: crownStartX, y: crownY - 12, scale: 0.95, opacity: 0 },
-            { x: crownEndX, y: crownY, scale: 0.85, opacity: 0.95, duration: 0.62, ease: 'power2.inOut' },
-            t
-          )
-          .fromTo(
-            chatEl,
-            { x: vw * 0.18, y: -vh * 0.05, scale: 0.8, opacity: 0 },
-            { x: vw * 0.15, y: -vh * 0.07, scale: 1, opacity: 1, duration: 0.26, ease: 'back.out(2)' },
-            t + 0.1
-          )
-          .to(chatEl, { opacity: 0, duration: 0.18 }, t + 0.5)
-          .fromTo(fillEl, { scaleX: 0.28 }, { scaleX: 0.88, duration: 0.66, ease: 'none' }, t)
-
-        const g2At = t + td.scene8Round2 - td.scene8Glitch2
-        addGlitchBurst(g2At, td.scene8Glitch2, 11, 1.35, 0)
-        tl.to(fillEl, { scaleX: 0.22, duration: td.scene8Glitch2 * 0.9, ease: 'power2.in' }, g2At)
-        t += td.scene8Round2
-
-        // Scene 8 — Fast Loop 3/3 (1.0s)
-        tl.addLabel('scene8round3', t)
-          .call(() => {
-            setSub('…Hai.')
-            setCounter('Percobaan move on: 3/3')
-          }, undefined, t)
-          .fromTo(
-            crownEl,
-            { x: crownStartX + 40, y: crownY + 20, scale: 1.05, rotation: 10, opacity: 0 },
-            { x: crownEndX - 40, y: crownY - 18, scale: 0.8, rotation: -12, opacity: 1, duration: 0.56, ease: 'power3.inOut' },
-            t
-          )
-          .fromTo(
-            roseEl,
-            { x: -vw * 0.2, y: vh * 0.2, scale: 0.72, opacity: 0 },
-            { x: -vw * 0.17, y: vh * 0.16, scale: 1, opacity: 0.95, duration: 0.24 },
-            t + 0.06
-          )
-          .to(roseEl, { opacity: 0, y: vh * 0.22, duration: 0.2 }, t + 0.42)
-          .fromTo(fillEl, { scaleX: 0.22 }, { scaleX: 1, duration: 0.62, ease: 'none' }, t)
-
-        const g3At = t + td.scene8Round3 - td.scene8Glitch3
-        addGlitchBurst(g3At, td.scene8Glitch3, 15, 1.6, 0)
-        tl.to(fillEl, { scaleX: 0.16, duration: td.scene8Glitch3 * 0.9, ease: 'power2.in' }, g3At)
-        t += td.scene8Round3
-
-        // Scene 8 — "Move on: gagal." (1.0s)
-        tl.addLabel('scene8fail', t)
-          .call(() => setSub('Move on: gagal.'), undefined, t)
-          .to(failBadge, { opacity: 1, scale: 1, rotation: -5, duration: 0.28, ease: 'back.out(1.9)' }, t)
-          .to(actorGradeEl, { filter: 'grayscale(0.58)', duration: 0.42 }, t)
-          .to(actorEl, { scale: 0.93, duration: 0.42 }, t)
-          .to(fillEl, { scaleX: 0.38, duration: td.scene8Fail, ease: 'none' }, t)
-        t += td.scene8Fail
-
-        // Scene 9 — Circular reveal (cutout -> full red badut.webp) + giant immszkyy + orbit icons (2.4s)
-        tl.addLabel('scene9', t)
-          .call(() => {
-            setSub('Ya sudah. Desainnya jalan terus.')
+            setSub('Ya sudah. Kucintai dalam diam.')
             setCounter('')
           }, undefined, t)
-          .to(failBadge, { opacity: 0, scale: 0.82, y: -14, duration: 0.26, ease: 'power2.in' }, t)
-          .to(actorGradeEl, { filter: 'grayscale(0)', duration: 0.35 }, t)
-          .to(actorEl, { x: 0, y: 0, scale: 0.94, rotation: 0, duration: 0.36, ease: 'power2.out' }, t)
+          .to(failBadge, { opacity: 0, scale: 0.82, duration: 0.26 }, t)
+          .to(actorEl, { x: -Math.min(vw * 0.32, 410), y: 20, scale: 0.88, rotation: 0, duration: 0.72, ease: 'power3.inOut' }, t)
+          .to(womanEl, { x: Math.min(vw * 0.32, 410), y: 22, scale: 0.88, opacity: 0.8, duration: 0.72, ease: 'power3.inOut' }, t)
+          .to(lineDesktopSvg, { opacity: 1, duration: 0.25 }, t + 0.28)
+          .to(lineDesktopL, { strokeDashoffset: 58, duration: 1.35, ease: 'power2.inOut' }, t + 0.32)
+          .to(lineDesktopR, { strokeDashoffset: 58, duration: 1.35, ease: 'power2.inOut' }, t + 0.32)
+          .to(fillEl, { scaleX: 0.69, duration: td.scene8, ease: 'none' }, t)
+        t += td.scene8
+
+        // 9: "Aku berusaha melupakan." (1.6s) — progress fills, woman fades out
+        tl.addLabel('scene9', t)
+          .call(() => setSub('Aku berusaha melupakan.'), undefined, t)
+          .to(lineDesktopSvg, { opacity: 0, duration: 0.55, ease: 'power2.in' }, t)
+          .to(womanEl, { opacity: 0, x: Math.min(vw * 0.36, 460), duration: 1.1, ease: 'power2.in' }, t + 0.08)
+          .to(actorEl, { x: -Math.min(vw * 0.16, 220), scale: 0.94, duration: 0.9, ease: 'power2.inOut' }, t + 0.2)
           .to(fillEl, { scaleX: 1, duration: td.scene9, ease: 'power2.inOut' }, t)
+        t += td.scene9
 
-        addCircleReveal(t + 0.08, td.scene9Reveal)
+        // 10: "Melupakan: gagal." (2.4s) — woman reappears with 3× accelerating RGB-split glitch!
+        tl.addLabel('scene10', t)
+          .call(() => {
+            setSub('Melupakan: gagal.')
+            setCounter('Percobaan lupa: 1/3')
+          }, undefined, t)
+          .to(fillEl, { scaleX: 0.48, duration: 0.45, ease: 'power2.in' }, t)
 
-        const tuckAt = t + td.scene9Reveal * 0.96
+        addWomanGlitch(t + 0.14, 0.54, 9, 1.1, womanRightX - 30, 20, 0.9)
+        tl.call(() => setCounter('Percobaan lupa: 2/3'), undefined, t + 0.88)
+        tl.to(womanEl, { opacity: 0.18, duration: 0.14 }, t + 0.72)
+        addWomanGlitch(t + 0.88, 0.42, 14, 1.38, womanRightX - 42, 16, 0.94)
+        tl.call(() => setCounter('Percobaan lupa: 3/3'), undefined, t + 1.52)
+        tl.to(womanEl, { opacity: 0.15, duration: 0.12 }, t + 1.36)
+        addWomanGlitch(t + 1.52, 0.34, 20, 1.65, womanRightX - 54, 12, 0.97)
+        tl.to(fillEl, { scaleX: 0.32, duration: 0.38, ease: 'power2.in' }, t + 1.52)
+        t += td.scene10
+
+        // 11: "Yang tak terucap, kujadikan karya." (2.6s) — reveal + wordmark + icons
+        tl.addLabel('scene11', t)
+          .call(() => {
+            setSub('Yang tak terucap, kujadikan karya.')
+            setCounter('')
+          }, undefined, t)
+          .to(womanEl, { opacity: 0, x: womanRightX + 40, duration: 0.42, ease: 'power2.in' }, t)
+          .to(actorEl, { x: 0, y: 0, scale: 0.95, rotation: 0, opacity: 1, duration: 0.4, ease: 'power2.out' }, t)
+          .to(fillEl, { scaleX: 1, duration: td.scene11, ease: 'power2.inOut' }, t)
+
+        addCircleReveal(t + 0.1, td.scene11Reveal)
+
+        const tuckAt = t + td.scene11Reveal * 1.02
         tl.to(
           actorEl,
           {
@@ -1207,7 +1083,7 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
             scale: 0.34,
             rotation: -7,
             opacity: 0.95,
-            duration: 0.82,
+            duration: 0.85,
             ease: 'power3.inOut',
           },
           tuckAt
@@ -1229,15 +1105,15 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
               scale: 1,
               rotation: meta.rot,
               opacity: 1,
-              duration: 0.82,
+              duration: 0.84,
               ease: 'power3.out',
             },
             tuckAt + 0.14 + idx * 0.06
           )
         })
-        t += td.scene9
+        t += td.scene11
 
-        // Curtain exit transition (0.9s, expo.inOut)
+        // Curtain exit transition (0.9s)
         tl.addLabel('sceneExit', t)
           .call(triggerRevealStart, undefined, t)
           .to(
@@ -1267,13 +1143,13 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
       aria-hidden={!loadingDone}
       data-lenis-prevent=""
     >
-      <div className="v3-intro-frame">
+      <div ref={frameRef} className="v3-intro-frame">
         <span className="v3-intro-corner v3-intro-corner--tl" aria-hidden="true" />
         <span className="v3-intro-corner v3-intro-corner--tr" aria-hidden="true" />
         <span className="v3-intro-corner v3-intro-corner--bl" aria-hidden="true" />
         <span className="v3-intro-corner v3-intro-corner--br" aria-hidden="true" />
 
-        <div ref={rewindFlashRef} className="v3-rewind-flash" aria-hidden="true" />
+        <div ref={redFlashRef} className="v3-red-flash" aria-hidden="true" />
         <div ref={stageScanlinesRef} className="v3-stage-scanlines" aria-hidden="true" />
 
         <header className="v3-intro-header">
@@ -1292,23 +1168,112 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
         </header>
 
         <div className="v3-intro-stage">
-          {/* Passing crown icon (kept because /assets/putri-silhouette.webp is not supplied) */}
-          <div ref={crownRef} className="v3-crown" aria-hidden="true">
-            <CrownSvg />
+          {/* Scene 8: Desktop horizontal red line (drawn from both sides, stopping short of meeting) */}
+          <svg
+            ref={linkLineDesktopRef}
+            className="v3-link-line v3-link-line--desktop"
+            viewBox="0 0 1000 100"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <line
+              ref={linkLineDesktopLeftRef}
+              x1="60"
+              y1="50"
+              x2="478"
+              y2="50"
+              stroke="#e11d2e"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <line
+              ref={linkLineDesktopRightRef}
+              x1="940"
+              y1="50"
+              x2="522"
+              y2="50"
+              stroke="#e11d2e"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Scene 8: Mobile vertical red line (drawn from top & bottom, stopping short of meeting) */}
+          <svg
+            ref={linkLineMobileRef}
+            className="v3-link-line v3-link-line--mobile"
+            viewBox="0 0 100 800"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <line
+              ref={linkLineMobileTopRef}
+              x1="50"
+              y1="140"
+              x2="50"
+              y2="378"
+              stroke="#e11d2e"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <line
+              ref={linkLineMobileBottomRef}
+              x1="50"
+              y1="660"
+              x2="50"
+              y2="422"
+              stroke="#e11d2e"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+          </svg>
+
+          {/* Woman character — real cutout asset (/assets/wanita-cutout.webp) with SVG dress silhouette fallback */}
+          <div ref={womanRef} className="v3-woman" aria-hidden="true">
+            <div className="v3-woman-layer">
+              {womanLoadFailed ? (
+                <WomanSilhouetteFallbackSvg />
+              ) : (
+                <>
+                  <img
+                    src={WANITA_CUTOUT_SRC}
+                    alt=""
+                    width="900"
+                    height="1350"
+                    decoding="async"
+                    className="v3-woman-img"
+                    onError={() => setWomanLoadFailed(true)}
+                  />
+                  <img
+                    ref={womanGlitchRedRef}
+                    src={WANITA_CUTOUT_SRC}
+                    alt=""
+                    width="900"
+                    height="1350"
+                    decoding="async"
+                    className="v3-woman-glitch v3-woman-glitch--red"
+                  />
+                  <img
+                    ref={womanGlitchCyanRef}
+                    src={WANITA_CUTOUT_SRC}
+                    alt=""
+                    width="900"
+                    height="1350"
+                    decoding="async"
+                    className="v3-woman-glitch v3-woman-glitch--cyan"
+                  />
+                  <div className="v3-woman-halftone" aria-hidden="true" />
+                </>
+              )}
+            </div>
           </div>
 
-          {/* Scene C: Large silhouette door */}
-          <div ref={doorRef} className="v3-door" aria-hidden="true">
-            <DoorSvg />
-          </div>
-
-          {/* Main Pierrot actor: cutout during story, circular reveal to red-bg photo in ending */}
+          {/* Main Pierrot actor: cutout during story, circular reveal to red-bg badut.webp in Scene 11 */}
           <div ref={actorRef} className="v3-actor">
             <div ref={revealRingRef} className="v3-reveal-ring" aria-hidden="true" />
             <div ref={actorAuraRef} className="v3-actor-aura" aria-hidden="true" />
 
             <div ref={actorGradeRef} className="v3-actor-grade">
-              {/* Story cutout layer (white sticker outline + dim red glow + alpha-masked halftone) */}
               <div ref={cutoutLayerRef} className="v3-cutout-layer">
                 <img
                   src={BADUT_CUTOUT_SRC}
@@ -1319,35 +1284,10 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
                   fetchPriority="high"
                   className="v3-cutout-img"
                 />
-                <img
-                  ref={glitchRedRef}
-                  src={BADUT_CUTOUT_SRC}
-                  alt=""
-                  aria-hidden="true"
-                  width="900"
-                  height="1350"
-                  decoding="async"
-                  className="v3-glitch-img v3-glitch-img--red"
-                />
-                <img
-                  ref={glitchCyanRef}
-                  src={BADUT_CUTOUT_SRC}
-                  alt=""
-                  aria-hidden="true"
-                  width="900"
-                  height="1350"
-                  decoding="async"
-                  className="v3-glitch-img v3-glitch-img--cyan"
-                />
                 <div className="v3-cutout-halftone" aria-hidden="true" />
-                <div
-                  ref={cutoutScanlinesRef}
-                  className="v3-cutout-scanlines"
-                  aria-hidden="true"
-                />
+                <div ref={actorBlushRef} className="v3-actor-blush" aria-hidden="true" />
               </div>
 
-              {/* Ending reveal layer (exact same 900x1350 canvas, expands via clip-path circle) */}
               <div ref={revealLayerRef} className="v3-reveal-layer" aria-hidden="true">
                 <img
                   src={BADUT_PHOTO_SRC}
@@ -1363,88 +1303,35 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
             </div>
           </div>
 
-          {/* Rose prop */}
+          {/* Scene 2: Small pulsing red heart */}
+          <div ref={heartRef} className="v3-heart" aria-hidden="true">
+            <HeartSvg />
+          </div>
+
+          {/* Scenes 4–6: Rose carried by the clown */}
           <div ref={roseRef} className="v3-rose" aria-hidden="true">
             <RoseSvg />
           </div>
 
-          {/* Scene A: Typing bubble (3 dots + drafted lines cleared) */}
-          <div ref={typingRef} className="v3-chat-card" aria-hidden="true">
-            <div className="v3-typing-header">
-              <span>Mengetik</span>
-              <span className="v3-typing-dots">
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    ref={(el) => {
-                      typingDotRefs.current[i] = el
-                    }}
-                    className="v3-typing-dot"
-                  />
-                ))}
-              </span>
+          {/* Scene 3: Letter-by-letter typing & deleting confession bubble */}
+          <div ref={confessRef} className="v3-confess-bubble" aria-hidden="true">
+            <div className="v3-confess-meta">
+              <span>Draf</span>
+              <span>Belum terkirim</span>
             </div>
-            <div className="v3-typing-draft">
-              <span
-                ref={(el) => {
-                  typingLineRefs.current[0] = el
-                }}
-                className="v3-typing-line"
-              />
-              <span
-                ref={(el) => {
-                  typingLineRefs.current[1] = el
-                }}
-                className="v3-typing-line v3-typing-line--med"
-              />
-              <span
-                ref={(el) => {
-                  typingLineRefs.current[2] = el
-                }}
-                className="v3-typing-line v3-typing-line--short"
-              />
-            </div>
-            <span ref={typingClearedRef} className="v3-typing-cleared">
-              Dihapus.
-            </span>
-          </div>
-
-          {/* Scene 3 & B: Read bubble with "Online" badge revealed in Scene B */}
-          <div ref={chatRef} className="v3-chat-card" aria-hidden="true">
-            <div ref={onlineBadgeRef} className="v3-chat-online">
-              <span className="v3-online-dot" />
-              <span>Online</span>
-            </div>
-            <div className="v3-chat-lines">
-              <span className="v3-chat-line" />
-              <span className="v3-chat-line v3-chat-line--short" />
-            </div>
-            <div className="v3-chat-status">
-              <span>Dibaca 23.59</span>
-              <DoubleCheckSvg />
+            <div className="v3-confess-body">
+              <span ref={confessTextRef} />
+              <span className="v3-confess-caret" />
             </div>
           </div>
 
-          {/* Scene D: Birthday wish bubble at 00.00 without reply */}
-          <div ref={bdayRef} className="v3-chat-card v3-bday-bubble" aria-hidden="true">
-            <span className="v3-bday-clock">00.00</span>
-            <p className="v3-bday-text">Selamat ulang tahun ya.</p>
-            <div className="v3-bday-meta">
-              <span>Belum dibalas</span>
-              <span className="v3-bday-meta-right">
-                <span>00.00</span>
-                <DoubleCheckSvg />
-              </span>
-            </div>
-          </div>
-
-          {/* Scene 8 stamp */}
+          {/* Scene 7 stamp */}
           <div ref={failBadgeRef} className="v3-fail-badge" aria-hidden="true">
             <span className="v3-fail-badge-label">Status</span>
-            <span className="v3-fail-badge-title">Move on: gagal.</span>
+            <span className="v3-fail-badge-title">Ungkapin: gagal.</span>
           </div>
 
-          {/* Scene 9 finale wordmark + gathering halftone asset icons */}
+          {/* Scene 11 finale wordmark + gathering halftone asset icons */}
           <div className="v3-finale-layer" aria-hidden="true">
             {FINALE_ORBIT_ASSETS.map((asset, idx) => (
               <div
