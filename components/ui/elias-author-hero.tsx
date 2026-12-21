@@ -1525,12 +1525,14 @@ export function Elias({
                   </m.p>
                 </div>
 
-                {/* Interactive 3D Dark Portfolio Folio */}
-                <HardcoverBookCarousel
-                  books={books}
-                  bookCard={bookCard}
-                  started={columnsReady}
-                />
+                {/* Interactive 3D Dark Portfolio Folio (desktop only) */}
+                <div className="hidden lg:block">
+                  <HardcoverBookCarousel
+                    books={books}
+                    bookCard={bookCard}
+                    started={columnsReady}
+                  />
+                </div>
               </div>
 
               {/* Center Spacer Column (occupied by cut-out portrait on desktop) */}
@@ -1538,7 +1540,9 @@ export function Elias({
 
               {/* Right Column: Dark-Glass Studio Brief + Social Links */}
               <div data-build-slot="right-col" className="flex flex-col items-start gap-5 lg:items-end">
-                <StudioLetterPad letter={letter} started={columnsReady} />
+                <div className="hidden lg:block">
+                  <StudioLetterPad letter={letter} started={columnsReady} />
+                </div>
 
                 {/* Action & Social Links */}
                 <m.div

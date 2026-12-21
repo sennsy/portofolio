@@ -25,37 +25,43 @@ export function stageHeight(w: number) {
   return Math.round(Math.max(220, Math.min(340, w * 0.25)))
 }
 
-// Wordmark fit: bounded by both 84% of stage width and the lower wordZoneRatio
-// portion of stage height so letters stay grounded while smoke rises freely above.
+// Wordmark fit: bounded by width and lower wordZoneRatio so letters stay crisp & grounded
+// while curling smoke rises freely above. Supports optional bottomOffsetPx for mobile dock clearance.
 export function wordLayout(
   w: number,
   h: number,
   measured100: number,
-  wordZoneRatio = 1
+  wordZoneRatio = 1,
+  bottomOffsetPx = 0
 ) {
   const safeMeasured = Math.max(1, measured100)
   const wordH = h * Math.max(0.15, Math.min(1, wordZoneRatio))
-  const bottomPad = Math.max(14, Math.min(34, wordH * 0.14))
-  const fsByWidth = (w * 0.84 * 100) / safeMeasured
-  // Arial Black cap-height is ~0.72 * fs; keep it within ~68% of space above baseline
-  const fsByHeight = (Math.max(40, wordH - bottomPad) * 0.68) / 0.72
+  const basePad = Math.max(14, Math.min(34, wordH * 0.14))
+  const bottomPad = basePad + Math.max(0, bottomOffsetPx)
+  const widthFactor = 0.84
+  const fsByWidth = (w * widthFactor * 100) / safeMeasured
+  // Arial Black cap-height is ~0.72 * fs; keep it cleanly within available space above baseline
+  const fsByHeight = (Math.max(40, wordH - basePad) * 0.68) / 0.72
   const fs = Math.min(fsByWidth, fsByHeight)
-  return { fs, x: w / 2, base: h - bottomPad }
+  return { fs, x: w / 2, base: Math.max(fs * 0.8, h - bottomPad) }
 }
 
 // Pointer wind is capped at this many stage heights per second.
 export const WIND_CAP = 4
 
-// Simulation grids: velocity 128 cells tall, smoke up to 420 pixels tall,
-// both with the stage's aspect.
+// Simulation grids: keeps desktop unchanged and boosts narrow mobile horizontal resolution
+// so letter contours remain sharp and silky instead of mushy blobs.
 export function grids(w: number, h: number) {
   const asp = w / Math.max(1, h)
+  const isCompact = w < 768
   const vh = 128
   const dh = Math.min(420, Math.max(160, Math.round(h)))
+  const rawVw = Math.round(vh * asp)
+  const rawDw = Math.round(dh * asp)
   return {
-    vw: Math.max(8, Math.round(vh * asp)),
+    vw: isCompact ? Math.min(260, Math.max(192, rawVw)) : Math.max(8, rawVw),
     vh,
-    dw: Math.max(8, Math.round(dh * asp)),
+    dw: isCompact ? Math.min(760, Math.max(580, rawDw)) : Math.max(8, rawDw),
     dh,
   }
 }
@@ -70,6 +76,7 @@ export type SmokeWordmarkProps = {
   transparentBlend?: boolean
   revealRef?: MutableRefObject<number>
   wordZoneRatio?: number
+  bottomOffsetPx?: number
   className?: string
   ariaLabel?: string
 }
@@ -143,11 +150,11 @@ const SH: Record<string, string> = {
   force:
     HEAD +
     NOISE +
-    'uniform sampler2D u,d,m;uniform float dt,t,asp,buoy,rad;uniform vec2 a,b,force;void main(){' +
+    'uniform sampler2D u,d,m;uniform float dt,t,asp,buoy,turb,rad;uniform vec2 a,b,force;void main(){' +
     'vec2 w=texture2D(u,v).xy;float den=texture2D(d,v).r;float mk=texture2D(m,v).r;vec2 q=vec2(v.x*asp,v.y);' +
     'w.y+=den*(1.-mk)*buoy*dt;' +
     'vec2 nz=vec2(fbm(q*5.+vec2(t*.4,0.))-.5,fbm(q*5.+vec2(5.,t*.4))-.5);' +
-    'w+=nz*mk*(1.-mk)*4.*380.*dt+vec2(0.,mk*(1.-mk)*4.*260.*dt);' +
+    'w+=nz*mk*(1.-mk)*4.*(380.*turb)*dt+vec2(0.,mk*(1.-mk)*4.*(260.*turb)*dt);' +
     'w*=exp(-dt*2.5*smoothstep(.5,1.,mk));' +
     'vec2 pa=(v-a)*vec2(asp,1.),ba=(b-a)*vec2(asp,1.);' +
     'float s=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);float e=length(pa-ba*s);' +
@@ -206,6 +213,7 @@ export function SmokeWordmark({
   transparentBlend = false,
   revealRef,
   wordZoneRatio = 1,
+  bottomOffsetPx = 0,
   className = '',
   ariaLabel,
 }: SmokeWordmarkProps) {
@@ -306,13 +314,13 @@ export function SmokeWordmark({
       c.fillStyle = '#000'
       c.fillRect(0, 0, W, H)
       c.font = FONT
-      const L = wordLayout(W, H, c.measureText(word).width, wordZoneRatio)
+      const L = wordLayout(W, H, c.measureText(word).width, wordZoneRatio, bottomOffsetPx)
       c.font = FONT.replace('100px', L.fs.toFixed(1) + 'px')
       c.textAlign = 'center'
       c.textBaseline = 'alphabetic'
       c.fillStyle = '#fff'
       c.shadowColor = '#fff'
-      c.shadowBlur = L.fs * 0.05 * s
+      c.shadowBlur = L.fs * (W < 768 ? 0.032 : 0.05) * s
       c.fillText(word, L.x, L.base)
     }
 
@@ -497,10 +505,16 @@ export function SmokeWordmark({
       const vw = vel.r.w
       const vh = vel.r.h
       const asp = vw / vh
+      const isCompact = W < 768
+      const mobScale = isCompact ? clamp(W / 980, 0.34, 0.56) : 1
+      const buoyVal = isCompact ? 110 * mobScale * 0.85 : 110
+      const turbVal = isCompact ? mobScale * 0.72 : 1
+      const vortK = isCompact ? 4.2 : 9
+      const dissVal = isCompact ? 1.9 : 1.3
       const f = pending ? sf : [0, 0]
       pending = false
       run('curl', curlF, vw, vh, { u: vel.r.t }, {})
-      run('vort', vel.w, vw, vh, { u: vel.r.t, c: curlF.t }, { k: 9, dt })
+      run('vort', vel.w, vw, vh, { u: vel.r.t, c: curlF.t }, { k: vortK, dt })
       vel.swap()
       run(
         'force',
@@ -512,7 +526,8 @@ export function SmokeWordmark({
           dt,
           t: time,
           asp,
-          buoy: 110,
+          buoy: buoyVal,
+          turb: turbVal,
           rad: 0.09,
           a: sa,
           b: sb,
@@ -544,7 +559,7 @@ export function SmokeWordmark({
         dye.r.w,
         dye.r.h,
         { u: vel.r.t, s: dye.r.t },
-        { vpx: [1 / vw, 1 / vh], dt, diss: 1.3 }
+        { vpx: [1 / vw, 1 / vh], dt, diss: dissVal }
       )
       dye.swap()
       const currentRev = still
@@ -727,7 +742,7 @@ export function SmokeWordmark({
       window.removeEventListener('pointercancel', leave)
       if (gl && ok) drop()
     }
-  }, [word, transparentBlend, wordZoneRatio])
+  }, [word, transparentBlend, wordZoneRatio, bottomOffsetPx])
 
   return (
     <div

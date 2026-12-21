@@ -35,6 +35,7 @@ body.intro-active #tubelight-nav-root {
 
 @media (max-width: 767px) {
   #crowd-showcase {
-    padding-bottom: 84px;
+    background: #09090a;
+    padding-bottom: 0;
   }
 }

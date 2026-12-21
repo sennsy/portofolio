@@ -600,7 +600,9 @@ html.lenis body {
        flying text, depth thumbnails & rising smoke are never sliced */
     #tentang,
     #kontak,
-    #crowd-showcase {
+    #crowd-showcase,
+    #crowd-showcase section,
+    #skiper39-root section {
         overflow-x: clip !important;
         overflow-y: visible !important;
     }

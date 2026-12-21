@@ -465,7 +465,18 @@ const Skiper39 = ({
 }: Skiper39Props) => {
   const [smokeActive, setSmokeActive] = useState(false)
   const [crowdDone, setCrowdDone] = useState(false)
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false
+  )
   const revealRef = useRef(-0.1)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 767px)')
+    const sync = () => setIsMobile(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   const handleStartCrossing = useCallback(() => {
     setSmokeActive(true)
@@ -485,7 +496,9 @@ const Skiper39 = ({
       aria-label="Immszkyy Smoke Wordmark"
       className={`relative w-full overflow-x-clip overflow-y-visible bg-gradient-to-b from-transparent via-[#0f0f11]/80 to-[#09090a] text-white select-none ${className}`.trim()}
       style={{
-        height: 'clamp(168px, 24vh, 260px)',
+        height: isMobile ? 'clamp(220px, 28vh, 260px)' : 'clamp(168px, 24vh, 260px)',
+        overflowX: 'clip',
+        overflowY: 'visible',
       }}
     >
       {/* Interactive WebGL smoke-wind IMMSZKYY extends freely upward behind footer without blocking clicks */}
@@ -494,7 +507,7 @@ const Skiper39 = ({
           smokeActive ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
-          height: '260%',
+          height: isMobile ? '220%' : '260%',
           WebkitMaskImage:
             'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 22%, #000 44%, #000 100%)',
           maskImage:
@@ -506,7 +519,8 @@ const Skiper39 = ({
           active={smokeActive}
           transparentBlend={true}
           revealRef={revealRef}
-          wordZoneRatio={1 / 2.6}
+          wordZoneRatio={isMobile ? 1 / 2.2 : 1 / 2.6}
+          bottomOffsetPx={isMobile ? 84 : 0}
           ariaLabel={`${watermark}, written in smoke`}
           className="h-full"
         />
