@@ -519,6 +519,20 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
       }
 
       const isMobile = window.matchMedia('(max-width: 768px)').matches
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const crownStartX = isMobile ? 190 : Math.min(vw * 0.44, 620)
+      const crownEndX = isMobile ? -190 : -Math.min(vw * 0.46, 640)
+      const crownMidX = isMobile ? -16 : -Math.min(vw * 0.14, 190)
+      const crownY = isMobile ? -135 : -Math.min(vh * 0.22, 175)
+      const desktopOrbitCoords = [
+        { x: -Math.min(vw * 0.22, 290), y: -Math.min(vh * 0.22, 170) },
+        { x: Math.min(vw * 0.24, 320), y: -Math.min(vh * 0.2, 155) },
+        { x: -Math.min(vw * 0.35, 450), y: -Math.min(vh * 0.04, 32) },
+        { x: Math.min(vw * 0.33, 430), y: Math.min(vh * 0.08, 64) },
+        { x: 0, y: -Math.min(vh * 0.28, 220) },
+        { x: Math.min(vw * 0.2, 260), y: Math.min(vh * 0.24, 185) },
+      ]
 
       const setSub = (text: string) => {
         setSubtitle(text)
@@ -596,16 +610,17 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
       gsap.set(posterEl, { xPercent: -115, x: 0, y: 0, scale: 0.9, rotation: -6, opacity: 0 })
       gsap.set([glitchRed, glitchCyan], { x: 0, y: 0, opacity: 0 })
       gsap.set([posterScanlines, stageScanlines, rewindFlash], { opacity: 0 })
-      gsap.set(crownEl, { x: 260, y: -120, scale: 0.92, rotation: 8, opacity: 0 })
+      gsap.set(crownEl, { x: crownStartX, y: crownY, scale: 0.92, rotation: 8, opacity: 0 })
       gsap.set(roseEl, { x: -10, y: 18, scale: 0.6, rotation: -18, opacity: 0 })
       gsap.set(chatEl, { x: 18, y: 12, scale: 0.72, rotation: 3, opacity: 0 })
       gsap.set(failBadge, { scale: 1.25, rotation: -6, opacity: 0 })
       gsap.set(finaleWordmark, { y: 22, scale: 0.88, opacity: 0 })
       orbitEls.forEach((el, idx) => {
         const meta = FINALE_ORBIT_ASSETS[idx]
+        const scaleFrom = isMobile ? 1 : 1.75
         gsap.set(el, {
-          x: meta ? meta.fromX : 0,
-          y: meta ? meta.fromY : 0,
+          x: meta ? meta.fromX * scaleFrom : 0,
+          y: meta ? meta.fromY * scaleFrom : 0,
           scale: 0.6,
           rotation: meta ? meta.rot * 2 : 0,
           opacity: 0,
@@ -742,7 +757,7 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           .call(() => setSub('Selalu ada buat dia.'), undefined, 'scene2')
           .to(
             crownEl,
-            { x: -55, y: -150, scale: 1, rotation: -6, opacity: 0.95, duration: 1.1, ease: 'power2.inOut' },
+            { x: crownMidX, y: crownY, scale: 1, rotation: -6, opacity: 0.95, duration: 1.1, ease: 'power2.inOut' },
             'scene2'
           )
           .to(
@@ -761,7 +776,7 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           )
           .to(
             crownEl,
-            { x: -120, y: -158, rotation: -9, duration: 1.0, ease: 'sine.inOut' },
+            { x: crownMidX - 140, y: crownY - 12, rotation: -9, duration: 1.0, ease: 'sine.inOut' },
             'scene3'
           )
           .to(fillEl, { scaleX: 0.52, duration: 1.0, ease: 'none' }, 'scene3')
@@ -770,12 +785,12 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           .call(() => setSub('Ditinggal. Lagi.'), undefined, 'scene4')
           .to(
             crownEl,
-            { x: -290, y: -190, scale: 0.72, rotation: -18, opacity: 0, duration: 0.72, ease: 'power2.in' },
+            { x: crownEndX, y: crownY - 38, scale: 0.72, rotation: -18, opacity: 0, duration: 0.72, ease: 'power2.in' },
             'scene4'
           )
           .to(
             posterEl,
-            { xPercent: -24, y: 44, scale: 0.62, rotation: -4, duration: 0.68, ease: 'power3.inOut' },
+            { xPercent: -72, y: 48, scale: 0.62, rotation: -4, duration: 0.68, ease: 'power3.inOut' },
             'scene4'
           )
           .to(
@@ -818,8 +833,8 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           }, undefined, 'scene7')
           .fromTo(
             crownEl,
-            { x: 250, y: -145, scale: 0.9, rotation: 8, opacity: 0 },
-            { x: -12, y: -142, scale: 1, rotation: -5, opacity: 0.96, duration: 0.46, ease: 'power2.out' },
+            { x: crownStartX, y: crownY, scale: 0.9, rotation: 8, opacity: 0 },
+            { x: crownMidX + 80, y: crownY, scale: 1, rotation: -5, opacity: 0.96, duration: 0.46, ease: 'power2.out' },
             'scene7'
           )
           .to(posterEl, { rotation: 3.2, x: 7, duration: 0.12, ease: 'power2.out' }, 'scene7+=0.14')
@@ -828,7 +843,7 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
 
         tl.addLabel('scene7glitch', 6.15)
         addGlitchBurst('scene7glitch', 0.4, 6, 1.0)
-        tl.to(crownEl, { x: -280, opacity: 0, duration: 0.35, ease: 'power2.in' }, 'scene7glitch')
+        tl.to(crownEl, { x: crownEndX, opacity: 0, duration: 0.35, ease: 'power2.in' }, 'scene7glitch')
         tl.to(fillEl, { scaleX: 0.28, duration: 0.38, ease: 'power2.in' }, 'scene7glitch')
 
         // Scene 8 — Fast Loop 2/3 (0.7s): quicker, stronger glitch
@@ -839,8 +854,8 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           }, undefined, 'scene8')
           .fromTo(
             crownEl,
-            { x: 260, y: -155, scale: 0.95, opacity: 0 },
-            { x: -260, y: -145, scale: 0.85, opacity: 0.95, duration: 0.42, ease: 'power2.inOut' },
+            { x: crownStartX, y: crownY - 12, scale: 0.95, opacity: 0 },
+            { x: crownEndX, y: crownY, scale: 0.85, opacity: 0.95, duration: 0.42, ease: 'power2.inOut' },
             'scene8'
           )
           .fromTo(
@@ -869,8 +884,8 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           }, undefined, 'scene8round3')
           .fromTo(
             crownEl,
-            { x: 280, y: -120, scale: 1.05, rotation: 10, opacity: 0 },
-            { x: -280, y: -150, scale: 0.8, rotation: -12, opacity: 1, duration: 0.36, ease: 'power3.inOut' },
+            { x: crownStartX + 40, y: crownY + 20, scale: 1.05, rotation: 10, opacity: 0 },
+            { x: crownEndX - 40, y: crownY - 18, scale: 0.8, rotation: -12, opacity: 1, duration: 0.36, ease: 'power3.inOut' },
             'scene8round3'
           )
           .fromTo(
@@ -902,7 +917,7 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           .to(posterEl, { scale: 0.94, filter: 'grayscale(0.55)', duration: 0.38 }, 'scene8fail')
           .to(fillEl, { scaleX: 0.38, duration: 0.7, ease: 'none' }, 'scene8fail')
 
-        // Scene 9 — Clown gives up, giant immszkyy + halftone icons gather (1.8s)
+        // Scene 9 — Clown gives up, giant immszkyy + halftone icons gather across full 16:9 canvas (1.8s)
         tl.addLabel('scene9', 8.65)
           .call(() => {
             setSub('Ya sudah. Desainnya jalan terus.')
@@ -916,10 +931,11 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           .to(
             posterEl,
             {
-              xPercent: -48,
-              y: 196,
-              scale: 0.36,
-              rotation: -8,
+              x: -Math.min(vw * 0.34, 430),
+              y: Math.min(vh * 0.24, 185),
+              xPercent: 0,
+              scale: 0.34,
+              rotation: -7,
               filter: 'grayscale(0)',
               opacity: 0.92,
               duration: 0.78,
@@ -929,19 +945,20 @@ export function IntroStory({ onRevealStart, onComplete }: IntroStoryProps) {
           )
           .to(
             finaleWordmark,
-            { opacity: 1, y: -10, scale: 1, duration: 0.68, ease: 'expo.out' },
+            { opacity: 1, y: -8, scale: 1, duration: 0.68, ease: 'expo.out' },
             'scene9+=0.18'
           )
           .to(fillEl, { scaleX: 1, duration: 1.8, ease: 'power2.inOut' }, 'scene9')
 
         orbitEls.forEach((el, idx) => {
           const meta = FINALE_ORBIT_ASSETS[idx]
-          if (!meta) return
+          const target = desktopOrbitCoords[idx]
+          if (!meta || !target) return
           tl.to(
             el,
             {
-              x: meta.toX,
-              y: meta.toY,
+              x: target.x,
+              y: target.y,
               scale: 1,
               rotation: meta.rot,
               opacity: 1,

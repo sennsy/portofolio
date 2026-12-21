@@ -631,86 +631,111 @@ body.v3-scroll-locked {
   will-change: transform;
 }
 
-/* Desktop: centered portrait cinema frame on full dark midnight backdrop */
+/* Desktop: full-screen widescreen cinema layout (adapts naturally to 16:9 laptops/monitors) */
 @media (min-width: 769px) {
   .v3-intro-frame {
-    width: min(92vw, 520px);
-    height: min(90vh, 780px);
-    border: 1px solid rgba(248, 250, 252, 0.12);
-    border-radius: 8px;
-    background: linear-gradient(
-      180deg,
-      rgba(11, 16, 32, 0.94) 0%,
-      rgba(6, 8, 18, 0.98) 100%
-    );
-    box-shadow:
-      0 30px 90px rgba(0, 0, 0, 0.76),
-      0 0 0 1px rgba(225, 29, 46, 0.09);
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .v3-intro-corner {
+    width: 16px;
+    height: 16px;
   }
 
   .v3-intro-corner--tl {
-    top: 72px;
-    left: 20px;
+    top: 78px;
+    left: 36px;
   }
 
   .v3-intro-corner--tr {
-    top: 72px;
-    right: 20px;
+    top: 78px;
+    right: 36px;
   }
 
   .v3-intro-corner--bl {
-    bottom: 98px;
-    left: 20px;
+    bottom: 106px;
+    left: 36px;
   }
 
   .v3-intro-corner--br {
-    bottom: 98px;
-    right: 20px;
+    bottom: 106px;
+    right: 36px;
   }
 
   .v3-intro-header {
-    padding: 18px 20px 8px;
+    padding: 22px 36px 10px;
+  }
+
+  .v3-intro-brand {
+    font-size: 0.85rem;
+  }
+
+  .v3-intro-stage {
+    padding: 12px 36px;
   }
 
   .v3-intro-footer {
-    padding: 8px 20px 20px;
+    padding: 10px 36px 24px;
+    gap: 12px;
   }
 
   .v3-poster {
-    width: min(330px, calc(min(58vh, 480px) * 2 / 3));
+    width: min(360px, calc(min(60dvh, 520px) * 2 / 3));
   }
 
   .v3-crown {
-    width: 148px;
+    width: clamp(148px, 12vw, 190px);
   }
 
   .v3-rose {
-    left: -38px;
-    bottom: 24px;
-    width: 72px;
+    left: -48px;
+    bottom: 26px;
+    width: clamp(70px, 5.8vw, 88px);
   }
 
   .v3-chat-bubble {
-    top: 26px;
-    right: -46px;
-    min-width: 176px;
+    top: 28px;
+    right: -68px;
+    min-width: 196px;
+    max-width: 240px;
+    padding: 12px 15px 11px;
+  }
+
+  .v3-chat-status {
+    font-size: 0.74rem;
+  }
+
+  .v3-fail-badge {
+    padding: 12px 26px;
+  }
+
+  .v3-finale-eyebrow {
+    font-size: 0.78rem;
+    letter-spacing: 0.24em;
+    margin-bottom: 10px;
   }
 
   .v3-finale-name {
-    font-size: 4.1rem;
+    font-size: clamp(3.8rem, 7.6vw, 6.8rem);
   }
 
   .v3-orbit-icon--logo {
-    width: 68px;
-    height: 68px;
+    width: clamp(68px, 5.6vw, 88px);
+    height: clamp(68px, 5.6vw, 88px);
+    padding: 8px;
   }
 
   .v3-orbit-icon--card {
-    width: 82px;
+    width: clamp(88px, 7.6vw, 118px);
   }
 
   .v3-orbit-icon--wide {
-    width: 108px;
+    width: clamp(128px, 11.5vw, 178px);
   }
 
   .v3-intro-hud-row {
@@ -722,12 +747,13 @@ body.v3-scroll-locked {
   .v3-intro-subtitle-wrap {
     justify-content: flex-end;
     width: auto;
-    max-width: 70%;
+    max-width: 65%;
   }
 
   .v3-intro-subtitle {
     text-align: right;
-    font-size: 1rem;
+    font-size: clamp(1rem, 1.25vw, 1.18rem);
+    padding: 9px 18px;
   }
 }
 
