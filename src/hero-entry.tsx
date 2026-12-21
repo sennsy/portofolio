@@ -6,6 +6,8 @@ import HelixRibbonHero from '@/components/ui/helix-ribbon-hero'
 import Skiper39 from '@/components/ui/skiper39'
 import V2ScrollEffects from '@/components/ui/v2-scroll-effects'
 import IntroStory, { shouldPlayV3Intro } from '@/components/ui/v3-intro-story'
+import { NavBar, type NavItem } from '@/components/ui/tubelight-navbar'
+import { Briefcase, Home, Mail, User } from 'lucide-react'
 
 declare global {
   interface Window {
@@ -201,6 +203,71 @@ if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
       <ImmszkyyHeroApp />
+    </StrictMode>
+  )
+}
+
+const TUBELIGHT_NAV_ITEMS: NavItem[] = [
+  { name: 'Home', url: '#hero', icon: Home },
+  { name: 'Portofolio', mobileName: 'Karya', url: '#portfolio', icon: Briefcase },
+  { name: 'Tentang', url: '#tentang', icon: User },
+  { name: 'Kontak', url: '#kontak', icon: Mail },
+]
+
+function ImmszkyyTubelightNav() {
+  const [introDone, setIntroDone] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? Boolean(window.__introFinished) : false
+  )
+  const [v3Revealed, setV3Revealed] = useState<boolean>(
+    () => !initialWillPlayV3Intro
+  )
+
+  useEffect(() => {
+    const onIntroDone = () => setIntroDone(true)
+    const onV3Reveal = () => setV3Revealed(true)
+
+    if (window.__introFinished) {
+      setIntroDone(true)
+    } else {
+      window.addEventListener('immszkyy:intro-done', onIntroDone, { once: true })
+    }
+
+    window.addEventListener('v3:intro-reveal', onV3Reveal, { once: true })
+    window.addEventListener('v3:intro-done', onV3Reveal, { once: true })
+
+    const safetyTimer = window.setTimeout(() => {
+      if (window.__introFinished || !document.getElementById('intro')) {
+        setIntroDone(true)
+      }
+    }, 4200)
+
+    return () => {
+      window.removeEventListener('immszkyy:intro-done', onIntroDone)
+      window.removeEventListener('v3:intro-reveal', onV3Reveal)
+      window.removeEventListener('v3:intro-done', onV3Reveal)
+      window.clearTimeout(safetyTimer)
+    }
+  }, [])
+
+  return (
+    <NavBar
+      items={TUBELIGHT_NAV_ITEMS}
+      brand={{
+        name: 'IMMSZKYY',
+        href: '#hero',
+        logoSrc: './assets/Logo-navbar.webp',
+      }}
+      cta={{ label: 'Order Now', href: '#kontak' }}
+      visible={introDone && v3Revealed}
+    />
+  )
+}
+
+const tubelightNavEl = document.getElementById('tubelight-nav-root')
+if (tubelightNavEl) {
+  createRoot(tubelightNavEl).render(
+    <StrictMode>
+      <ImmszkyyTubelightNav />
     </StrictMode>
   )
 }

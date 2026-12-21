@@ -21,3 +21,19 @@
   scroll-margin-top: 0;
   scroll-snap-align: none;
 }
+
+#tubelight-nav-root {
+  position: relative;
+  z-index: 95;
+}
+
+body.intro-active #tubelight-nav-root {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  #crowd-showcase {
+    padding-bottom: 84px;
+  }
+}

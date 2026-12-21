@@ -521,7 +521,6 @@ function InkSplash({ onDone }: { onDone: () => void }) {
 
 function TopNav({
   brand,
-  navLinks,
   navCta,
   started,
 }: {
@@ -530,8 +529,6 @@ function TopNav({
   navCta: { label: string; href: string }
   started: boolean
 }) {
-  const { setLabel } = useContext(CursorContext)
-  const allLinks = [...navLinks.left, ...navLinks.right]
 
   const handleLinkClick = (
     e: React.MouseEvent<HTMLAnchorElement>,
@@ -546,84 +543,50 @@ function TopNav({
 
   return (
     <m.header
-      className="relative z-40 w-full px-3 pt-3 sm:px-[5%] sm:pt-5"
-      initial={{ opacity: 0, y: -16 }}
-      animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
-      transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
+      className="relative z-40 w-full px-4 pt-4 sm:px-[5%] md:pt-5"
+      initial={{ opacity: 0, y: -12 }}
+      animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
+      transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
     >
+      {/* Desktop spacer matching unified fixed Tubelight NavBar slot for intro cursor choreography */}
       <div
         data-build-slot="nav"
-        className="ea-pill-nav mx-auto flex h-[54px] max-w-[1440px] items-center justify-between gap-2 rounded-full px-3 sm:h-[60px] sm:gap-6 sm:px-8 lg:h-[64px] lg:px-10"
-      >
-        {/* Zone 1: Real Immszkyy Logo + Brand (icon-only on narrow phones so links fit on one row) */}
+        aria-hidden="true"
+        className="hidden md:block mx-auto h-[58px] max-w-[640px] lg:h-[62px]"
+      />
+
+      {/* Mobile minimal header (bottom Tubelight dock handles navigation) */}
+      <div className="flex md:hidden items-center justify-between gap-3">
         <a
           href={brand.href ?? '#hero'}
           onClick={(e) => handleLinkClick(e, brand.href ?? '#hero')}
-          onMouseEnter={() => setLabel('HOME')}
-          onMouseLeave={() => setLabel(null)}
           aria-label={brand.name}
-          className="inline-flex items-center gap-2 sm:gap-3 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+          className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
         >
           {brand.logoSrc && (
             <img
               src={brand.logoSrc}
               alt={brand.name}
-              width={30}
-              height={30}
+              width={28}
+              height={28}
               decoding="async"
               referrerPolicy="no-referrer"
-              className="h-[24px] w-[24px] sm:h-[28px] sm:w-[28px] rounded-[6px] object-contain"
+              className="h-[26px] w-[26px] rounded-[7px] object-contain"
             />
           )}
-          <span className="ea-display hidden sm:inline text-[15px] font-bold tracking-[-0.02em] text-white whitespace-nowrap">
+          <span className="ea-display text-[14px] font-bold tracking-[-0.02em] text-white whitespace-nowrap">
             {brand.name}
           </span>
         </a>
 
-        {/* Zone 2: Clean single-line nav links (visible on both mobile & desktop) */}
-        <nav
-          aria-label="Navigasi utama"
-          className="flex items-center gap-3.5 sm:gap-8 lg:gap-10"
+        <a
+          href={navCta.href}
+          onClick={(e) => handleLinkClick(e, navCta.href)}
+          className="inline-flex min-h-8 items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#111111] whitespace-nowrap shrink-0 transition-transform duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          {allLinks.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              aria-current={item.active ? 'page' : undefined}
-              onClick={(e) => handleLinkClick(e, item.href)}
-              onMouseEnter={() => setLabel('GO')}
-              onMouseLeave={() => setLabel(null)}
-              className={cn(
-                'relative py-1 text-[12px] sm:text-[14px] whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white',
-                item.active
-                  ? 'font-semibold text-white'
-                  : 'font-normal text-[#d8d8d8] hover:text-white'
-              )}
-            >
-              {item.label}
-              {item.active && (
-                <span
-                  aria-hidden="true"
-                  className="absolute inset-x-0 -bottom-0.5 sm:-bottom-1 h-[2px] rounded-full bg-white"
-                />
-              )}
-            </a>
-          ))}
-        </nav>
-
-        {/* Zone 3: Signature White Pill Action */}
-        <div className="flex items-center shrink-0">
-          <a
-            href={navCta.href}
-            onClick={(e) => handleLinkClick(e, navCta.href)}
-            onMouseEnter={() => setLabel('ORDER')}
-            onMouseLeave={() => setLabel(null)}
-            className="inline-flex min-h-8 sm:min-h-9 items-center gap-1 sm:gap-1.5 rounded-full bg-white px-3 py-1.5 sm:px-5 sm:py-2 text-[11px] sm:text-[13.5px] font-semibold text-[#111111] whitespace-nowrap shrink-0 transition-transform duration-200 hover:scale-[1.03] hover:bg-[#e8e8e8] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
-          >
-            <span>{navCta.label}</span>
-            <ArrowUpRightIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-          </a>
-        </div>
+          <span>{navCta.label}</span>
+          <ArrowUpRightIcon className="h-3 w-3" aria-hidden="true" />
+        </a>
       </div>
     </m.header>
   )
