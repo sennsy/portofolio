@@ -504,7 +504,7 @@ html.lenis body {
 #crowd-showcase {
     flex: 0 0 auto;
     position: relative;
-    z-index: 2;
+    z-index: 1;
 }
 
 .v2-footer-copy {

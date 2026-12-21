@@ -488,16 +488,17 @@ const Skiper39 = ({
         height: 'clamp(168px, 24vh, 260px)',
       }}
     >
-      {/* Interactive WebGL smoke-wind IMMSZKYY revealed letter-by-letter right behind the passing crowd */}
+      {/* Interactive WebGL smoke-wind IMMSZKYY extends freely upward behind footer without blocking clicks */}
       <div
-        className={`absolute inset-0 z-[4] flex items-end mix-blend-screen ${
-          smokeActive ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-[4] flex items-end mix-blend-screen ${
+          smokeActive ? 'opacity-100' : 'opacity-0'
         }`}
         style={{
+          height: '260%',
           WebkitMaskImage:
-            'linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%)',
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 22%, #000 44%, #000 100%)',
           maskImage:
-            'linear-gradient(to bottom, transparent 0%, #000 10%, #000 100%)',
+            'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 22%, #000 44%, #000 100%)',
         }}
       >
         <SmokeWordmark
@@ -505,6 +506,7 @@ const Skiper39 = ({
           active={smokeActive}
           transparentBlend={true}
           revealRef={revealRef}
+          wordZoneRatio={1 / 2.6}
           ariaLabel={`${watermark}, written in smoke`}
           className="h-full"
         />

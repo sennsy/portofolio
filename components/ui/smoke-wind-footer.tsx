@@ -25,14 +25,20 @@ export function stageHeight(w: number) {
   return Math.round(Math.max(220, Math.min(340, w * 0.25)))
 }
 
-// Wordmark fit: bounded by both 84% of stage width and available stage height
-// so letter tops never clip while preserving generous headroom for curling smoke.
-export function wordLayout(w: number, h: number, measured100: number) {
+// Wordmark fit: bounded by both 84% of stage width and the lower wordZoneRatio
+// portion of stage height so letters stay grounded while smoke rises freely above.
+export function wordLayout(
+  w: number,
+  h: number,
+  measured100: number,
+  wordZoneRatio = 1
+) {
   const safeMeasured = Math.max(1, measured100)
-  const bottomPad = Math.max(14, Math.min(34, h * 0.14))
+  const wordH = h * Math.max(0.15, Math.min(1, wordZoneRatio))
+  const bottomPad = Math.max(14, Math.min(34, wordH * 0.14))
   const fsByWidth = (w * 0.84 * 100) / safeMeasured
-  // Arial Black cap-height is ~0.72 * fs; keep it within ~64% of space above baseline
-  const fsByHeight = ((Math.max(40, h - bottomPad)) * 0.64) / 0.72
+  // Arial Black cap-height is ~0.72 * fs; keep it within ~68% of space above baseline
+  const fsByHeight = (Math.max(40, wordH - bottomPad) * 0.68) / 0.72
   const fs = Math.min(fsByWidth, fsByHeight)
   return { fs, x: w / 2, base: h - bottomPad }
 }
@@ -63,6 +69,7 @@ export type SmokeWordmarkProps = {
   active?: boolean
   transparentBlend?: boolean
   revealRef?: MutableRefObject<number>
+  wordZoneRatio?: number
   className?: string
   ariaLabel?: string
 }
@@ -149,7 +156,7 @@ const SH: Record<string, string> = {
   div:
     HEAD +
     'uniform sampler2D u;void main(){float L=texture2D(u,vL).x,R=texture2D(u,vR).x,T=texture2D(u,vT).y,B=texture2D(u,vB).y;' +
-    'vec2 C=texture2D(u,v).xy;if(vL.x<0.)L=-C.x;if(vR.x>1.)R=-C.x;if(vT.y>1.)T=-C.y;if(vB.y<0.)B=-C.y;' +
+    'vec2 C=texture2D(u,v).xy;if(vL.x<0.)L=-C.x;if(vR.x>1.)R=-C.x;if(vB.y<0.)B=-C.y;' +
     'gl_FragColor=vec4(.5*(R-L+T-B),0.,0.,1.);}',
   clr:
     HEAD +
@@ -198,6 +205,7 @@ export function SmokeWordmark({
   active = true,
   transparentBlend = false,
   revealRef,
+  wordZoneRatio = 1,
   className = '',
   ariaLabel,
 }: SmokeWordmarkProps) {
@@ -298,7 +306,7 @@ export function SmokeWordmark({
       c.fillStyle = '#000'
       c.fillRect(0, 0, W, H)
       c.font = FONT
-      const L = wordLayout(W, H, c.measureText(word).width)
+      const L = wordLayout(W, H, c.measureText(word).width, wordZoneRatio)
       c.font = FONT.replace('100px', L.fs.toFixed(1) + 'px')
       c.textAlign = 'center'
       c.textBaseline = 'alphabetic'
@@ -642,8 +650,19 @@ export function SmokeWordmark({
     }
 
     function move(e: PointerEvent) {
-      if (!activeRef.current) return
+      if (!activeRef.current || !visible) return
       const r = (canvas as HTMLCanvasElement).getBoundingClientRect()
+      if (
+        r.width <= 0 ||
+        r.height <= 0 ||
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      ) {
+        hasPrev = false
+        return
+      }
       const x = (e.clientX - r.left) / r.width
       const y = 1 - (e.clientY - r.top) / r.height
       const now = performance.now()
@@ -689,9 +708,9 @@ export function SmokeWordmark({
     const ro = new ResizeObserver(resize)
     ro.observe(stage)
     resize()
-    canvas.addEventListener('pointermove', move)
-    canvas.addEventListener('pointerleave', leave)
-    canvas.addEventListener('pointercancel', leave)
+    window.addEventListener('pointermove', move, { passive: true })
+    window.addEventListener('pointerleave', leave)
+    window.addEventListener('pointercancel', leave)
 
     if (activeRef.current) {
       seen = true
@@ -703,12 +722,12 @@ export function SmokeWordmark({
       io.disconnect()
       ro.disconnect()
       if (raf) cancelAnimationFrame(raf)
-      canvas.removeEventListener('pointermove', move)
-      canvas.removeEventListener('pointerleave', leave)
-      canvas.removeEventListener('pointercancel', leave)
+      window.removeEventListener('pointermove', move)
+      window.removeEventListener('pointerleave', leave)
+      window.removeEventListener('pointercancel', leave)
       if (gl && ok) drop()
     }
-  }, [word, transparentBlend])
+  }, [word, transparentBlend, wordZoneRatio])
 
   return (
     <div
@@ -717,7 +736,7 @@ export function SmokeWordmark({
       aria-label={ariaLabel ?? `${word}, written in smoke`}
       className={`relative w-full overflow-hidden ${className}`.trim()}
       style={{
-        minHeight: 220,
+        minHeight: 0,
       }}
     >
       <canvas
