@@ -61,6 +61,92 @@ export function V2ScrollEffects() {
           Boolean(node.closest('.portfolio-lightbox'))),
     })
 
+    let snapTimer: number | null = null
+    let isAutoSnapping = false
+    let userInteractedSinceSnap = false
+
+    const cancelSnapTimer = () => {
+      if (snapTimer !== null) {
+        window.clearTimeout(snapTimer)
+        snapTimer = null
+      }
+    }
+
+    const markUserInteraction = () => {
+      userInteractedSinceSnap = true
+      isAutoSnapping = false
+      cancelSnapTimer()
+    }
+
+    window.addEventListener('wheel', markUserInteraction, { passive: true })
+    window.addEventListener('touchstart', markUserInteraction, { passive: true })
+    window.addEventListener('pointerdown', markUserInteraction, { passive: true })
+
+    const runGentleSectionSnap = () => {
+      if (isMobile || isAutoSnapping || !userInteractedSinceSnap) return
+      if (
+        document.body.classList.contains('intro-active') ||
+        win.__v3IntroPending ||
+        win.__v3IntroActive ||
+        document.querySelector('.portfolio-lightbox.is-open, .portfolio-lightbox[aria-hidden="false"]')
+      ) {
+        return
+      }
+
+      const vh = window.innerHeight || 1
+      const y = window.scrollY
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - vh
+      )
+      const threshold = vh * 0.24
+
+      // Skip snapping while scrolling inside #tentang's pinned choreography
+      const aboutEl = document.getElementById('tentang')
+      if (aboutEl) {
+        const aboutRect = aboutEl.getBoundingClientRect()
+        const aboutTop = aboutRect.top + y
+        const aboutBottom = aboutRect.bottom + y
+        if (y > aboutTop + 12 && y < aboutBottom - vh * 0.3) {
+          return
+        }
+      }
+
+      const candidates: number[] = []
+      const heroEl = document.getElementById('hero')
+      if (heroEl) candidates.push(0)
+      if (aboutEl) {
+        candidates.push(Math.max(0, Math.round(aboutEl.getBoundingClientRect().top + y)))
+      }
+      const closingEl = document.getElementById('penutup')
+      if (closingEl) {
+        const closingTop = Math.round(closingEl.getBoundingClientRect().top + y)
+        candidates.push(Math.min(maxScroll, Math.max(0, closingTop)))
+      }
+
+      let bestTarget: number | null = null
+      let bestDist = Infinity
+      for (const targetY of candidates) {
+        const dist = Math.abs(targetY - y)
+        if (dist > 8 && dist < threshold && dist < bestDist) {
+          bestDist = dist
+          bestTarget = targetY
+        }
+      }
+
+      if (bestTarget === null) return
+      isAutoSnapping = true
+      userInteractedSinceSnap = false
+      lenis.scrollTo(bestTarget, {
+        offset: 0,
+        duration: 0.65,
+        easing: (t) => 1 - Math.pow(1 - t, 3),
+        onComplete: () => {
+          isAutoSnapping = false
+        },
+      })
+    }
+
     const onLenisScroll = (e: { velocity: number }) => {
       ScrollTrigger.update()
       velocityRef.current = e.velocity
@@ -71,6 +157,15 @@ export function V2ScrollEffects() {
       settleTimer = window.setTimeout(() => {
         skewSetters.forEach((setSkew) => setSkew(0))
       }, 90)
+
+      if (!isMobile && !isAutoSnapping) {
+        cancelSnapTimer()
+        snapTimer = window.setTimeout(() => {
+          if (Math.abs(velocityRef.current) < 0.08) {
+            runGentleSectionSnap()
+          }
+        }, 240)
+      }
     }
     lenis.on('scroll', onLenisScroll)
 
@@ -116,14 +211,32 @@ export function V2ScrollEffects() {
       if (!anchor) return
       const href = anchor.getAttribute('href')
       if (!href || href === '#') return
-      const dest = document.getElementById(href.slice(1))
+      const targetId = href.slice(1)
+      const dest =
+        targetId === 'kontak'
+          ? (document.getElementById('penutup') ?? document.getElementById(targetId))
+          : document.getElementById(targetId)
       if (!dest) return
 
       e.preventDefault()
-      lenis.scrollTo(dest, {
+      isAutoSnapping = true
+      userInteractedSinceSnap = false
+      cancelSnapTimer()
+      const maxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - (window.innerHeight || 1)
+      )
+      const destY = Math.min(
+        maxScroll,
+        Math.max(0, Math.round(dest.getBoundingClientRect().top + window.scrollY))
+      )
+      lenis.scrollTo(targetId === 'kontak' ? destY : dest, {
         offset: 0,
         duration: isMobile ? 0.85 : 1.05,
         easing: (t) => 1 - Math.pow(1 - t, 3),
+        onComplete: () => {
+          isAutoSnapping = false
+        },
       })
     }
     document.addEventListener('click', onDocumentClick)
@@ -140,7 +253,11 @@ export function V2ScrollEffects() {
 
     return () => {
       cancelled = true
+      cancelSnapTimer()
       if (settleTimer !== null) window.clearTimeout(settleTimer)
+      window.removeEventListener('wheel', markUserInteraction)
+      window.removeEventListener('touchstart', markUserInteraction)
+      window.removeEventListener('pointerdown', markUserInteraction)
       window.removeEventListener('immszkyy:intro-done', onIntroDone)
       window.removeEventListener('v3:intro-done', onV3IntroDone)
       window.removeEventListener('load', onWindowLoad)
@@ -455,10 +572,10 @@ export function V2ScrollEffects() {
 
           createFlyingWordsTween(contactWords, {
             trigger: contactSection,
-            start: 'top 86%',
-            end: isMobile ? 'top 44%' : 'top 38%',
+            start: 'top 90%',
+            end: isMobile ? 'top 52%' : 'top 46%',
             scrub: 1,
-            stagger: isMobile ? 0.035 : 0.06,
+            stagger: isMobile ? 0.035 : 0.055,
             mobile: isMobile,
           })
 
@@ -517,21 +634,22 @@ export function V2ScrollEffects() {
           }
         }
 
-        // ---------- Footer fade-in (bidirectional) ----------
+        // ---------- Footer fade-in synced with closing screen ----------
         const footer = document.querySelector<HTMLElement>('.v2-footer')
+        const closingScreen = document.getElementById('penutup')
         if (footer) {
           gsap.fromTo(
             footer,
-            { y: isMobile ? 0 : 14, opacity: 0 },
+            { y: isMobile ? 0 : 12, opacity: 0 },
             {
               y: 0,
               opacity: 1,
-              duration: isMobile ? 0.65 : 0.9,
+              duration: isMobile ? 0.6 : 0.8,
               ease: 'power3.out',
               clearProps: 'willChange',
               scrollTrigger: {
-                trigger: footer,
-                start: 'top 96%',
+                trigger: closingScreen ?? footer,
+                start: 'top 88%',
                 end: 'bottom 0%',
                 toggleActions: 'play reverse play reverse',
               },

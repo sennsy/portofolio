@@ -78,7 +78,7 @@ html.lenis body {
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    overflow: visible;
+    overflow: clip;
 }
 
 .v2-float-img,
@@ -134,7 +134,7 @@ html.lenis body {
     position: relative;
     z-index: 2;
     width: 100%;
-    padding: clamp(72px, 11vh, 136px) 0;
+    padding: clamp(44px, 7svh, 88px) 0;
     overflow-x: clip;
     overflow-y: visible;
     pointer-events: none;
@@ -194,10 +194,10 @@ html.lenis body {
 .v2-about-pin {
     position: relative;
     width: 100%;
-    min-height: 96svh;
+    min-height: 100svh;
     display: flex;
     align-items: center;
-    padding: clamp(80px, 12vh, 148px) clamp(24px, 5vw, 64px);
+    padding: clamp(92px, 12svh, 132px) clamp(24px, 5vw, 64px) clamp(48px, 6svh, 80px);
     overflow: visible;
 }
 
@@ -299,14 +299,33 @@ html.lenis body {
     transform: rotate(-12deg);
 }
 
-/* ---------- 2. Kontak ---------- */
+/* ---------- 2. Closing Screen (Kontak + Footer + Smoke Wordmark) ---------- */
+
+.v2-closing-screen {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow-x: clip;
+    overflow-y: visible;
+    scroll-snap-align: start;
+}
 
 .v2-contact {
-    min-height: 82svh;
+    flex: 1 0 auto;
+    min-height: auto;
     display: flex;
     align-items: center;
-    padding-top: clamp(112px, 16vh, 192px);
-    padding-bottom: clamp(112px, 16vh, 192px);
+    padding: clamp(96px, 12.5svh, 132px) clamp(24px, 5vw, 64px) clamp(20px, 3svh, 36px);
+    overflow-x: clip;
+    overflow-y: visible;
+}
+
+.v2-contact .v2-label {
+    margin-bottom: clamp(12px, 2svh, 20px);
 }
 
 .v2-contact-inner {
@@ -317,12 +336,12 @@ html.lenis body {
 
 .v2-contact-lead {
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(1.15rem, 2vw, 1.5rem);
+    font-size: clamp(1.12rem, 1.9vw, 1.48rem);
     font-weight: 400;
-    line-height: 1.55;
+    line-height: 1.5;
     color: var(--silver, #d8d8d8);
     max-width: 44ch;
-    margin-bottom: clamp(28px, 4vw, 44px);
+    margin-bottom: clamp(16px, 2.6svh, 28px);
 }
 
 .v2-email-link {
@@ -330,15 +349,15 @@ html.lenis body {
     display: inline-block;
     max-width: 100%;
     font-family: 'Poppins', sans-serif;
-    font-size: clamp(1.28rem, 5vw, 4.1rem);
+    font-size: clamp(1.25rem, 4.4vw, 3.7rem);
     font-weight: 600;
-    line-height: 1.22;
+    line-height: 1.2;
     letter-spacing: -0.035em;
     color: var(--white, #ffffff);
     text-decoration: none;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     overflow-wrap: anywhere;
-    margin-bottom: clamp(34px, 4.5vw, 52px);
+    margin-bottom: clamp(18px, 3svh, 34px);
 }
 
 .v2-email-chars {
@@ -419,47 +438,52 @@ html.lenis body {
     color: var(--muted, #9d9d9d);
 }
 
-/* Kontak subtle background decorative thumbnails (opacity <= 0.24) */
+/* Kontak subtle background decorative thumbnails placed cleanly in right open space */
 .v2-contact-img-1 {
-    width: clamp(110px, 12vw, 170px);
-    top: 12%;
-    left: 2%;
-    opacity: 0.17;
-    transform: rotate(-9deg);
+    width: clamp(96px, 10vw, 148px);
+    top: 16%;
+    right: 4%;
+    left: auto;
+    opacity: 0.12;
+    transform: rotate(-8deg);
 }
 
 .v2-contact-img-2 {
-    width: clamp(120px, 13vw, 185px);
-    top: 10%;
-    right: 3%;
-    opacity: 0.2;
-    transform: rotate(8deg);
+    width: clamp(88px, 9vw, 132px);
+    top: 34%;
+    right: 13%;
+    left: auto;
+    opacity: 0.1;
+    transform: rotate(7deg);
 }
 
 .v2-contact-img-3 {
-    width: clamp(100px, 11vw, 155px);
+    width: clamp(90px, 9.5vw, 142px);
     bottom: 10%;
-    left: 12%;
-    opacity: 0.15;
-    transform: rotate(6deg);
+    right: 3%;
+    left: auto;
+    opacity: 0.11;
+    transform: rotate(5deg);
 }
 
 .v2-contact-img-4 {
-    width: clamp(115px, 12.5vw, 175px);
-    bottom: 12%;
-    right: 10%;
-    opacity: 0.14;
-    filter: blur(1.5px);
-    transform: rotate(-7deg);
+    width: clamp(84px, 8.5vw, 126px);
+    bottom: 24%;
+    right: 20%;
+    left: auto;
+    opacity: 0.08;
+    filter: blur(2px);
+    transform: rotate(-6deg);
 }
 
 /* ---------- 3. Footer ---------- */
 
 .v2-footer {
+    flex: 0 0 auto;
     position: relative;
     z-index: 3;
     width: 100%;
-    padding: clamp(24px, 3vw, 40px) clamp(20px, 4.5vw, 64px) 10px;
+    padding: 0 clamp(24px, 5vw, 64px) 6px;
     background: transparent;
     overflow-x: clip;
     overflow-y: visible;
@@ -469,12 +493,18 @@ html.lenis body {
     width: 100%;
     max-width: none;
     margin: 0 auto;
-    padding: 18px 0 8px;
+    padding: 14px 0 6px;
     border-top: 1px solid rgba(255, 255, 255, 0.16);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
+}
+
+#crowd-showcase {
+    flex: 0 0 auto;
+    position: relative;
+    z-index: 2;
 }
 
 .v2-footer-copy {
@@ -522,6 +552,47 @@ html.lenis body {
     }
 }
 
+/* ---------- Compact Laptop Height (<= 760px) ---------- */
+
+@media (max-height: 760px) and (min-width: 769px) {
+    .v2-contact {
+        padding: 88px clamp(24px, 5vw, 64px) 16px;
+    }
+
+    .v2-contact .v2-label {
+        margin-bottom: 10px;
+    }
+
+    .v2-contact-lead {
+        font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+        margin-bottom: 14px;
+    }
+
+    .v2-email-link {
+        font-size: clamp(1.25rem, 4vw, 3.2rem);
+        padding-bottom: 6px;
+        margin-bottom: 18px;
+    }
+
+    .v2-footer-inner {
+        padding: 10px 0 4px;
+    }
+
+    .v2-contact-img-2,
+    .v2-contact-img-4 {
+        display: none;
+    }
+}
+
+/* ---------- Tablet (<= 1024px) ---------- */
+
+@media (max-width: 1024px) and (min-width: 769px) {
+    .v2-contact-img-2,
+    .v2-contact-img-4 {
+        display: none;
+    }
+}
+
 /* ---------- Mobile (< 768px) ---------- */
 
 @media (max-width: 768px) {
@@ -535,7 +606,7 @@ html.lenis body {
     }
 
     .v2-marquee-band {
-        padding: 52px 0;
+        padding: 40px 0;
     }
 
     .v2-marquee-row-desktop {
@@ -543,8 +614,10 @@ html.lenis body {
     }
 
     .v2-about-pin {
-        min-height: auto;
-        padding: 80px 22px;
+        min-height: 100svh;
+        display: flex;
+        align-items: center;
+        padding: 92px 22px 48px;
         overflow: visible;
     }
 
@@ -607,23 +680,25 @@ html.lenis body {
 
     .v2-contact {
         min-height: auto;
-        padding: 84px 22px;
+        padding: 92px 22px 24px;
     }
 
     .v2-contact-img-1 {
-        width: 92px;
-        top: 6%;
-        left: -16px;
-        opacity: 0.12;
+        width: 82px;
+        top: 10%;
+        right: -10px;
+        left: auto;
+        opacity: 0.1;
         transform: rotate(-4deg);
     }
 
     .v2-contact-img-2 {
-        width: 96px;
+        width: 82px;
         bottom: 8%;
         top: auto;
-        right: -16px;
-        opacity: 0.12;
+        right: -12px;
+        left: auto;
+        opacity: 0.09;
         transform: rotate(4deg);
     }
 
@@ -637,7 +712,11 @@ html.lenis body {
     }
 
     .v2-footer {
-        padding: 20px 22px 8px;
+        padding: 0 22px 6px;
+    }
+
+    .v2-footer-inner {
+        padding: 12px 0 6px;
     }
 
     .v2-footer-copy,

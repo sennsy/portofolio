@@ -485,7 +485,7 @@ const Skiper39 = ({
       aria-label="Immszkyy Smoke Wordmark"
       className={`relative w-full overflow-x-clip overflow-y-visible bg-gradient-to-b from-transparent via-[#0f0f11]/80 to-[#09090a] text-white select-none ${className}`.trim()}
       style={{
-        height: 'clamp(220px, 25vw, 340px)',
+        height: 'clamp(150px, 22vh, 250px)',
       }}
     >
       {/* Interactive WebGL smoke-wind IMMSZKYY revealed letter-by-letter right behind the passing crowd */}
