@@ -25,12 +25,16 @@ export function stageHeight(w: number) {
   return Math.round(Math.max(220, Math.min(340, w * 0.25)))
 }
 
-// Wordmark fit: width of the word is 84% of the stage, baseline sits cleanly
-// above the bottom edge, leaving generous headroom for curling smoke.
+// Wordmark fit: bounded by both 84% of stage width and available stage height
+// so letter tops never clip while preserving generous headroom for curling smoke.
 export function wordLayout(w: number, h: number, measured100: number) {
   const safeMeasured = Math.max(1, measured100)
-  const fs = (w * 0.84 * 100) / safeMeasured
-  return { fs, x: w / 2, base: h - Math.max(16, w * 0.032) }
+  const bottomPad = Math.max(14, Math.min(34, h * 0.14))
+  const fsByWidth = (w * 0.84 * 100) / safeMeasured
+  // Arial Black cap-height is ~0.72 * fs; keep it within ~64% of space above baseline
+  const fsByHeight = ((Math.max(40, h - bottomPad)) * 0.64) / 0.72
+  const fs = Math.min(fsByWidth, fsByHeight)
+  return { fs, x: w / 2, base: h - bottomPad }
 }
 
 // Pointer wind is capped at this many stage heights per second.
