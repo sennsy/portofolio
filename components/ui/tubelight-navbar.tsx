@@ -5,6 +5,13 @@ import { motion, useReducedMotion } from 'motion/react'
 import { ArrowUpRight, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+type ScrollTargetLenis = {
+  scrollTo?: (
+    target: string | number | HTMLElement,
+    options?: { offset?: number; duration?: number; immediate?: boolean }
+  ) => void
+}
+
 export interface NavItem {
   name: string
   mobileName?: string
@@ -43,30 +50,57 @@ export function NavBar({
   const [scrollProgress, setScrollProgress] = useState(0)
   const clickLockUntilRef = useRef<number>(0)
 
-  // Smooth scroll helper that plays nicely with both Lenis and native scrolling
+  // Smooth scroll helper synced with existing window.__v2Lenis (falls back to native scroll)
   const handleNavigate = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, url: string, tabName?: string) => {
       if (tabName) {
         setActiveTab(tabName)
-        clickLockUntilRef.current = Date.now() + 950
+        clickLockUntilRef.current = Date.now() + 1000
       }
 
       if (!url.startsWith('#')) return
 
+      const lenis = (window as unknown as { __v2Lenis?: ScrollTargetLenis | null }).__v2Lenis
       const id = url.slice(1)
-      if (!id) {
+
+      if (!id || id === 'hero') {
         e.preventDefault()
-        window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })
+        e.stopPropagation()
+        if (lenis?.scrollTo) {
+          lenis.scrollTo(0, { duration: prefersReduced ? 0 : 0.95 })
+        } else {
+          window.scrollTo({ top: 0, behavior: prefersReduced ? 'auto' : 'smooth' })
+        }
         return
       }
 
-      const target = document.getElementById(id)
+      const target =
+        id === 'kontak'
+          ? (document.getElementById('penutup') ?? document.getElementById(id))
+          : document.getElementById(id)
+
       if (target) {
         e.preventDefault()
-        target.scrollIntoView({
-          behavior: prefersReduced ? 'auto' : 'smooth',
-          block: 'start',
-        })
+        e.stopPropagation()
+        if (lenis?.scrollTo) {
+          const maxScroll = Math.max(
+            0,
+            document.documentElement.scrollHeight - (window.innerHeight || 1)
+          )
+          const destY = Math.min(
+            maxScroll,
+            Math.max(0, Math.round(target.getBoundingClientRect().top + window.scrollY))
+          )
+          lenis.scrollTo(id === 'kontak' ? destY : target, {
+            offset: 0,
+            duration: prefersReduced ? 0 : 1.0,
+          })
+        } else {
+          target.scrollIntoView({
+            behavior: prefersReduced ? 'auto' : 'smooth',
+            block: 'start',
+          })
+        }
       }
     },
     [prefersReduced]
@@ -106,7 +140,6 @@ export function NavBar({
           }
         }
 
-        // Near bottom of page, highlight the last section item
         if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
           currentName = items[items.length - 1]?.name ?? currentName
         }
@@ -136,59 +169,61 @@ export function NavBar({
     <motion.nav
       aria-label="Navigasi utama"
       initial={false}
-      animate={
-        visible
-          ? { opacity: 1, y: 0 }
-          : { opacity: 0, y: 12, pointerEvents: 'none' }
-      }
+      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
       transition={{
-        duration: prefersReduced ? 0.15 : 0.5,
+        duration: prefersReduced ? 0.15 : 0.45,
         ease: [0.16, 1, 0.3, 1],
       }}
+      style={{ pointerEvents: visible ? 'auto' : 'none' }}
       className={cn(
         'fixed left-1/2 -translate-x-1/2 z-[95]',
         'bottom-[max(14px,env(safe-area-inset-bottom))] md:bottom-auto md:top-5',
-        'max-w-[calc(100vw-20px)]',
-        visible ? 'pointer-events-auto' : 'pointer-events-none',
+        'max-w-[calc(100vw-20px)] font-[Poppins,sans-serif]',
         className
       )}
     >
       <div
         className={cn(
-          'relative flex items-center gap-1 md:gap-1.5 rounded-full p-1.5',
-          'bg-[linear-gradient(145deg,rgba(44,44,46,0.86),rgba(16,16,18,0.92))]',
-          'border border-white/14',
-          'shadow-[0_14px_38px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.1)]',
+          'relative flex items-center gap-1 md:gap-2 rounded-full',
+          'p-1.5 md:px-2.5 md:py-2',
+          'bg-[linear-gradient(145deg,rgba(48,48,50,0.88),rgba(17,17,19,0.92))]',
+          'border border-white/15',
+          'shadow-[0_18px_46px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]',
           'backdrop-blur-xl'
         )}
       >
-        {/* Brand mark (desktop only — mobile shows clean top header inside hero) */}
+        {/* Brand mark (desktop only — mobile keeps minimal hero header) */}
         {brand && (
           <>
             <a
               href={brand.href}
               onClick={(e) => handleNavigate(e, brand.href, items[0]?.name)}
               aria-label={brand.name}
-              className="hidden md:inline-flex items-center justify-center rounded-full pl-2.5 pr-2 py-1.5 shrink-0 transition-opacity hover:opacity-85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className={cn(
+                'hidden md:inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer',
+                'h-9 w-9 bg-white/5 border border-white/10',
+                'transition-colors duration-200 hover:bg-white/12',
+                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+              )}
             >
               {brand.logoSrc ? (
                 <img
                   src={brand.logoSrc}
                   alt={brand.name}
-                  width={26}
-                  height={26}
+                  width={22}
+                  height={22}
                   decoding="async"
-                  className="h-[24px] w-[24px] rounded-[6px] object-contain"
+                  className="h-[22px] w-[22px] rounded-[5px] object-contain pointer-events-none"
                 />
               ) : (
-                <span className="text-[13px] font-bold tracking-tight text-white">
-                  {brand.name}
+                <span className="text-[12px] font-bold tracking-tight text-white">
+                  {brand.name.slice(0, 2)}
                 </span>
               )}
             </a>
             <span
               aria-hidden="true"
-              className="hidden md:block h-5 w-px bg-white/12 mx-0.5 shrink-0"
+              className="hidden md:block h-5 w-px bg-white/14 shrink-0"
             />
           </>
         )}
@@ -206,10 +241,10 @@ export function NavBar({
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => handleNavigate(e, item.url, item.name)}
                 className={cn(
-                  'relative flex flex-col md:flex-row items-center justify-center gap-0.5 md:gap-1.5',
-                  'rounded-full px-3.5 py-2 md:px-5 md:py-2',
-                  'min-w-[66px] md:min-w-0 min-h-[46px] md:min-h-0',
-                  'text-[10px] leading-none md:text-[13.5px] font-medium whitespace-nowrap shrink-0',
+                  'relative flex flex-col md:flex-row items-center justify-center cursor-pointer touch-manipulation',
+                  'rounded-full px-3 py-2 md:px-5 md:py-2.5',
+                  'min-w-[64px] md:min-w-0 min-h-[46px] md:min-h-[38px]',
+                  'text-[10px] leading-none md:text-[13.5px] md:leading-none font-medium tracking-[-0.01em] whitespace-nowrap shrink-0',
                   'transition-colors duration-200 select-none',
                   'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
                   isActive
@@ -217,11 +252,11 @@ export function NavBar({
                     : 'text-white/65 hover:text-white'
                 )}
               >
-                <span className="hidden md:inline relative z-10">
+                <span className="hidden md:inline relative z-10 pointer-events-none">
                   {item.name}
                 </span>
 
-                <span className="md:hidden relative z-10 flex flex-col items-center gap-1">
+                <span className="md:hidden relative z-10 flex flex-col items-center gap-1 pointer-events-none">
                   <Icon
                     size={17}
                     strokeWidth={isActive ? 2.4 : 1.9}
@@ -235,7 +270,7 @@ export function NavBar({
                 {isActive && (
                   <motion.div
                     layoutId="tubelight-lamp"
-                    className="absolute inset-0 rounded-full bg-white/10 border border-white/14 -z-0"
+                    className="pointer-events-none absolute inset-0 rounded-full bg-white/12 border border-white/18 z-0"
                     initial={false}
                     transition={
                       prefersReduced
@@ -243,14 +278,14 @@ export function NavBar({
                         : { type: 'spring', stiffness: 320, damping: 30 }
                     }
                   >
-                    {/* Glowing tubelight beam */}
+                    {/* Glowing tubelight beam perched cleanly above active pill */}
                     <div
                       aria-hidden="true"
-                      className="absolute -top-[5px] md:-top-[6px] left-1/2 -translate-x-1/2 w-8 md:w-9 h-[3px] bg-white rounded-full shadow-[0_0_10px_rgba(255,255,255,0.95)]"
+                      className="pointer-events-none absolute -top-[6px] md:-top-[8px] left-1/2 -translate-x-1/2 w-8 md:w-10 h-[3px] bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.95)]"
                     >
-                      <div className="absolute w-14 h-6 bg-white/25 rounded-full blur-md -top-2 -left-3" />
-                      <div className="absolute w-9 h-5 bg-white/30 rounded-full blur-md -top-1 left-0" />
-                      <div className="absolute w-5 h-3.5 bg-white/45 rounded-full blur-sm top-0 left-2" />
+                      <div className="absolute w-14 h-6 bg-white/25 rounded-full blur-md -top-2 -left-2" />
+                      <div className="absolute w-10 h-5 bg-white/30 rounded-full blur-md -top-1 left-0" />
+                      <div className="absolute w-6 h-3.5 bg-white/45 rounded-full blur-sm top-0 left-2" />
                     </div>
                   </motion.div>
                 )}
@@ -264,32 +299,32 @@ export function NavBar({
           <>
             <span
               aria-hidden="true"
-              className="hidden md:block h-5 w-px bg-white/12 mx-0.5 shrink-0"
+              className="hidden md:block h-5 w-px bg-white/14 shrink-0"
             />
             <a
               href={cta.href}
               onClick={(e) => handleNavigate(e, cta.href, items[items.length - 1]?.name)}
               className={cn(
-                'hidden md:inline-flex items-center gap-1 rounded-full shrink-0 whitespace-nowrap',
-                'bg-white text-[#111111] px-4 py-2 text-[13px] font-semibold leading-none',
-                'transition-transform duration-200 hover:scale-[1.03] hover:bg-[#ececec]',
+                'hidden md:inline-flex items-center justify-center gap-1.5 rounded-full shrink-0 whitespace-nowrap cursor-pointer',
+                'bg-white text-[#111111] h-9 px-5 text-[13px] font-semibold leading-none tracking-[-0.01em]',
+                'transition-all duration-200 hover:scale-[1.03] hover:bg-[#ededed] active:scale-[0.98]',
                 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
               )}
             >
-              <span>{cta.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="pointer-events-none">{cta.label}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 pointer-events-none" aria-hidden="true" />
             </a>
           </>
         )}
 
-        {/* Subtle GPU-accelerated scroll progress line tucked inside the pill */}
+        {/* Subtle GPU-accelerated scroll progress hairline tucked inside the bottom edge */}
         {showProgress && (
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-5 bottom-[2px] h-[1.5px] overflow-hidden rounded-full bg-white/8"
+            className="pointer-events-none absolute inset-x-6 bottom-[2.5px] h-[1.5px] overflow-hidden rounded-full bg-white/8"
           >
             <div
-              className="h-full w-full origin-left bg-white/75"
+              className="h-full w-full origin-left bg-white/80"
               style={{ transform: `scaleX(${scrollProgress})` }}
             />
           </div>

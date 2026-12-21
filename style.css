@@ -8,7 +8,7 @@
 /* RESET */
 /* ========================= */
 
-:where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#helix-portfolio-root):not(#helix-portfolio-root *):not(#skiper39-root):not(#skiper39-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *)){
+:where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#helix-portfolio-root):not(#helix-portfolio-root *):not(#skiper39-root):not(#skiper39-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *):not(#tubelight-nav-root):not(#tubelight-nav-root *)){
     margin:0;
     padding:0;
     box-sizing:border-box;
@@ -16,7 +16,7 @@
 }
 
 @media (min-width: 769px) and (hover: hover) and (pointer: fine) {
-    :where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *)){
+    :where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *):not(#tubelight-nav-root):not(#tubelight-nav-root *)){
         cursor:none !important;
     }
 }

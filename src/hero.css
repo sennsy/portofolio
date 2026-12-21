@@ -25,6 +25,7 @@
 #tubelight-nav-root {
   position: relative;
   z-index: 95;
+  pointer-events: none;
 }
 
 body.intro-active #tubelight-nav-root {
