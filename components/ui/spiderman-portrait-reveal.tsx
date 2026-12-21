@@ -19,8 +19,7 @@ export interface SpidermanPortraitRevealProps {
   className?: string
 }
 
-const DEFAULT_SPIDERMAN_SRC =
-  './assets/aistudio/bedf0770-ab42-450b-a504-68b95b5433c4_07b8ef1e.png'
+const DEFAULT_SPIDERMAN_SRC = './assets/clown-portrait.webp'
 
 const MIN_REVEAL_RADIUS_PX = 76
 const MAX_REVEAL_RADIUS_PX = 132
@@ -249,21 +248,21 @@ export function SpidermanPortraitReveal({
         />
       </div>
 
-      {/* z-10: Spider-Man cutout — clipped to the exact same circle above the base */}
+      {/* z-10: Reveal portrait — clipped to the exact same circle above the base */}
       <div
         ref={revealLayerRef}
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-hidden"
       >
         <img
           src={spidermanSrc}
           alt=""
           width={1024}
-          height={1535}
+          height={1536}
           decoding="async"
           style={{
-            transform: 'translate(-2.0%, 3.6%) scale(1.03)',
-            transformOrigin: 'center center',
+            transform: 'translate(0.5%, -3.2%) scale(1.07)',
+            transformOrigin: '50% 35%',
           }}
           className="block h-full w-full select-none object-contain object-bottom"
         />

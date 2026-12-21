@@ -20,9 +20,9 @@ export function isEmail(v: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim())
 }
 
-// Stage height for a given width: roomy headroom so rising smoke never clips.
+// Stage height for a given width: balanced headroom for curling smoke and grounded crowd.
 export function stageHeight(w: number) {
-  return Math.round(Math.max(230, Math.min(460, w * 0.31)))
+  return Math.round(Math.max(220, Math.min(340, w * 0.25)))
 }
 
 // Wordmark fit: width of the word is 84% of the stage, baseline sits cleanly
@@ -30,7 +30,7 @@ export function stageHeight(w: number) {
 export function wordLayout(w: number, h: number, measured100: number) {
   const safeMeasured = Math.max(1, measured100)
   const fs = (w * 0.84 * 100) / safeMeasured
-  return { fs, x: w / 2, base: h - Math.max(18, w * 0.036) }
+  return { fs, x: w / 2, base: h - Math.max(16, w * 0.032) }
 }
 
 // Pointer wind is capped at this many stage heights per second.

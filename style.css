@@ -8,7 +8,7 @@
 /* RESET */
 /* ========================= */
 
-:where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#skiper39-root):not(#skiper39-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *)){
+:where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#helix-portfolio-root):not(#helix-portfolio-root *):not(#skiper39-root):not(#skiper39-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *)){
     margin:0;
     padding:0;
     box-sizing:border-box;
@@ -51,7 +51,8 @@ html,
 body{
     width: 100%;
     min-height: 100vh;
-    overflow-x: hidden;
+    overflow-x: clip;
+    overflow-y: visible;
     position: relative;
     touch-action: pan-y pinch-zoom;
 }

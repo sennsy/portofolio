@@ -308,17 +308,23 @@ export function V2ScrollEffects() {
             initDepthParallax(aboutStage, true)
 
             if (aboutLabel) {
-              gsap.from(aboutLabel, {
-                y: 16,
-                opacity: 0,
-                duration: 0.65,
-                ease: 'power3.out',
-                scrollTrigger: {
-                  trigger: aboutStage,
-                  start: 'top 84%',
-                  once: true,
-                },
-              })
+              gsap.fromTo(
+                aboutLabel,
+                { y: 16, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.65,
+                  ease: 'power3.out',
+                  clearProps: 'willChange',
+                  scrollTrigger: {
+                    trigger: aboutStage,
+                    start: 'top 86%',
+                    end: 'bottom 12%',
+                    toggleActions: 'play reverse play reverse',
+                  },
+                }
+              )
             }
 
             createFlyingWordsTween(aboutWords, {
@@ -346,10 +352,12 @@ export function V2ScrollEffects() {
                   clipPath: 'inset(0% 0% 0% 0% round 18px)',
                   duration: 0.85,
                   ease: 'expo.out',
+                  clearProps: 'willChange',
                   scrollTrigger: {
                     trigger: skillFrame,
-                    start: 'top 88%',
-                    once: true,
+                    start: 'top 90%',
+                    end: 'bottom 10%',
+                    toggleActions: 'play reverse play reverse',
                   },
                 }
               )
@@ -357,7 +365,7 @@ export function V2ScrollEffects() {
           }
         }
 
-        // ---------- Tahap 4: Divider draw-in ----------
+        // ---------- Divider draw-in (bidirectional) ----------
         const divider = document.querySelector<HTMLElement>('.v2-divider')
         if (divider) {
           gsap.fromTo(
@@ -370,14 +378,15 @@ export function V2ScrollEffects() {
               clearProps: 'willChange',
               scrollTrigger: {
                 trigger: divider,
-                start: 'top 90%',
-                once: true,
+                start: 'top 92%',
+                end: 'bottom 8%',
+                toggleActions: 'play reverse play reverse',
               },
             }
           )
         }
 
-        // ---------- Tahap 4: Kontak flying letters & staggered links ----------
+        // ---------- Kontak flying letters & staggered links (bidirectional) ----------
         const contactSection = document.getElementById('kontak')
         if (contactSection) {
           initDepthParallax(contactSection, isMobile)
@@ -409,11 +418,12 @@ export function V2ScrollEffects() {
                 opacity: 1,
                 duration: isMobile ? 0.65 : 0.85,
                 ease: 'power3.out',
-                clearProps: 'transform,opacity,willChange',
+                clearProps: 'willChange',
                 scrollTrigger: {
                   trigger: contactSection,
-                  start: 'top 84%',
-                  once: true,
+                  start: 'top 86%',
+                  end: 'bottom 10%',
+                  toggleActions: 'play reverse play reverse',
                 },
               }
             )
@@ -447,11 +457,12 @@ export function V2ScrollEffects() {
                 duration: isMobile ? 0.68 : 0.95,
                 stagger: isMobile ? 0.018 : 0.028,
                 ease: isMobile ? 'power3.out' : 'expo.out',
-                clearProps: 'transform,opacity,willChange',
+                clearProps: 'willChange',
                 scrollTrigger: {
                   trigger: emailLink,
-                  start: 'top 88%',
-                  once: true,
+                  start: 'top 90%',
+                  end: 'bottom 10%',
+                  toggleActions: 'play reverse play reverse',
                 },
               }
             )
@@ -467,18 +478,22 @@ export function V2ScrollEffects() {
                 duration: isMobile ? 0.6 : 0.85,
                 stagger: isMobile ? 0.08 : 0.14,
                 ease: 'power3.out',
-                clearProps: 'transform,opacity,willChange',
+                clearProps: 'willChange',
+                onComplete: () => {
+                  gsap.set(socialLinks, { clearProps: 'transform' })
+                },
                 scrollTrigger: {
                   trigger: linksWrap ?? contactSection,
-                  start: 'top 92%',
-                  once: true,
+                  start: 'top 94%',
+                  end: 'bottom 6%',
+                  toggleActions: 'play reverse play reverse',
                 },
               }
             )
           }
         }
 
-        // ---------- Tahap 4: Footer fade-in ----------
+        // ---------- Footer fade-in (bidirectional) ----------
         const footer = document.querySelector<HTMLElement>('.v2-footer')
         if (footer) {
           gsap.fromTo(
@@ -489,11 +504,12 @@ export function V2ScrollEffects() {
               opacity: 1,
               duration: isMobile ? 0.65 : 0.9,
               ease: 'power3.out',
-              clearProps: 'transform,opacity,willChange',
+              clearProps: 'willChange',
               scrollTrigger: {
                 trigger: footer,
                 start: 'top 96%',
-                once: true,
+                end: 'bottom 0%',
+                toggleActions: 'play reverse play reverse',
               },
             }
           )

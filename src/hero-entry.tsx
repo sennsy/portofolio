@@ -2,6 +2,7 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './hero.css'
 import Elias from '@/components/ui/elias-author-hero'
+import HelixRibbonHero from '@/components/ui/helix-ribbon-hero'
 import Skiper39 from '@/components/ui/skiper39'
 import V2ScrollEffects from '@/components/ui/v2-scroll-effects'
 
@@ -173,6 +174,32 @@ if (rootEl) {
   createRoot(rootEl).render(
     <StrictMode>
       <ImmszkyyHeroApp />
+    </StrictMode>
+  )
+}
+
+const helixPortfolioEl = document.getElementById('helix-portfolio-root')
+if (helixPortfolioEl) {
+  createRoot(helixPortfolioEl).render(
+    <StrictMode>
+      <HelixRibbonHero
+        screens={2.6}
+        greeting="PORTOFOLIO"
+        name="DESAIN."
+        portrait="./assets/Logo-navbar.webp"
+        portraitAlt="Logo Immszkyy"
+        count="( 12 KARYA PILIHAN )"
+        bio="Kumpulan karya desain poster produk, feed Instagram, grafis clothing, thumbnail, dan banner untuk brand serta creator."
+        note={{
+          prefix: 'Koleksi lengkap tersedia di Instagram',
+          linkLabel: '@immszkyy',
+          href: 'https://www.instagram.com/izmedtzz/',
+        }}
+        scrollHint="Scroll ↓"
+        background="transparent"
+        foreground="#ffffff"
+        showNav={false}
+      />
     </StrictMode>
   )
 }

@@ -198,18 +198,30 @@ const CrowdCanvas = ({
       if (!canvas || !isInitialized) return
       ctx.clearRect(0, 0, canvas.width, canvas.height)
 
-      // Compute strictly monotonic horizontal reveal X locked to the crowd wave
+      // Track the trailing edge (~15th percentile of active crowd, or 1.2 once past)
+      // so as the full-width crowd calmly clears left -> right over ~3.3s,
+      // IMMSZKYY ignites progressively behind them (I -> M -> M -> S -> Z -> K -> Y -> Y)
       if (hasStarted && !hasCompleted && totalWave > 0 && stage.width > 0) {
-        let sumX = completedCount * 1.12
-        for (let i = 0; i < crowd.length; i++) {
-          const p = crowd[i]
-          sumX += (p.x + p.width * 0.5) / stage.width
-        }
-        // Slight trailing offset so letters ignite right behind the passing crowd
-        const rawWaveX = sumX / totalWave - 0.025
-        if (rawWaveX > lastRevealX) {
-          lastRevealX = rawWaveX
-          onRevealProgressRef.current?.(Math.min(1.2, lastRevealX))
+        if (crowd.length === 0) {
+          lastRevealX = 1.2
+          onRevealProgressRef.current?.(1.2)
+        } else {
+          let sumTail = 0
+          const activeXs = crowd
+            .map((p) => (p.x + p.width * 0.5) / stage.width)
+            .sort((a, b) => a - b)
+          const sampleCount = Math.min(
+            activeXs.length,
+            Math.max(3, Math.ceil(activeXs.length * 0.16))
+          )
+          for (let i = 0; i < sampleCount; i++) {
+            sumTail += activeXs[i]
+          }
+          const trailingX = sumTail / sampleCount + 0.04
+          if (trailingX > lastRevealX) {
+            lastRevealX = trailingX
+            onRevealProgressRef.current?.(Math.min(1.2, lastRevealX))
+          }
         }
       }
 
@@ -256,43 +268,51 @@ const CrowdCanvas = ({
       const pool = [...allPeeps]
       const targetCount =
         stage.width < 520
-          ? Math.min(20, pool.length)
+          ? Math.min(48, pool.length)
           : stage.width < 900
-            ? Math.min(28, pool.length)
-            : Math.min(36, pool.length)
+            ? Math.min(76, pool.length)
+            : pool.length
 
       totalWave = targetCount
       completedCount = 0
 
-      // Calm, steady single stroll across the stage (not a sprint)
-      const baseCrossDuration = 3.9
-      const maxDelay = 0.55
+      // Full crowd spanning right-to-left immediately, strolling calmly rightward (~3.3s)
+      const baseSpeed = (stage.width + 180) / 3.35
+      const visibleFootRatio = 0.89
 
       for (let i = 0; i < targetCount && pool.length; i++) {
         const peep = removeRandomFromArray(pool)
         peep.setScale(stage.scale)
 
         const hop = Math.max(2.5, 4.2 * stage.scale)
-        const maxTopY = hop + 8
-        const maxBottomY = Math.max(maxTopY, stage.height - peep.height - 6)
+        const minGroundedY = stage.height - peep.height * visibleFootRatio
+        const maxTopY = Math.max(hop + 4, minGroundedY)
+        const maxBottomY = Math.max(
+          maxTopY + 12,
+          stage.height - peep.height * 0.58
+        )
         const depth = gsap.parseEase('power2.out')(Math.random())
         const startY = maxTopY + depth * (maxBottomY - maxTopY)
 
-        const startX = -peep.width - randomRange(0, 28)
-        const endX = stage.width + 16
+        // Spread the entire crowd from left edge to right edge at t=0
+        const tNorm = targetCount > 1 ? i / (targetCount - 1) : 0
+        const spanMin = -peep.width * 0.9 - stage.width * 0.08
+        const spanMax = stage.width * 0.92
+        const startX =
+          spanMin + tNorm * (spanMax - spanMin) + randomRange(-24, 24)
+        const endX = stage.width + peep.width * 0.35
 
         peep.x = startX
         peep.y = startY
         peep.anchorY = startY
         peep.scaleX = 1
 
-        const tNorm = targetCount > 1 ? i / (targetCount - 1) : 0
-        const delay = tNorm * maxDelay + randomRange(0, 0.1)
-        const xDuration = baseCrossDuration * randomRange(0.94, 1.08)
+        const distance = Math.max(80, endX - startX)
+        const speed = baseSpeed * randomRange(0.92, 1.08)
+        const xDuration = distance / speed
         const yDuration = randomRange(0.46, 0.56)
 
         const tl = gsap.timeline({
-          delay,
           onComplete: () => {
             removeItemFromArray(crowd, peep)
             completedCount += 1
@@ -357,12 +377,12 @@ const CrowdCanvas = ({
       stage.width = nextWidth
       stage.height = nextHeight
       stage.dpr = Math.min(window.devicePixelRatio || 1, 2)
-      // Keep full-body OpenPeeps sprites uncropped inside stage height (cell height = 324px)
-      const heightScale = (stage.height * 0.78) / 324
-      const widthScale = Math.min(0.8, Math.max(0.46, stage.width / 1280))
+      // Proportionally size OpenPeeps characters like original Skiper39 so they sit grounded on the floor edge
+      const heightScale = (stage.height * 0.92) / 324
+      const widthScale = Math.min(0.92, Math.max(0.56, stage.width / 1280))
       stage.scale = Math.min(
-        heightScale,
-        Math.max(0.42, widthScale * 1.05)
+        0.92,
+        Math.max(0.56, Math.min(heightScale, widthScale * 1.15))
       )
 
       canvas.width = Math.round(stage.width * stage.dpr)
@@ -465,7 +485,7 @@ const Skiper39 = ({
       aria-label="Immszkyy Smoke Wordmark"
       className={`relative w-full overflow-x-clip overflow-y-visible bg-gradient-to-b from-transparent via-[#0f0f11]/80 to-[#09090a] text-white select-none ${className}`.trim()}
       style={{
-        height: 'clamp(230px, 31vw, 460px)',
+        height: 'clamp(220px, 25vw, 340px)',
       }}
     >
       {/* Interactive WebGL smoke-wind IMMSZKYY revealed letter-by-letter right behind the passing crowd */}
@@ -490,10 +510,10 @@ const Skiper39 = ({
         />
       </div>
 
-      {/* Walking OpenPeeps crowd crosses once (~3s) from left to right, unveiling each letter */}
+      {/* Walking OpenPeeps crowd crosses once full left-to-right, unveiling each letter */}
       {!crowdDone && (
         <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] h-full w-full"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] h-full w-full overflow-hidden"
           style={{
             WebkitMaskImage:
               'linear-gradient(to right, transparent 0%, #000 4%, #000 96%, transparent 100%)',
@@ -512,10 +532,10 @@ const Skiper39 = ({
         </div>
       )}
 
-      {/* Soft ground shadow anchoring the stage floor */}
+      {/* Soft ground shadow anchoring the crowd cleanly to the floor */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-6 bg-gradient-to-t from-[#09090a]/60 to-transparent"
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-12 bg-gradient-to-t from-[#09090a] via-[#09090a]/45 to-transparent"
       />
     </section>
   )
