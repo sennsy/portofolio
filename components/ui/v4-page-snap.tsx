@@ -642,6 +642,12 @@ export function V4PageSnap() {
 
       // CAPTURE phase intercepts wheel BEFORE Lenis so Lenis never double-scrolls ("kebablasan")
       const onWheel = (e: WheelEvent) => {
+        if (root.classList.contains('v6-menu-open')) {
+          e.preventDefault()
+          e.stopPropagation()
+          window.dispatchEvent(new Event('v6:request-close'))
+          return
+        }
         if (reduced || isIntroLocked() || isPointerDragging) return
         const target = e.target instanceof HTMLElement ? e.target : null
         if (target?.closest('.portfolio-lightbox, .hrh-lightbox, [data-lenis-prevent]')) return
@@ -738,6 +744,7 @@ export function V4PageSnap() {
       }
 
       const onKeyDown = (e: KeyboardEvent) => {
+        if (root.classList.contains('v6-menu-open')) return
         if (reduced || isIntroLocked() || isTransitioning || Date.now() < cooldownUntil) return
         if (document.querySelector('.portfolio-lightbox.show, .hrh-lightbox')) return
         const active = document.activeElement

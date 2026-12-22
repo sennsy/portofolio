@@ -1424,6 +1424,205 @@ html.v4m-reduced .v4m-kontak-float-layer {
     display: none !important;
 }
 
+/* ============================================================
+   Immszkyy v6 — Menu Studio (Tahap 1: Functional List + Toast + Artwork Guard)
+   Scoped with #v6-menu-root / .v6- (zero global user-select lock)
+   ============================================================ */
+
+/* Lightweight protection strictly on portfolio artwork images */
+.hrh-card,
+.hrh-card-img,
+.hrh-card img,
+.hrh-lightbox-img,
+.hrh-slice,
+.ea-book-cover,
+.ea-book-scene img,
+.slide img,
+.portfolio-lightbox img {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none;
+    -webkit-touch-callout: none;
+}
+
+/* Restore crisp native cursor over Menu Studio (including inside #hero) */
+html.v6-menu-open [data-slot="elias"][data-custom-cursor="true"],
+html.v6-menu-open [data-slot="elias"][data-custom-cursor="true"] a,
+html.v6-menu-open [data-slot="elias"][data-custom-cursor="true"] button {
+    cursor: auto !important;
+}
+
+html.v6-menu-open .cursor-dot,
+html.v6-menu-open .cursor-ring {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+#v6-menu-root {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    pointer-events: none;
+}
+
+.v6-ctx-menu {
+    position: fixed;
+    z-index: 99990;
+    pointer-events: auto;
+    min-width: 244px;
+    max-width: min(304px, calc(100vw - 24px));
+    padding: 8px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, rgba(36, 36, 40, 0.88), rgba(14, 14, 17, 0.94));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 24px 56px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: #f4f4f5;
+    font-family: 'Poppins', 'Figtree', ui-sans-serif, system-ui, sans-serif;
+    cursor: default;
+}
+
+.v6-ctx-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px 8px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.v6-ctx-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    flex: 0 0 auto;
+    background: #ef4444;
+}
+
+.v6-ctx-title {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.v6-ctx-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.v6-ctx-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: #f4f4f5;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
+}
+
+.v6-ctx-item:hover,
+.v6-ctx-item:focus-visible {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    outline: none;
+}
+
+.v6-ctx-item:focus-visible {
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.72);
+}
+
+.v6-ctx-item.is-accent .v6-ctx-item-icon {
+    color: #f87171;
+}
+
+.v6-ctx-item.is-accent:hover,
+.v6-ctx-item.is-accent:focus-visible {
+    background: rgba(239, 68, 68, 0.16);
+}
+
+.v6-ctx-item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.v6-ctx-item-label {
+    flex: 1 1 auto;
+    white-space: nowrap;
+}
+
+.v6-ctx-item-sub {
+    flex: 0 0 auto;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.48);
+    white-space: nowrap;
+}
+
+.v6-toast {
+    position: fixed;
+    left: 50%;
+    bottom: max(22px, env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    z-index: 99995;
+    pointer-events: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(16, 16, 20, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #ffffff;
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.v6-toast-accent {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: #ef4444;
+    flex: 0 0 auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v6-ctx-item {
+        transition: none;
+    }
+}
+
+
 
 
 

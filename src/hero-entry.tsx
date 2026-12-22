@@ -6,6 +6,7 @@ import HelixRibbonHero from '@/components/ui/helix-ribbon-hero'
 import Skiper39 from '@/components/ui/skiper39'
 import '../v4.css'
 import V4PageSnap from '@/components/ui/v4-page-snap'
+import V6ContextMenu from '@/components/ui/v6-context-menu'
 import IntroStory, { shouldPlayV3Intro } from '@/components/ui/v3-intro-story'
 import { NavBar, type NavItem } from '@/components/ui/tubelight-navbar'
 import { Briefcase, Home, Mail, User } from 'lucide-react'
@@ -311,6 +312,20 @@ if (v2ScrollRootEl) {
   createRoot(v2ScrollRootEl).render(
     <StrictMode>
       <V4PageSnap />
+    </StrictMode>
+  )
+}
+
+if (typeof document !== 'undefined') {
+  let v6MenuRootEl = document.getElementById('v6-menu-root')
+  if (!v6MenuRootEl) {
+    v6MenuRootEl = document.createElement('div')
+    v6MenuRootEl.id = 'v6-menu-root'
+    document.body.appendChild(v6MenuRootEl)
+  }
+  createRoot(v6MenuRootEl).render(
+    <StrictMode>
+      <V6ContextMenu />
     </StrictMode>
   )
 }
