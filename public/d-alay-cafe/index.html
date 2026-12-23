@@ -3,6 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script>
+    (function () {
+      var p = window.location.pathname;
+      if (p !== '/' && !p.endsWith('/') && !/\.[^/]+$/.test(p)) {
+        window.location.replace(p + '/' + window.location.search + window.location.hash);
+        document.write('<style>html{visibility:hidden}</style>');
+      }
+    })();
+  </script>
   <title>D' Alay Café — Satu Sruputan, Menghapus Seluruh Harapan</title>
   <meta name="description" content="D' Alay Café — kopi racikan khas dengan cerita singkat di tiap gelas. Satu sruputan, menghapus seluruh harapan.">
   <meta name="theme-color" content="#2B170D">
@@ -140,8 +149,8 @@
           </g>
           <!-- Center hub -->
           <circle cx="400" cy="400" r="68" fill="#2B170D" stroke="#F3E2B8" stroke-width="3" opacity="0.7"></circle>
-          <!-- Circular motto along the wheel rim -->
-          <text fill="#F3E2B8" font-family="'DM Sans', system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="4.2">
+          <!-- Circular motto along the wheel rim (3 repeats sized inside 2*pi*326 = 2048px) -->
+          <text fill="#F3E2B8" font-family="'DM Sans', system-ui, sans-serif" font-size="18" font-weight="600" letter-spacing="2.4">
             <textPath href="#wheel-text-circle" startOffset="0%">
               SATU SRUPUTAN, MENGHAPUS SELURUH HARAPAN · SATU SRUPUTAN, MENGHAPUS SELURUH HARAPAN · SATU SRUPUTAN, MENGHAPUS SELURUH HARAPAN ·
             </textPath>
