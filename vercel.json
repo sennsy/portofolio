@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/v2",
+      "destination": "/v2/index.html"
+    },
+    {
+      "source": "/v2/",
+      "destination": "/v2/index.html"
+    },
+    {
+      "source": "/v2/:path((?!assets/).*)",
+      "destination": "/v2/index.html"
+    }
+  ]
+}
