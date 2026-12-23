@@ -13,7 +13,7 @@ interface BoxDims {
   h: number;
 }
 
-function shouldPlayIntro(): boolean {
+export function shouldPlayV2Intro(): boolean {
   if (typeof window === 'undefined') return false;
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
     return false;
@@ -34,7 +34,7 @@ function markIntroSeen(): void {
 }
 
 export function V2IntroCanvas({ onIntroChange }: V2IntroCanvasProps) {
-  const [visible, setVisible] = useState<boolean>(() => shouldPlayIntro());
+  const [visible, setVisible] = useState<boolean>(() => shouldPlayV2Intro());
   const [leaving, setLeaving] = useState(false);
   const [viewportDims, setViewportDims] = useState<BoxDims>(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,

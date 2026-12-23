@@ -26,7 +26,7 @@ import { V2WorksSection } from './V2WorksSection';
 import { V2AboutContact } from './V2AboutContact';
 import { V2FloatingCursors } from './V2FloatingCursors';
 import { V2ContextMenu } from './V2ContextMenu';
-import { V2IntroCanvas } from './V2IntroCanvas';
+import { V2IntroCanvas, shouldPlayV2Intro } from './V2IntroCanvas';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -62,9 +62,10 @@ export function V2App() {
   const [activeNav, setActiveNav] = useState<NavId>('home');
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [introActive, setIntroActive] = useState<boolean>(() => shouldPlayV2Intro());
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
-  const introOpenRef = useRef(false);
+  const introOpenRef = useRef(introActive);
   const lightboxOpenRef = useRef(false);
   const toastTimerRef = useRef<number | null>(null);
   const copiedTimerRef = useRef<number | null>(null);
@@ -165,6 +166,7 @@ export function V2App() {
   const handleIntroChange = useCallback(
     (active: boolean) => {
       introOpenRef.current = active;
+      setIntroActive(active);
       syncLenisLock();
     },
     [syncLenisLock]
@@ -317,7 +319,7 @@ export function V2App() {
 
       <div className="v2-canvas-grid" aria-hidden="true" />
       <div className="v2-grain" aria-hidden="true" />
-      <V2FloatingCursors />
+      <V2FloatingCursors introActive={introActive} filterKey={activeFilter} />
       <V2IntroCanvas onIntroChange={handleIntroChange} />
 
       {/* Desktop Top Floating Pill Navbar */}
