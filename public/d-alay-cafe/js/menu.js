@@ -62,6 +62,8 @@ export function initMenu(menuData, { onAdd, onOpenStory } = {}) {
       item.kalimat,
       item.deskripsi,
       item.isi,
+      item.arabic,
+      item.ceritaPanjang,
     ]
       .filter(Boolean)
       .join(' ')
@@ -142,6 +144,7 @@ export function initMenu(menuData, { onAdd, onOpenStory } = {}) {
           <div class="mlist__end">
             <strong class="mlist__price tabular">${formatRupiah(item.harga)}</strong>
             <div class="mlist__actions">
+              ${item.ceritaPanjang ? `<button type="button" class="mbtn mbtn--ghost" data-story="${escapeHtml(item.slug)}">Cerita</button>` : ''}
               <button type="button" class="mbtn mbtn--solid" data-add-cat="${cat}" data-add-slug="${escapeHtml(item.slug)}">Tambah</button>
             </div>
           </div>
@@ -156,7 +159,12 @@ export function initMenu(menuData, { onAdd, onOpenStory } = {}) {
     const filtered = source.filter(matches);
 
     if (countEl) {
-      const labelMap = { kopi: 'Kopi', snack: 'Snack', just: "JUS't", paket: 'Paket mini' };
+      const labelMap = {
+        kopi: 'Kopi · Filosofi 22 = Sering Diduakan',
+        snack: 'Snack',
+        just: "JUS't",
+        paket: 'Paket Bundling Mini',
+      };
       countEl.textContent = `${filtered.length} ${labelMap[activeTab] || ''}`;
     }
 

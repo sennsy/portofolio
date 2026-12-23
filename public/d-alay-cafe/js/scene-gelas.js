@@ -171,16 +171,16 @@ export function createCupScene(hostEl, { onProgress, onReady, initialItem } = {}
   camera.position.set(0.0, 0.092, 0.43);
   camera.lookAt(0, 0.072, 0);
 
-  // Single warm key light from TOP-LEFT + soft warm/brown hemisphere fill + rim
-  const key = new THREE.DirectionalLight(0xfff1d6, 2.45);
-  key.position.set(-1.1, 1.38, 0.92);
+  // Single warm key light from TOP-LEFT + soft warm/brown hemisphere fill + rim + subtle back-fill
+  const key = new THREE.DirectionalLight(0xfff1d6, 2.7);
+  key.position.set(-1.12, 1.42, 0.96);
   scene.add(key);
 
-  const hemi = new THREE.HemisphereLight(0xf6efe2, 0x6b3a1f, 0.92);
+  const hemi = new THREE.HemisphereLight(0xf6efe2, 0x6b3a1f, 0.95);
   scene.add(hemi);
 
-  const rim = new THREE.DirectionalLight(0xfff4e0, 0.95);
-  rim.position.set(1.0, 0.58, -1.0);
+  const rim = new THREE.DirectionalLight(0xfff4e0, 1.15);
+  rim.position.set(1.05, 0.62, -0.95);
   scene.add(rim);
 
   // Contact shadow disk offset slightly right-down from top-left light
@@ -350,29 +350,42 @@ export function createCupScene(hostEl, { onProgress, onReady, initialItem } = {}
           obj.material = new THREE.MeshPhysicalMaterial({
             color: 0xffffff,
             roughness: 0.06,
-            metalness: 0.0,
-            transmission: probe.isSoftware ? 0 : 0.88,
+            metalness: 0.02,
             ior: 1.56,
-            thickness: 0.0025,
+            reflectivity: 0.92,
             transparent: true,
-            opacity: probe.isSoftware ? 0.22 : 1.0,
+            opacity: 0.16,
             depthWrite: false,
             clearcoat: 1.0,
-            clearcoatRoughness: 0.05,
+            clearcoatRoughness: 0.04,
+            envMapIntensity: 1.65,
+            side: THREE.FrontSide,
           });
-          obj.renderOrder = 8;
+          obj.renderOrder = 4;
         } else if (obj.name === 'es') {
           obj.material = new THREE.MeshPhysicalMaterial({
-            color: 0xeef5fa,
-            roughness: 0.14,
+            color: 0xf4f9fd,
+            roughness: 0.08,
             metalness: 0.0,
+            clearcoat: 0.9,
+            clearcoatRoughness: 0.06,
             transparent: true,
-            opacity: 0.46,
+            opacity: 0.52,
             depthWrite: false,
           });
           obj.renderOrder = 3;
         } else if (obj.name === 'embun') {
-          obj.renderOrder = 9;
+          obj.material = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            roughness: 0.05,
+            metalness: 0.0,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.03,
+            transparent: true,
+            opacity: 0.42,
+            depthWrite: false,
+          });
+          obj.renderOrder = 8;
         } else if (obj.name === 'logo_depan') {
           obj.material = new THREE.MeshStandardMaterial({
             map: logoTex,
@@ -382,6 +395,7 @@ export function createCupScene(hostEl, { onProgress, onReady, initialItem } = {}
             depthWrite: false,
             polygonOffset: true,
             polygonOffsetFactor: -1,
+            side: THREE.FrontSide,
           });
           obj.renderOrder = 7;
         } else if (obj.name === 'label') {

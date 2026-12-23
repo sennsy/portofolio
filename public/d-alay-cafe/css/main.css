@@ -2081,6 +2081,30 @@ img {
   justify-self: end;
 }
 
+.suasana__hero-photo {
+  margin-bottom: clamp(28px, 4.5vw, 48px);
+  background: var(--kayu);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--bayangan-objek);
+  border: 1px solid var(--garis-kuat);
+}
+
+.suasana__hero-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+}
+
+.suasana__hero-photo figcaption {
+  padding: 12px 18px;
+  font-size: 0.82rem;
+  color: rgba(243, 226, 184, 0.86);
+  background: var(--kayu);
+}
+
 .suasana__grid {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);

@@ -5,7 +5,42 @@ const STORAGE_KEY = 'dalay_cart_v1';
 const NAME_KEY = 'dalay_customer_name_v1';
 const listeners = new Set();
 
-let drawerConfig = { whatsappNumber: '' };
+let drawerConfig = {
+  whatsappNumber: '6281586917099',
+  grandOpening: {
+    discountPercent: 30,
+    startMonth: 1,
+    startDay: 1,
+    endDay: 7,
+    label: '1–7 Januari',
+  },
+};
+
+function isGrandOpeningActive(date = new Date()) {
+  const cfg = drawerConfig.grandOpening;
+  if (!cfg) return false;
+  const month = date.getMonth() + 1;
+  const day = date.getDate();
+  return month === cfg.startMonth && day >= cfg.startDay && day <= cfg.endDay;
+}
+
+function formatIdrExact(amount) {
+  return 'Rp ' + Math.round(amount).toLocaleString('id-ID');
+}
+
+function computeTotals(rawRibu) {
+  const subtotal = Number(rawRibu) * 1000;
+  const pct = drawerConfig.grandOpening?.discountPercent || 30;
+  const discount = Math.round(subtotal * (pct / 100));
+  const afterDiscount = subtotal - discount;
+  return {
+    active: isGrandOpeningActive(),
+    pct,
+    subtotal,
+    discount,
+    afterDiscount,
+  };
+}
 
 function readCart() {
   try {
@@ -114,7 +149,10 @@ function saveCustomerName(val) {
 
 export function buildOrderText(customerName = '') {
   const items = readCart();
-  const total = getCartTotal();
+  const totalRibu = getCartTotal();
+  const promo = computeTotals(totalRibu);
+  const label = drawerConfig.grandOpening?.label || '1–7 Januari';
+
   const lines = [
     "Halo D' Alay Café, saya mau pesan:",
     '',
@@ -124,9 +162,16 @@ export function buildOrderText(customerName = '') {
       return `${i + 1}. ${it.nama} × ${it.qty} — ${sub}${note}`;
     }),
     '',
-    `Total: ${formatRupiah(total)}`,
-    'Catatan promo: diskon 30% belum dihitung otomatis.',
+    `Subtotal normal: ${formatIdrExact(promo.subtotal)}`,
   ];
+
+  if (promo.active) {
+    lines.push(`Diskon Grand Opening ${promo.pct}% (${label}): -${formatIdrExact(promo.discount)}`);
+    lines.push(`Total setelah diskon: ${formatIdrExact(promo.afterDiscount)}`);
+  } else {
+    lines.push(`Promo Grand Opening ${promo.pct}% berlaku ${label} (estimasi saat promo: ${formatIdrExact(promo.afterDiscount)}).`);
+  }
+
   if (customerName.trim()) {
     lines.push(`Nama pemesan: ${customerName.trim()}`);
   }
@@ -145,7 +190,13 @@ function renderDrawer() {
 
   const items = readCart();
   const total = getCartTotal();
-  totalEl.textContent = formatRupiah(total);
+  const promo = computeTotals(total);
+  const promoLabel = drawerConfig.grandOpening?.label || '1–7 Januari';
+  const totalLabelEl = document.getElementById('cart-total-label');
+  if (totalLabelEl) {
+    totalLabelEl.textContent = promo.active ? `Total setelah diskon ${promo.pct}%` : 'Total normal';
+  }
+  totalEl.textContent = promo.active ? formatIdrExact(promo.afterDiscount) : formatIdrExact(promo.subtotal);
 
   if (!items.length) {
     listEl.innerHTML = '';
@@ -164,9 +215,12 @@ function renderDrawer() {
 
   const hasWa = Boolean(String(drawerConfig.whatsappNumber || '').replace(/\D/g, ''));
   if (waNote) {
+    const promoText = promo.active
+      ? `Diskon Grand Opening ${promo.pct}% (${promoLabel}) aktif: hemat ${formatIdrExact(promo.discount)} dari ${formatIdrExact(promo.subtotal)}. `
+      : `Grand Opening diskon ${promo.pct}% berlaku ${promoLabel} (estimasi saat promo: ${formatIdrExact(promo.afterDiscount)}). `;
     waNote.textContent = hasWa
-      ? 'Checkout akan membuka WhatsApp dengan ringkasan pesanan ini. Tidak ada pembayaran di website.'
-      : 'Nomor WhatsApp kafe belum diisi di data/menu.json (kolom whatsappNumber). Gunakan tombol salin atau kirim nomor WA kafe untuk mengaktifkan tautan wa.me.';
+      ? `${promoText}Checkout membuka WhatsApp D' Alay Café (0815-8691-7099) dengan ringkasan pesanan ini.`
+      : `${promoText}Gunakan tombol salin untuk menyalin ringkasan pesanan.`;
   }
 
   listEl.innerHTML = items
@@ -226,8 +280,9 @@ export function closeCartDrawer() {
   document.body.style.overflow = '';
 }
 
-export function initCartDrawer({ whatsappNumber = '', onToast, scroller } = {}) {
+export function initCartDrawer({ whatsappNumber = '', grandOpening = null, onToast, scroller } = {}) {
   drawerConfig.whatsappNumber = whatsappNumber;
+  if (grandOpening) drawerConfig.grandOpening = grandOpening;
 
   const nameInput = document.getElementById('cart-customer-name');
   if (nameInput) {

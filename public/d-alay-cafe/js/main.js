@@ -205,40 +205,63 @@ function updateHero(index, animate = true) {
   renderDetail(current, false);
 }
 
-// Direct Story Sheet for QR links (/d-alay-cafe/#gemati, etc.) — opens immediately without waiting for hero animation
-function openStorySheet(slug) {
-  if (!menuData) return false;
-  const item = menuData.kopi.find((k) => k.slug === slug);
-  if (!item) return false;
-
-  $('#story-title').textContent = item.displayName;
-  $('#story-biji').textContent = item.biji;
-  $('#story-komposisi').textContent = item.komposisi;
-  $('#story-rasa').textContent = item.rasa;
-  $('#story-quote').textContent = item.kalimat;
-  $('#story-price').textContent = formatRupiah(item.harga);
-  $('#story-long').textContent =
-    item.ceritaPanjang ||
-    "Cerita panjang & alasan nama varian ini menunggu file menu.txt dari pemilik. Data di atas diambil langsung dari menu resmi D' Alay Café.";
-
-  const qrImg = $('#story-qr-img');
-  if (qrImg) {
-    qrImg.src = `./assets/qr/${item.slug}.svg`;
-    qrImg.alt = `QR code untuk ${item.displayName}`;
+// Direct Story Sheet for QR links (/d-alay-cafe/#gemati, etc.) and Cerita buttons across all 38 items
+function findMenuItem(slug) {
+  if (!menuData) return null;
+  for (const cat of ['kopi', 'snack', 'just', 'paket']) {
+    const found = (menuData[cat] || []).find((x) => x.slug === slug);
+    if (found) return { item: found, cat };
   }
-  const qrUrl = $('#story-qr-url');
-  if (qrUrl) qrUrl.textContent = `https://www.immszky.my.id/d-alay-cafe/#${item.slug}`;
-  const dlPng = $('#story-qr-png');
-  const dlSvg = $('#story-qr-svg');
-  if (dlPng) dlPng.href = `./assets/qr/${item.slug}.png`;
-  if (dlSvg) dlSvg.href = `./assets/qr/${item.slug}.svg`;
+  return null;
+}
+
+function openStorySheet(slug) {
+  const found = findMenuItem(slug);
+  if (!found) return false;
+  const { item, cat } = found;
+  const isKopi = cat === 'kopi';
+
+  const titleText = item.arabic
+    ? `${item.displayName || item.nama} (${item.arabic})`
+    : item.displayName || item.nama;
+  $('#story-title').textContent = titleText;
+  $('#story-biji').textContent = isKopi
+    ? item.biji
+    : cat === 'paket'
+      ? 'Paket Bundling (Porsi Mini 150 ml)'
+      : cat === 'just'
+        ? "JUS't Segar"
+        : 'Snack / Makanan Ringan';
+  $('#story-komposisi').textContent = item.komposisi || item.isi || item.deskripsi || '—';
+  $('#story-rasa').textContent = item.rasa || (cat === 'paket' ? 'Trio porsi paket/mini' : '—');
+  $('#story-quote').textContent = item.kalimat || '';
+  $('#story-price').textContent = formatRupiah(item.harga);
+  $('#story-long').textContent = item.ceritaPanjang || '';
+
+  const qrBox = $('.story-qr-box');
+  if (qrBox) {
+    qrBox.style.display = isKopi ? 'flex' : 'none';
+  }
+  if (isKopi) {
+    const qrImg = $('#story-qr-img');
+    if (qrImg) {
+      qrImg.src = `./assets/qr/${item.slug}.svg`;
+      qrImg.alt = `QR code untuk ${item.displayName}`;
+    }
+    const qrUrl = $('#story-qr-url');
+    if (qrUrl) qrUrl.textContent = `https://www.immszky.my.id/d-alay-cafe/#${item.slug}`;
+    const dlPng = $('#story-qr-png');
+    const dlSvg = $('#story-qr-svg');
+    if (dlPng) dlPng.href = `./assets/qr/${item.slug}.png`;
+    if (dlSvg) dlSvg.href = `./assets/qr/${item.slug}.svg`;
+  }
 
   $('#story-add-btn').onclick = () => {
     addToCart(item, 1);
-    showToast(`${item.displayName} ditambahkan ke keranjang`);
+    showToast(`${item.displayName || item.nama} ditambahkan ke keranjang`);
   };
 
-  if (cupScene) cupScene.setVariant(item);
+  if (isKopi && cupScene) cupScene.setVariant(item);
   $('#story-sheet').classList.add('is-open');
   document.body.style.overflow = 'hidden';
   if (scroller) scroller.stop();
@@ -430,14 +453,16 @@ function initChalkboard() {
   });
 }
 
-function syncFooterContact(waRaw) {
+function syncFooterContact(waRaw, waDisplay = '') {
   const clean = String(waRaw || '').replace(/\D+/g, '');
   const statusEl = $('#footer-wa-status');
   const linkEl = $('#footer-wa-link');
   if (!statusEl || !linkEl) return;
   if (clean) {
-    statusEl.textContent = 'Tanya stok, jam buka, atau pesan langsung lewat WhatsApp.';
+    const shown = waDisplay || clean;
+    statusEl.textContent = `Tanya stok, jam buka, atau pesan langsung lewat WhatsApp (${shown}).`;
     linkEl.href = `https://wa.me/${clean}`;
+    linkEl.textContent = `Chat WhatsApp · ${shown}`;
     linkEl.hidden = false;
   } else {
     statusEl.textContent = 'Nomor WhatsApp menyusul dari pemilik. Pesanan sementara bisa disalin dari keranjang.';
@@ -537,12 +562,13 @@ async function boot() {
 
   initCartDrawer({
     whatsappNumber: menuData.whatsappNumber || '',
+    grandOpening: menuData.grandOpening || null,
     onToast: showToast,
     scroller,
   });
 
   initChalkboard();
-  syncFooterContact(menuData.whatsappNumber || '');
+  syncFooterContact(menuData.whatsappNumber || '', menuData.whatsappDisplay || '');
   wireInteractions();
 
   if (isDirectQr) openStorySheet(initialHash);

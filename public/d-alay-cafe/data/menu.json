@@ -3,8 +3,18 @@
   "moto": "Satu sruputan, menghapus seluruh harapan.",
   "currency": "IDR",
   "priceUnit": 1000,
-  "discountNote": "Grand Opening diskon 30% — belum dihitung otomatis karena tanggal dan syarat belum ditentukan.",
-  "whatsappNumber": "",
+  "whatsappNumber": "6281586917099",
+  "whatsappDisplay": "0815-8691-7099",
+  "grandOpening": {
+    "discountPercent": 30,
+    "startMonth": 1,
+    "startDay": 1,
+    "durationDays": 7,
+    "endDay": 7,
+    "label": "1–7 Januari",
+    "note": "Grand Opening diskon 30% berlaku seminggu sejak launching 1 Januari (1–7 Januari)."
+  },
+  "discountNote": "Grand Opening diskon 30% — berlaku seminggu sejak launching 1 Januari (1–7 Januari).",
   "address": "Jalan Kenangan, Kecamatan Persahabatan, Kota Anpamu, Kabupaten Kesedihan, Provinsi Mustahil, Negara Kerelaan",
   "kopi": [
     {
@@ -13,10 +23,10 @@
       "nama": "Gemati",
       "displayName": "D' Gemati Coffee",
       "bestSeller": 1,
-      "badge": "Best Seller 1",
-      "biji": "100% Robusta Temanggung",
-      "komposisi": "100% Robusta Temanggung, double ristretto, air dingin, tanpa gula",
-      "rasa": "pahit pekat, cokelat hitam",
+      "badge": "Best Seller #1",
+      "biji": "100% Fine Robusta Temanggung",
+      "komposisi": "100% Fine Robusta Temanggung, dark roast, double ristretto, air dingin/es, tanpa gula.",
+      "rasa": "Pahit pekat, body tebal, aftertaste cokelat hitam.",
       "kalimat": "Sudah perhatian setengah mati. Balasannya cuma dibaca.",
       "harga": 18,
       "hasCream": false,
@@ -28,8 +38,8 @@
         "tengah": "Pekat",
         "akhir": "Cokelat hitam"
       },
-      "bahan": ["Robusta Temanggung", "Double ristretto", "Air dingin", "Tanpa gula"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Fine Robusta Temanggung", "Dark roast", "Double ristretto", "Air dingin/es", "Tanpa gula"],
+      "ceritaPanjang": "Gemati (Bahasa Jawa) berkaitan dengan perhatian dan kasih sayang. Menu ini mengisahkan seseorang yang terlalu banyak mencurahkan perasaan kepada orang yang tidak membalasnya. Rasa pahitnya sengaja tidak ditutupi sebagai pengingat untuk menerima kenyataan."
     },
     {
       "no": 2,
@@ -37,10 +47,10 @@
       "nama": "Janji Manis",
       "displayName": "D' Janji Manis Coffee",
       "bestSeller": 2,
-      "badge": "Best Seller 2",
-      "biji": "70% Robusta Lampung 30% Arabica Gayo",
-      "komposisi": "70% Robusta Lampung 30% Arabica Gayo, cold brew, krim vanila",
-      "rasa": "manis lalu pahit",
+      "badge": "Best Seller #2",
+      "biji": "Blend 70% Robusta Lampung & 30% Arabica Gayo",
+      "komposisi": "Blend 70% Robusta Lampung & 30% Arabica Gayo, cold brew pekat + lapisan krim vanila manis.",
+      "rasa": "Manis & creamy di awal, pahit semakin terasa di bawah.",
       "kalimat": "Awalnya bikin nyaman. Akhirnya bikin sadar.",
       "harga": 23,
       "hasCream": true,
@@ -52,8 +62,8 @@
         "tengah": "Kopi muncul",
         "akhir": "Pahit"
       },
-      "bahan": ["Robusta Lampung", "Arabica Gayo", "Cold brew", "Krim vanila"],
-      "ceritaPanjang": ""
+      "bahan": ["70% Robusta Lampung", "30% Arabica Gayo", "Cold brew pekat", "Lapisan krim vanila manis"],
+      "ceritaPanjang": "Menggambarkan hubungan yang terasa menjanjikan di awal, tetapi berubah setelah seseorang telanjur nyaman. Nikmati lapisan vanila dulu, lalu biarkan pahit kopi di bawahnya muncul."
     },
     {
       "no": 3,
@@ -61,10 +71,10 @@
       "nama": "Harapan",
       "displayName": "D' Harapan Coffee",
       "bestSeller": 3,
-      "badge": "Best Seller 3",
+      "badge": "Best Seller #3",
       "biji": "100% Arabica Preanger",
-      "komposisi": "100% Arabica Preanger, susu, butterscotch, gula aren, sea salt foam",
-      "rasa": "sangat manis",
+      "komposisi": "100% Arabica Preanger, medium roast, espresso, susu full cream, butterscotch, gula aren, sea salt foam.",
+      "rasa": "Sangat manis, creamy, sedikit gurih.",
       "kalimat": "Dia membalas chat kurang dari semenit. Otakmu langsung menyusun undangan pernikahan.",
       "harga": 25,
       "hasCream": true,
@@ -76,8 +86,8 @@
         "tengah": "Susu gula aren",
         "akhir": "Gurih sea salt"
       },
-      "bahan": ["Arabica Preanger", "Susu", "Butterscotch", "Gula aren", "Sea salt foam"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Arabica Preanger", "Espresso", "Susu full cream", "Butterscotch", "Gula aren", "Sea salt foam"],
+      "ceritaPanjang": "Harapan sering tumbuh dari perhatian kecil. Kopi ini sengaja dibuat manis untuk menggambarkan ekspektasi yang tumbuh cepat—nikmati manisnya, tapi ingat perhatian belum tentu kepastian."
     },
     {
       "no": 4,
@@ -85,33 +95,33 @@
       "nama": "Mangu",
       "displayName": "D' Mangu Coffee",
       "biji": "Arabica Flores",
-      "komposisi": "Arabica Flores, susu, madu, kayu manis",
-      "rasa": "lembut, rempah",
+      "komposisi": "Arabica Flores, medium roast, espresso, susu, madu, kayu manis.",
+      "rasa": "Lembut, manis ringan, aroma rempah.",
       "kalimat": "Sudah mau ngomong, tapi keburu bilang, \"Nggak jadi, deh.\"",
       "harga": 22,
       "hasCream": true,
       "lowColor": "#9C6639",
       "topColor": "#F1E3C5",
       "lowRoughness": 0.26,
-      "bahan": ["Arabica Flores", "Susu", "Madu", "Kayu manis"],
-      "ceritaPanjang": ""
+      "bahan": ["Arabica Flores", "Espresso", "Susu", "Madu", "Kayu manis"],
+      "ceritaPanjang": "Mangu menggambarkan keraguan dan kebingungan. Kopi madu dan kayu manis ini menemani momen saat seseorang menenangkan pikiran sebelum memutuskan sesuatu perlu dikatakan atau tidak."
     },
     {
       "no": 5,
       "slug": "patahati",
       "nama": "Patahati",
       "displayName": "D' Patahati Coffee",
-      "biji": "60% Robusta Dampit 40% Arabica Gayo",
-      "komposisi": "60% Robusta Dampit 40% Arabica Gayo, susu, cokelat hitam",
-      "rasa": "pahit manis",
+      "biji": "Blend 60% Robusta Dampit & 40% Arabica Gayo",
+      "komposisi": "Blend 60% Robusta Dampit & 40% Arabica Gayo, espresso, susu, cokelat hitam.",
+      "rasa": "Pahit-manis, creamy, cokelat pekat.",
       "kalimat": "Yang putus hubungan. Yang tetap lembur memikirkan dia, kamu.",
       "harga": 22,
       "hasCream": false,
       "lowColor": "#3A1C10",
       "topColor": "#3A1C10",
       "lowRoughness": 0.22,
-      "bahan": ["Robusta Dampit", "Arabica Gayo", "Susu", "Cokelat hitam"],
-      "ceritaPanjang": ""
+      "bahan": ["60% Robusta Dampit", "40% Arabica Gayo", "Espresso", "Susu", "Cokelat hitam"],
+      "ceritaPanjang": "Patah hati tidak selalu butuh banyak kata. Perpaduan kopi, susu, dan cokelat menemani jeda ketika seseorang membutuhkannya."
     },
     {
       "no": 6,
@@ -119,33 +129,33 @@
       "nama": "Duka",
       "displayName": "D' Duka Coffee",
       "biji": "100% Arabica Toraja",
-      "komposisi": "100% Arabica Toraja, long black",
-      "rasa": "pahit elegan",
+      "komposisi": "100% Arabica Toraja, medium-dark roast, long black panas/dingin.",
+      "rasa": "Pahit elegan, rempah ringan, akhir rasa bersih.",
       "kalimat": "Nggak semua cerita perlu diceritakan. Kadang cukup ditemani.",
       "harga": 20,
       "hasCream": false,
       "lowColor": "#1A0B05",
       "topColor": "#1A0B05",
       "lowRoughness": 0.14,
-      "bahan": ["Arabica Toraja", "Long black"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Arabica Toraja", "Medium-dark roast", "Long black panas/dingin"],
+      "ceritaPanjang": "Dibuat untuk orang yang ingin duduk, membaca, bekerja, atau menikmati waktu sendiri tanpa harus menjelaskan semuanya kepada siapa pun."
     },
     {
       "no": 7,
       "slug": "lupain",
       "nama": "Lupain",
       "displayName": "D' Lupain Coffee",
-      "biji": "70% Arabica Kintamani 30% Robusta Lampung",
-      "komposisi": "70% Arabica Kintamani 30% Robusta Lampung, air kelapa",
-      "rasa": "segar",
+      "biji": "Blend 70% Arabica Kintamani & 30% Robusta Lampung",
+      "komposisi": "Blend 70% Arabica Kintamani & 30% Robusta Lampung, espresso, air kelapa, es.",
+      "rasa": "Kopi tegas, segar, ringan.",
       "kalimat": "Mau melupakan orangnya. Malah ingat rasanya.",
       "harga": 23,
       "hasCream": false,
       "lowColor": "#593218",
       "topColor": "#593218",
       "lowRoughness": 0.12,
-      "bahan": ["Arabica Kintamani", "Robusta Lampung", "Air kelapa"],
-      "ceritaPanjang": ""
+      "bahan": ["70% Arabica Kintamani", "30% Robusta Lampung", "Espresso", "Air kelapa", "Es"],
+      "ceritaPanjang": "Melupakan tidak selalu berarti menghapus kenangan. Espresso dan air kelapa memberi karakter ringan dan menyegarkan dibanding kopi susu biasa."
     },
     {
       "no": 8,
@@ -153,16 +163,16 @@
       "nama": "Alasan",
       "displayName": "D' Alasan Coffee",
       "biji": "Robusta Lampung",
-      "komposisi": "Robusta Lampung, susu evaporasi, gula aren, garam",
-      "rasa": "gurih karamel",
+      "komposisi": "Robusta Lampung, medium-dark roast, espresso, susu evaporasi, gula aren, sedikit garam.",
+      "rasa": "Gurih, manis karamel, kopi tetap terasa.",
       "kalimat": "Dia punya alasan untuk semuanya. Kecuali alasan kenapa kamu masih menunggu.",
       "harga": 21,
       "hasCream": true,
       "lowColor": "#8C542D",
       "topColor": "#EFE0C0",
       "lowRoughness": 0.25,
-      "bahan": ["Robusta Lampung", "Susu evaporasi", "Gula aren", "Garam"],
-      "ceritaPanjang": ""
+      "bahan": ["Robusta Lampung", "Espresso", "Susu evaporasi", "Gula aren", "Sedikit garam"],
+      "ceritaPanjang": "Ada alasan yang masuk akal, ada pula yang dipakai menghindari jawaban. Menyatukan karakter Robusta dengan gurih karamel untuk menyindir kebiasaan mencari pembenaran."
     },
     {
       "no": 9,
@@ -170,16 +180,16 @@
       "nama": "Tulus",
       "displayName": "D' Tulus Coffee",
       "biji": "100% Arabica Gayo",
-      "komposisi": "100% Arabica Gayo, pour-over",
-      "rasa": "floral, fruity",
+      "komposisi": "100% Arabica Gayo, medium roast, pour-over, tanpa gula/susu.",
+      "rasa": "Bersih, floral, sedikit fruity.",
       "kalimat": "Nggak banyak tambahan. Nggak banyak alasan.",
       "harga": 23,
       "hasCream": false,
       "lowColor": "#451F0D",
       "topColor": "#451F0D",
       "lowRoughness": 0.12,
-      "bahan": ["Arabica Gayo", "Pour-over"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Arabica Gayo", "Medium roast", "Pour-over", "Tanpa gula/susu"],
+      "ceritaPanjang": "Kopi seduh sederhana membiarkan aroma dan rasa biji menjadi fokus. Tulus bukan tentang banyaknya janji, melainkan kesesuaian ucapan dan tindakan."
     },
     {
       "no": 10,
@@ -187,16 +197,16 @@
       "nama": "Kalah",
       "displayName": "D' Kalah Coffee",
       "biji": "100% Robusta Dampit",
-      "komposisi": "100% Robusta Dampit, double espresso, susu",
-      "rasa": "creamy, kacang panggang",
+      "komposisi": "100% Robusta Dampit, dark roast, double espresso, susu segar berbusa.",
+      "rasa": "Tegas, creamy, kacang panggang.",
       "kalimat": "Capek debat sendiri. Akhirnya memilih tidur.",
       "harga": 20,
       "hasCream": true,
       "lowColor": "#7B4A27",
       "topColor": "#EFE2C8",
       "lowRoughness": 0.26,
-      "bahan": ["Robusta Dampit", "Double espresso", "Susu"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Robusta Dampit", "Dark roast", "Double espresso", "Susu segar berbusa"],
+      "ceritaPanjang": "Terkadang berhenti mengulang perdebatan justru pilihan paling masuk akal. Kopi kuat berpadu susu mewakili keputusan mengurangi ketegangan tanpa kehilangan karakter."
     },
     {
       "no": 11,
@@ -204,33 +214,35 @@
       "nama": "Asing",
       "displayName": "D' Asing Coffee",
       "biji": "100% Arabica Kintamani",
-      "komposisi": "100% Arabica Kintamani, cold brew 14 jam, madu, kulit jeruk",
-      "rasa": "citrus segar",
+      "komposisi": "100% Arabica Kintamani, cold brew 14 jam, madu, aroma kulit jeruk, es.",
+      "rasa": "Fruity, citrus ringan, segar.",
       "kalimat": "Dulu tahu pesanan favoritnya. Sekarang papasan pun bingung mau menyapa.",
       "harga": 23,
       "hasCream": false,
       "lowColor": "#5E2B0E",
       "topColor": "#5E2B0E",
       "lowRoughness": 0.13,
-      "bahan": ["Arabica Kintamani", "Cold brew 14 jam", "Madu", "Kulit jeruk"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Arabica Kintamani", "Cold brew 14 jam", "Madu", "Aroma kulit jeruk", "Es"],
+      "ceritaPanjang": "Ada orang yang dulu dekat tapi perlahan menjadi asing. Aroma citrus menggambarkan perubahan jarak itu tanpa menghapus bahwa pernah saling mengenal."
     },
     {
       "no": 12,
       "slug": "hazl",
       "nama": "Hazl",
+      "arabic": "هزل",
       "displayName": "D' Hazl Coffee",
-      "biji": "60% Arabica Flores 40% Robusta Lampung",
-      "komposisi": "60% Arabica Flores 40% Robusta Lampung, susu kental manis, garam",
-      "rasa": "karamel, sedikit asin",
+      "badge": "هزل",
+      "biji": "Blend 60% Arabica Flores & 40% Robusta Lampung",
+      "komposisi": "Blend 60% Arabica Flores & 40% Robusta Lampung, double espresso, sedikit SKM, sejumput garam.",
+      "rasa": "Kopi tegas, karamel, manis terkendali, sedikit asin.",
       "kalimat": "Perasaanmu dianggap bercanda. Padahal kamu nggak pernah bilang itu lelucon.",
       "harga": 21,
       "hasCream": true,
       "lowColor": "#9E673A",
       "topColor": "#F3E6CA",
       "lowRoughness": 0.25,
-      "bahan": ["Arabica Flores", "Robusta Lampung", "Susu kental manis", "Garam"],
-      "ceritaPanjang": ""
+      "bahan": ["60% Arabica Flores", "40% Robusta Lampung", "Double espresso", "Sedikit SKM", "Sejumput garam"],
+      "ceritaPanjang": "Mengambil inspirasi bahasa Arab hazl (هزل) yang dekat dengan makna gurauan/ketidakseriusan, dimaknai kreatif sebagai perasaan yang disia-siakan saat bicara sungguh-sungguh tapi dianggap bercanda."
     },
     {
       "no": 13,
@@ -238,16 +250,16 @@
       "nama": "Relain",
       "displayName": "D' Relain Coffee",
       "biji": "100% Arabica Gayo",
-      "komposisi": "100% Arabica Gayo, madu terpisah",
-      "rasa": "floral, bersih",
+      "komposisi": "100% Arabica Gayo, medium roast, pour-over/batch brew, madu disajikan terpisah.",
+      "rasa": "Floral, sedikit fruity, akhir rasa bersih.",
       "kalimat": "Bukan karena nggak sayang lagi. Cuma sudah capek memaksa.",
       "harga": 22,
       "hasCream": false,
       "lowColor": "#4D2511",
       "topColor": "#4D2511",
       "lowRoughness": 0.12,
-      "bahan": ["Arabica Gayo", "Madu terpisah"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Arabica Gayo", "Medium roast", "Pour-over/batch brew", "Madu terpisah"],
+      "ceritaPanjang": "Madu disajikan terpisah agar pelanggan menentukan sendiri tingkat kemanisannya—tentang menerima kenyataan tanpa harus menyukai hasilnya."
     },
     {
       "no": 14,
@@ -255,67 +267,67 @@
       "nama": "Gagal",
       "displayName": "D' Gagal Coffee",
       "biji": "Arabica Mandheling",
-      "komposisi": "Arabica Mandheling, cold brew 16 jam, tonic, persik, rosemary",
-      "rasa": "segar bersoda",
+      "komposisi": "Arabica Mandheling, cold brew 16 jam, tonic water, irisan persik, rosemary.",
+      "rasa": "Segar, sedikit pahit, fruity, berkarbonasi.",
       "kalimat": "Sudah dikenalkan ke teman-temannya. Belum dikenalkan sebagai pacar.",
       "harga": 28,
       "hasCream": true,
       "lowColor": "#A55B2A",
       "topColor": "#F5D9B5",
       "lowRoughness": 0.18,
-      "bahan": ["Arabica Mandheling", "Cold brew 16 jam", "Tonic", "Persik", "Rosemary"],
-      "ceritaPanjang": ""
+      "bahan": ["Arabica Mandheling", "Cold brew 16 jam", "Tonic water", "Irisan persik", "Rosemary"],
+      "ceritaPanjang": "Ada hubungan yang tampak berjalan jauh tapi berakhir tak sesuai perkiraan. Namanya getir, tetapi rasa minumannya tetap menyegarkan."
     },
     {
       "no": 15,
       "slug": "ldr",
       "nama": "LDR",
       "displayName": "D' LDR Coffee",
-      "biji": "Blend Arabica Gayo dan Robusta Lampung",
-      "komposisi": "Blend Arabica Gayo dan Robusta Lampung, susu, vanila, coffee jelly",
-      "rasa": "creamy, kenyal",
+      "biji": "Blend Arabica Gayo & Robusta Lampung",
+      "komposisi": "Blend Arabica Gayo & Robusta Lampung, espresso, susu, vanila, coffee jelly.",
+      "rasa": "Creamy, manis ringan, tekstur kenyal.",
       "kalimat": "Dekat di chat, jauh di ongkos perjalanan.",
       "harga": 27,
       "hasCream": true,
       "lowColor": "#865432",
       "topColor": "#F4EBD6",
       "lowRoughness": 0.25,
-      "bahan": ["Arabica Gayo", "Robusta Lampung", "Susu", "Vanila", "Coffee jelly"],
-      "ceritaPanjang": ""
+      "bahan": ["Arabica Gayo", "Robusta Lampung", "Espresso", "Susu", "Vanila", "Coffee jelly"],
+      "ceritaPanjang": "Kopi, susu, dan coffee jelly berada dalam satu gelas meski berbeda tekstur—seperti hubungan jarak jauh yang butuh komunikasi dan usaha bersama."
     },
     {
       "no": 16,
       "slug": "cuma-teman",
       "nama": "Cuma Teman",
       "displayName": "D' Cuma Teman Coffee",
-      "biji": "50% Arabica Kintamani 50% Robusta Dampit",
-      "komposisi": "50% Arabica Kintamani 50% Robusta Dampit, susu oat, hazelnut",
-      "rasa": "creamy, kacang",
+      "biji": "Blend 50% Arabica Kintamani & 50% Robusta Dampit",
+      "komposisi": "Blend 50% Arabica Kintamani & 50% Robusta Dampit, espresso, susu oat, hazelnut.",
+      "rasa": "Creamy, manis tipis, kacang, sedikit fruity.",
       "kalimat": "Jalan berdua setiap minggu. Statusnya tetap: cuma teman.",
       "harga": 25,
       "hasCream": true,
       "lowColor": "#A97B50",
       "topColor": "#EFE4CF",
       "lowRoughness": 0.27,
-      "bahan": ["Arabica Kintamani", "Robusta Dampit", "Susu oat", "Hazelnut"],
-      "ceritaPanjang": ""
+      "bahan": ["50% Arabica Kintamani", "50% Robusta Dampit", "Espresso", "Susu oat", "Hazelnut"],
+      "ceritaPanjang": "Dua jenis biji saling melengkapi dalam satu minuman, menyindir hubungan yang terasa dekat tapi belum memiliki kejelasan status."
     },
     {
       "no": 17,
       "slug": "orang-ketiga",
       "nama": "Orang Ketiga",
       "displayName": "D' Orang Ketiga Coffee",
-      "biji": "40% Arabica Gayo 30% Arabica Flores 30% Robusta",
-      "komposisi": "40% Arabica Gayo 30% Arabica Flores 30% Robusta, susu, pandan, krim kelapa",
-      "rasa": "harum pandan",
+      "biji": "Blend 40% Arabica Gayo, 30% Arabica Flores & 30% Robusta",
+      "komposisi": "Blend 40% Arabica Gayo, 30% Arabica Flores & 30% Robusta, espresso, susu, pandan, krim kelapa.",
+      "rasa": "Harum pandan, creamy, gurih, kopi tetap terasa.",
       "kalimat": "Datangnya belakangan, tapi tiba-tiba mengubah semuanya.",
       "harga": 28,
       "hasCream": true,
       "lowColor": "#5E6E46",
       "topColor": "#F5F1E5",
       "lowRoughness": 0.26,
-      "bahan": ["Arabica Gayo", "Arabica Flores", "Robusta", "Susu", "Pandan", "Krim kelapa"],
-      "ceritaPanjang": ""
+      "bahan": ["40% Arabica Gayo", "30% Arabica Flores", "30% Robusta", "Espresso", "Susu", "Pandan", "Krim kelapa"],
+      "ceritaPanjang": "Tiga jenis biji menghasilkan kombinasi kompleks. Mengangkat tema kehadiran orang ketiga dengan pandan dan kelapa yang langsung mencuri perhatian."
     },
     {
       "no": 18,
@@ -323,16 +335,16 @@
       "nama": "Satu Arah",
       "displayName": "D' Satu Arah Coffee",
       "biji": "100% Robusta Sidikalang",
-      "komposisi": "100% Robusta Sidikalang, long black, kayu manis panggang",
-      "rasa": "pahit kuat",
+      "komposisi": "100% Robusta Sidikalang, dark roast, long black panas/dingin, sedikit kayu manis panggang.",
+      "rasa": "Pahit, kuat, beraroma panggang dan rempah.",
       "kalimat": "Perjuangannya dua arah di kepala. Kenyataannya satu arah di chat.",
       "harga": 20,
       "hasCream": false,
       "lowColor": "#1C0C05",
       "topColor": "#1C0C05",
       "lowRoughness": 0.14,
-      "bahan": ["Robusta Sidikalang", "Long black", "Kayu manis panggang"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Robusta Sidikalang", "Dark roast", "Long black panas/dingin", "Kayu manis panggang"],
+      "ceritaPanjang": "Tanpa susu dan pemanis agar karakter Robusta tetap dominan—mengisahkan perasaan tanpa balasan setara."
     },
     {
       "no": 19,
@@ -340,68 +352,68 @@
       "nama": "Tinggal Rabi",
       "displayName": "D' Tinggal Rabi Coffee",
       "biji": "Arabica Ijen",
-      "komposisi": "Arabica Ijen, susu, gula aren, krim kayu manis",
-      "rasa": "manis rempah",
+      "komposisi": "Arabica Ijen, medium roast, double espresso, susu, gula aren, krim kayu manis.",
+      "rasa": "Manis, creamy, karamel, rempah.",
       "kalimat": "Katanya sudah tinggal rabi. Undangan saja belum dicetak.",
       "harga": 28,
       "hasCream": true,
       "lowColor": "#8E5128",
       "topColor": "#EDE0C6",
       "lowRoughness": 0.26,
-      "bahan": ["Arabica Ijen", "Susu", "Gula aren", "Krim kayu manis"],
-      "ceritaPanjang": ""
+      "bahan": ["Arabica Ijen", "Double espresso", "Susu", "Gula aren", "Krim kayu manis"],
+      "ceritaPanjang": "Memakai ungkapan Jawa menuju pernikahan. Bernuansa dessert manis, menyindir orang yang terlalu cepat menganggap hubungan sudah pasti tanpa komitmen jelas."
     },
     {
       "no": 20,
       "slug": "tanpa-rasa",
       "nama": "Tanpa Rasa",
       "displayName": "D' Tanpa Rasa Coffee",
-      "biji": "70% Robusta Lampung 30% Arabica Gayo",
-      "komposisi": "70% Robusta Lampung 30% Arabica Gayo, susu, saus cokelat putih",
-      "rasa": "sangat manis",
-      "kalimat": "Lah, kok manis? Lah, nggak tahu? Dia ngasih ekspektasi setinggi langit, ternyata dia sendiri nggak ada rasa.",
+      "biji": "Blend 70% Robusta Lampung & 30% Arabica Gayo",
+      "komposisi": "Blend 70% Robusta Lampung & 30% Arabica Gayo, espresso, susu, saus cokelat putih.",
+      "rasa": "Sangat manis, creamy, karakter kopi lembut.",
+      "kalimat": "Lah, kok manis? Dia ngasih ekspektasi setinggi langit, ternyata dia sendiri nggak ada rasa.",
       "harga": 22,
       "hasCream": true,
       "lowColor": "#BFA27E",
       "topColor": "#F8F3EA",
       "lowRoughness": 0.28,
-      "bahan": ["Robusta Lampung", "Arabica Gayo", "Susu", "Saus cokelat putih"],
-      "ceritaPanjang": ""
+      "bahan": ["70% Robusta Lampung", "30% Arabica Gayo", "Espresso", "Susu", "Saus cokelat putih"],
+      "ceritaPanjang": "Sengaja dibuat manis berlawanan dengan namanya, menyoroti kesenjangan lucu antara ekspektasi tinggi dan kenyataan."
     },
     {
       "no": 21,
       "slug": "kelingan-gerobak",
       "nama": "Kelingan Gerobak",
       "displayName": "D' Kelingan Gerobak Coffee",
-      "badge": "Heritage",
-      "biji": "80% Robusta Jawa 20% jagung sangrai",
-      "komposisi": "80% Robusta Jawa 20% jagung sangrai, tubruk saring, susu kental manis, mentega",
-      "rasa": "klasik gurih",
+      "badge": "Heritage Edition",
+      "biji": "Campuran 80% Robusta Jawa & 20% jagung sangrai",
+      "komposisi": "Campuran 80% Robusta Jawa & 20% jagung sangrai, kopi tubruk saring, SKM, sedikit mentega.",
+      "rasa": "Klasik, gurih, aroma panggang dan jagung.",
       "kalimat": "Sebelum punya ruko, semuanya dimulai dari gerobak.",
       "harga": 24,
       "hasCream": true,
       "lowColor": "#5E3216",
       "topColor": "#EEDBB2",
       "lowRoughness": 0.24,
-      "bahan": ["Robusta Jawa", "Jagung sangrai", "Tubruk saring", "Susu kental manis", "Mentega"],
-      "ceritaPanjang": ""
+      "bahan": ["80% Robusta Jawa", "20% jagung sangrai", "Kopi tubruk saring", "SKM", "Sedikit mentega"],
+      "ceritaPanjang": "Menghormati masa awal D' ALAY CAFÉ dari gerobak keliling hingga menjadi ruko 2 lantai, agar perkembangan tidak melupakan asal-usul."
     },
     {
       "no": 22,
       "slug": "akhir-bahagia",
       "nama": "Akhir Bahagia",
       "displayName": "D' Akhir Bahagia Coffee",
-      "biji": "100% Arabica Gayo wine process",
-      "komposisi": "100% Arabica Gayo wine process, susu oat, maple, busa creme brulee",
-      "rasa": "fruity karamel",
+      "biji": "100% Arabica Gayo wine-process",
+      "komposisi": "100% Arabica Gayo wine-process, double ristretto, susu oat, maple syrup, busa crème brûlée.",
+      "rasa": "Fruity, creamy, karamel, gula bakar renyah.",
       "kalimat": "Setelah banyak drama, akhirnya bisa menikmati kopi tanpa mengecek siapa yang sedang online.",
       "harga": 30,
       "hasCream": true,
       "lowColor": "#9C6030",
       "topColor": "#E8C384",
       "lowRoughness": 0.25,
-      "bahan": ["Arabica Gayo wine process", "Susu oat", "Maple", "Busa creme brulee"],
-      "ceritaPanjang": ""
+      "bahan": ["100% Arabica Gayo wine-process", "Double ristretto", "Susu oat", "Maple syrup", "Busa crème brûlée"],
+      "ceritaPanjang": "Akhir bahagia tidak selalu mendapatkan orang yang diinginkan, melainkan bisa menikmati hidup tanpa terus menunggu jawaban masa lalu."
     }
   ],
   "snack": [
@@ -409,81 +421,133 @@
       "slug": "kentang-goreng-friendly",
       "nama": "D' Kentang Goreng Friendly",
       "harga": 16,
-      "deskripsi": "kentang crinkle 180 g, smoked paprika, garlic herb, saus keju, sambal bawang"
+      "deskripsi": "Kentang crinkle-cut 180 g, bumbu smoked paprika & garlic herb, saus keju dan sambal bawang.",
+      "kalimat": "Teman yang baik nggak banyak tanya. Biasanya cuma bilang, \"Sausnya bagi, dong.\"",
+      "ceritaPanjang": "Dua saus berbeda karakter tapi cocok dimakan bersama—seperti pertemanan, nggak harus selalu sama selera untuk duduk di meja yang sama."
     },
     {
       "slug": "roti-bakar-janji-palsu",
       "nama": "D' Roti Bakar Janji Palsu",
       "harga": 18,
-      "deskripsi": "brioche, cokelat crunchy, keju bakar"
+      "deskripsi": "Roti brioche panggang mentega, cokelat crunchy Ovomaltine di satu sisi dan keju bakar di sisi lain.",
+      "kalimat": "Satu roti, dua janji. Yang satu manis, yang satu asin.",
+      "ceritaPanjang": "Menyindir janji indah yang hasilnya tak selalu sesuai harapan. Setidaknya roti ini jujur soal kedua rasanya."
     },
     {
       "slug": "mi-seleranya",
       "nama": "D' Mi Seleranya",
       "harga": 16,
-      "deskripsi": "mi goreng, telur, sosis, daun bawang, cabai"
+      "deskripsi": "Mi goreng, telur, sosis iris, daun bawang, bawang goreng, cabai.",
+      "kalimat": "Katanya seleranya sederhana. Tapi mi harus pedas, telur harus pas, topping jangan pelit.",
+      "ceritaPanjang": "Setiap orang punya selera sendiri—dari makanan sampai orang yang disukai—tanpa memaksa semua punya selera yang sama."
     },
     {
       "slug": "pisang-goreng-pasrah",
       "nama": "D' Pisang Goreng Pasrah",
       "harga": 16,
-      "deskripsi": "pisang kepok crispy, gula aren, keju, speculoos"
+      "deskripsi": "Pisang kepok goreng tepung crispy, saus gula aren, keju parut, remahan speculoos.",
+      "kalimat": "Manis, hangat, dan selalu ada saat dibutuhkan—tidak seperti dia yang cuma datang waktu butuh tumpangan.",
+      "ceritaPanjang": "Pasrah bukan menyerah pada hidup, melainkan berhenti mengharapkan perlakuan sama dari orang yang berbeda."
     },
     {
       "slug": "martabak-kepastian",
       "nama": "D' Martabak Kepastian",
       "harga": 20,
-      "deskripsi": "martabak mini, cokelat, keju, susu kental manis"
+      "deskripsi": "Martabak manis mini, mentega, meses cokelat, keju parut, susu kental manis.",
+      "kalimat": "Pilihan topping jelas. Status hubungan? Masih rapat internal.",
+      "ceritaPanjang": "Martabak memberi kepastian rasa: cokelat, keju, atau keduanya—menyindir orang yang mudah memilih makanan tapi sulit memberi kejelasan hubungan."
     },
     {
       "slug": "mendoan-setia",
       "nama": "D' Mendoan Setia",
       "harga": 15,
-      "deskripsi": "4 mendoan, sambal kecap, cabai rawit"
+      "deskripsi": "Empat potong mendoan, adonan tepung berbumbu, daun bawang, sambal kecap, cabai rawit.",
+      "kalimat": "Nggak banyak janji, cuma konsisten datang saat masih hangat.",
+      "ceritaPanjang": "Tak harus mewah untuk disukai; selama konsisten dan hangat, ia mewakili kesetiaan pada hal sederhana yang bisa diandalkan."
     }
   ],
   "just": [
-    { "slug": "just-alpukat", "nama": "D' JUS't Alpukat", "harga": 18, "deskripsi": "Alpukat" },
-    { "slug": "just-jambu", "nama": "D' JUS't Jambu", "harga": 15, "deskripsi": "Jambu" },
-    { "slug": "just-buah-naga", "nama": "D' JUS't Buah Naga", "harga": 16, "deskripsi": "Buah Naga" },
-    { "slug": "just-mangga", "nama": "D' JUS't Mangga", "harga": 17, "deskripsi": "Mangga" },
-    { "slug": "just-kenal", "nama": "D' JUS't Kenal", "harga": 18, "deskripsi": "campur 2 buah" }
+    {
+      "slug": "just-alpukat",
+      "nama": "D' JUS't Alpukat",
+      "harga": 18,
+      "deskripsi": "Alpukat matang, susu full cream, sedikit SKM, es. Saus cokelat opsional.",
+      "kalimat": "Lembut, creamy, dan nggak perlu ditanya berkali-kali buat memastikan rasanya.",
+      "ceritaPanjang": "Memainkan kata jus dan just: kadang yang dicari memang sesuatu yang sederhana, enak, dan tak dibuat rumit."
+    },
+    {
+      "slug": "just-jambu",
+      "nama": "D' JUS't Jambu",
+      "harga": 15,
+      "deskripsi": "Jambu merah, air matang, es, sedikit sirup gula jika diperlukan.",
+      "kalimat": "Merahnya jelas. Rasanya juga. Yang bikin bingung harusnya bukan jus.",
+      "ceritaPanjang": "Mengutamakan kesegaran buah, bukan kemanisan yang menutupinya—tak semua perlu banyak tambahan untuk dinikmati."
+    },
+    {
+      "slug": "just-buah-naga",
+      "nama": "D' JUS't Buah Naga",
+      "harga": 16,
+      "deskripsi": "Buah naga merah, air matang, es, sedikit pemanis sesuai kebutuhan.",
+      "kalimat": "Warnanya berani. Rasanya santai. Nggak semua yang mencolok harus bikin pusing.",
+      "ceritaPanjang": "Penampilan bisa jadi pembuka, tapi pengalaman sebenarnya yang membuat orang kembali."
+    },
+    {
+      "slug": "just-mangga",
+      "nama": "D' JUS't Mangga",
+      "harga": 17,
+      "deskripsi": "Mangga matang, air secukupnya, es, pemanis opsional sesuai kemanisan buah.",
+      "kalimat": "Kalau mangga sudah matang, nggak perlu banyak rayuan. Manisnya datang sendiri.",
+      "ceritaPanjang": "Menyindir rayuan berlebihan sambil menonjolkan rasa buah yang memang sudah enak secara alami."
+    },
+    {
+      "slug": "just-kenal",
+      "nama": "D' JUS't Kenal",
+      "harga": 18,
+      "deskripsi": "Pilihan campuran dua buah: mangga, jambu merah, atau buah naga. Air & es secukupnya.",
+      "kalimat": "Baru kenal, sudah dicampur. Semoga rasanya cocok, nggak seperti dua orang yang dipaksa dekat.",
+      "ceritaPanjang": "Tidak semua hal yang berbeda otomatis cocok; kadang perlu dicoba terlebih dahulu."
+    }
   ],
   "paket": [
     {
       "slug": "pahlawanmu",
       "nama": "D' PAHLAWANMU",
       "harga": 30,
-      "isi": "Harapan mini + 2 Mendoan",
-      "kalimat": "Datang saat kamu butuh, bukan cuma saat dia butuh."
+      "isi": "1 Kopi (D' Harapan Coffee mini) + 1 JUS't (D' JUS't Alpukat mini) + 1 Cemilan (2 potong D' Mendoan Setia).",
+      "kalimat": "Datang saat kamu butuh, bukan cuma saat dia butuh.",
+      "ceritaPanjang": "Dinamakan Pahlawanmu karena hadir tepat saat perut dan suasana hatimu butuh diselamatkan—cukup hadir konsisten membawa yang manis, segar, dan mendoan hangat."
     },
     {
       "slug": "penjahatmu",
       "nama": "D' PENJAHATMU",
       "harga": 30,
-      "isi": "Janji Manis mini + Roti Bakar mini",
-      "kalimat": "Katanya cuma mau ngopi, pulang bawa dua bukti pengkhianatan."
+      "isi": "2 Kopi (D' Janji Manis Coffee mini + D' Orang Ketiga Coffee mini) + 1 Cemilan (D' Roti Bakar Janji Palsu mini).",
+      "kalimat": "Katanya cuma mau ngopi. Tahu-tahu pulang membawa bukti pengkhianatan.",
+      "ceritaPanjang": "Dinamakan Penjahatmu karena menyatukan seluruh elemen pengkhianatan dalam satu nampan: janji manis berujung pahit, orang ketiga, dan roti dua sisi."
     },
     {
       "slug": "pelampiasanmu",
       "nama": "D' PELAMPIASANMU",
       "harga": 28,
-      "isi": "Gemati mini + kentang kecil",
-      "kalimat": "Chat nggak dibalas, kentangmu nggak mendadak jadi orang asing."
+      "isi": "2 Cemilan (D' Kentang Goreng Friendly mini + D' Mi Seleranya mini) + 1 Minuman (D' Gemati Coffee mini).",
+      "kalimat": "Chat nggak dibalas? Setidaknya kentang dan mi gorengmu nggak mendadak jadi orang asing.",
+      "ceritaPanjang": "Dinamakan Pelampiasanmu karena saat perhatianmu cuma dibaca, pelarian paling sehat adalah melampiaskannya ke dua camilan gurih bersama teman nongkrong."
     },
     {
       "slug": "payungmu",
       "nama": "D' PAYUNGMU",
       "harga": 28,
-      "isi": "Mangu mini + 3 pisang goreng mini",
-      "kalimat": "Tempat berteduh dan camilan hangat."
+      "isi": "1 Kopi (D' Mangu Coffee mini) + 1 JUS't (D' JUS't Jambu mini) + 1 Cemilan (3 potong D' Pisang Goreng Pasrah mini).",
+      "kalimat": "Cuaca boleh mendung. Yang penting ada tempat berteduh dan camilan hangat.",
+      "ceritaPanjang": "Dinamakan Payungmu karena menjadi tempat berteduh saat suasana hati mendung dan ragu (mangu)."
     },
     {
       "slug": "pilihanmu",
       "nama": "D' PILIHANMU",
       "harga": 29,
-      "isi": "1 kopi ukuran paket + 1 snack mini pilihan",
-      "kalimat": ""
+      "isi": "Bebas pilih skema: (2 Kopi + 1 Cemilan) / (1 Kopi + 1 JUS't + 1 Cemilan) / (2 Cemilan + 1 Minuman).",
+      "kalimat": "Pilih kopinya, pilih camilannya. Untuk sekali ini, kamu yang menentukan.",
+      "ceritaPanjang": "Dinamakan Pilihanmu karena setelah sekian lama cuma jadi cadangan, di meja D' ALAY CAFÉ kamu memegang kendali penuh atas pilihanmu sendiri."
     }
   ]
 }
