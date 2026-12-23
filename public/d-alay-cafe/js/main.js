@@ -1,4 +1,4 @@
-// D' Alay Café — Main Application (Gerbang C–E: Loading, Hero, Detail, Perjalanan Rasa, Menu, Cerita, Suasana, Papan Tulis, Tim, Footer, Keranjang, QR)
+// D' Alay Café — Main Application (Full Video-Matched UI/UX + 38 Menu + Real WA + Grand Opening 1–7 Jan)
 import { createCupScene } from './scene-gelas.js';
 import { initScroll } from './scroll.js';
 import { formatRupiah, splitDisplayTitle, escapeHtml, initMenu } from './menu.js';
@@ -11,10 +11,12 @@ const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 const SECTION_HASHES = new Set([
   'hero',
   'detail',
-  'perjalanan-rasa',
+  'detail-story-sec',
   'menu',
-  'cerita',
-  'suasana',
+  'komposisi-orbit',
+  'perjalanan-rasa',
+  'ruang-cerita',
+  'di-balik-meja',
   'papan-tulis',
   'tim',
   'kontak',
@@ -23,6 +25,15 @@ const SECTION_HASHES = new Set([
 const CHALKBOARD_QUOTES = [
   'Hujan hanya membasahi, bukan menyakiti.',
   'Dia hanya ingin ditemani, bukan ingin dimiliki.',
+];
+
+// Scattered positions for ingredient orbit (video 00:25–00:34)
+const ORBIT_SLOTS = [
+  { top: '14%', left: '6%' },
+  { top: '20%', right: '5%' },
+  { bottom: '32%', left: '3%' },
+  { bottom: '28%', right: '4%' },
+  { top: '46%', left: '1%' },
 ];
 
 let menuData = null;
@@ -51,9 +62,9 @@ function playSolidWipe(onMid) {
   }
   const tl = gsap.timeline();
   tl.set(curtain, { yPercent: 100 })
-    .to(curtain, { yPercent: 0, duration: 0.42, ease: 'power3.in' })
+    .to(curtain, { yPercent: 0, duration: 0.38, ease: 'power3.in' })
     .call(() => { if (onMid) onMid(); })
-    .to(curtain, { yPercent: -100, duration: 0.56, ease: 'expo.out' });
+    .to(curtain, { yPercent: -100, duration: 0.54, ease: 'expo.out' });
 }
 
 function wrapStoryWords(text) {
@@ -69,6 +80,21 @@ function buildRingText(item) {
   const { awal, tengah, akhir } = item.perjalananRasa;
   const phrase = `${awal}  ·  ${tengah}  ·  ${akhir}  ·  `;
   pathEl.textContent = (phrase + phrase + phrase).toUpperCase();
+}
+
+function renderOrbitWords(item) {
+  const host = $('#orbit-words');
+  if (!host || !item) return;
+  const words = (item.bahan || []).slice(0, 5);
+  host.innerHTML = words
+    .map((word, idx) => {
+      const slot = ORBIT_SLOTS[idx % ORBIT_SLOTS.length];
+      const pos = Object.entries(slot)
+        .map(([k, v]) => `${k}:${v}`)
+        .join(';');
+      return `<span class="orbit-word" style="${pos}">${escapeHtml(word)}</span>`;
+    })
+    .join('');
 }
 
 function renderJourney(item) {
@@ -98,14 +124,17 @@ function renderJourney(item) {
   if (ingEl) {
     ingEl.innerHTML = (item.bahan || []).map((b) => `<li>${escapeHtml(b)}</li>`).join('');
   }
-  const titleEl = $('#journey-variant');
-  if (titleEl) titleEl.textContent = item.displayName;
+  if ($('#journey-variant')) $('#journey-variant').textContent = item.displayName;
+  if ($('#journey-origin-tag')) $('#journey-origin-tag').textContent = item.biji;
   buildRingText(item);
 }
 
 function setJourneyStep(idx) {
   activeJourneyStep = idx;
   $$('.journey__step').forEach((el, i) => {
+    el.classList.toggle('is-active', i === idx);
+  });
+  $$('.jbar').forEach((el, i) => {
     el.classList.toggle('is-active', i === idx);
   });
 }
@@ -117,17 +146,17 @@ function renderDetail(item, animateWords = false) {
   if (giantEl) {
     giantEl.innerHTML = `${escapeHtml(parts.first)} <em>${escapeHtml(parts.accent)}</em>`;
   }
-  const kickerEl = $('#detail-kicker');
-  if (kickerEl) {
-    kickerEl.textContent = `${item.badge || 'Varian Kopi'} · ${item.biji}`;
-  }
+  if ($('#detail-kicker')) $('#detail-kicker').textContent = item.biji;
+  if ($('#detail-badge')) $('#detail-badge').textContent = `${item.badge || 'Varian'} · Koleksi Utama`;
+  if ($('#story-index-tag')) $('#story-index-tag').textContent = `NO. ${String(item.no || 1).padStart(2, '0')}`;
+
   const storyEl = $('#detail-story');
   if (storyEl) {
     storyEl.innerHTML = wrapStoryWords(item.kalimat);
     if (animateWords && window.gsap && !reduceMotion) {
       window.gsap.fromTo(
         storyEl.querySelectorAll('.word'),
-        { opacity: 0.18, y: 10 },
+        { opacity: 0.14, y: 10 },
         { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out', stagger: 0.03 }
       );
     }
@@ -140,12 +169,19 @@ function renderDetail(item, animateWords = false) {
   if ($('#polaroid-note')) $('#polaroid-note').textContent = item.hasCream ? 'Lapisan krim lembut di atas' : 'Tanpa krim & tanpa susu';
   $('#detail-qr-link')?.setAttribute('href', `#${item.slug}`);
 
+  const ghostTrack = $('#ghost-marquee-track');
+  if (ghostTrack) {
+    const unit = `<span>${escapeHtml(parts.first)} ${escapeHtml(parts.accent)}</span><em>Coffee</em>`;
+    ghostTrack.innerHTML = unit + unit + unit + unit;
+  }
+
   $$('[data-detail-tab]').forEach((tab) => {
     const isAct = tab.dataset.detailTab === item.slug;
     tab.classList.toggle('is-active', isAct);
     tab.setAttribute('aria-selected', isAct ? 'true' : 'false');
   });
 
+  renderOrbitWords(item);
   renderJourney(item);
 }
 
@@ -155,29 +191,34 @@ function updateHero(index, animate = true) {
   const current = bestSellers[activeBestIdx];
   const prev = bestSellers[(activeBestIdx - 1 + bestSellers.length) % bestSellers.length];
   const next = bestSellers[(activeBestIdx + 1) % bestSellers.length];
+  const parts = splitDisplayTitle(current.nama);
 
   const nameEl = $('#hero-variant-name');
   const priceEl = $('#hero-variant-price');
   const badgeEl = $('#hero-badge');
+  const shortMetaEl = $('#hero-short-meta');
 
   const applyCopy = () => {
-    if (nameEl) nameEl.textContent = current.displayName;
+    if (nameEl) nameEl.innerHTML = `${escapeHtml(parts.first)} <em>${escapeHtml(parts.accent)}</em>`;
     if (priceEl) priceEl.textContent = `${formatRupiah(current.harga)} · ${current.rasa}`;
-    if (badgeEl) badgeEl.textContent = current.badge || 'Best Seller';
+    if (badgeEl) badgeEl.textContent = String(current.badge || 'BEST SELLER').toUpperCase();
+    if (shortMetaEl) {
+      shortMetaEl.innerHTML = `${escapeHtml(current.biji)}.<br>${current.hasCream ? 'Lapisan krim lembut.' : 'Tanpa krim & tanpa gula.'}`;
+    }
   };
 
   if (animate && window.gsap && !reduceMotion && nameEl) {
     window.gsap.to(nameEl, {
       opacity: 0,
       y: -10,
-      duration: 0.22,
+      duration: 0.2,
       ease: 'power2.in',
       onComplete: () => {
         applyCopy();
         window.gsap.fromTo(
           nameEl,
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.55, ease: 'expo.out' }
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' }
         );
       },
     });
@@ -187,14 +228,21 @@ function updateHero(index, animate = true) {
 
   const leftBtn = $('#flank-left');
   const rightBtn = $('#flank-right');
+  const farLeftBtn = $('#flank-far-left');
+  const farRightBtn = $('#flank-far-right');
+  const prevIdx = (activeBestIdx - 1 + bestSellers.length) % bestSellers.length;
+  const nextIdx = (activeBestIdx + 1) % bestSellers.length;
+
   if (leftBtn) {
     leftBtn.querySelector('span').textContent = prev.nama;
-    leftBtn.dataset.jumpIdx = String((activeBestIdx - 1 + bestSellers.length) % bestSellers.length);
+    leftBtn.dataset.jumpIdx = String(prevIdx);
   }
   if (rightBtn) {
     rightBtn.querySelector('span').textContent = next.nama;
-    rightBtn.dataset.jumpIdx = String((activeBestIdx + 1) % bestSellers.length);
+    rightBtn.dataset.jumpIdx = String(nextIdx);
   }
+  if (farLeftBtn) farLeftBtn.dataset.jumpIdx = String(nextIdx);
+  if (farRightBtn) farRightBtn.dataset.jumpIdx = String(prevIdx);
 
   $$('.hero__dot').forEach((dot, i) => {
     dot.classList.toggle('is-active', i === activeBestIdx);
@@ -205,7 +253,35 @@ function updateHero(index, animate = true) {
   renderDetail(current, false);
 }
 
-// Direct Story Sheet for QR links (/d-alay-cafe/#gemati, etc.) and Cerita buttons across all 38 items
+function populateDrawerKopiList() {
+  const listEl = $('#drawer-kopi-list');
+  if (!listEl || !menuData) return;
+  const featured = menuData.kopi.slice(0, 8);
+  listEl.innerHTML = featured
+    .map(
+      (k) => `
+      <li>
+        <button type="button" data-drawer-slug="${escapeHtml(k.slug)}">
+          <span class="nav-drawer__kopi-left">
+            <span class="nav-drawer__kopi-num">${String(k.no).padStart(2, '0')}</span>
+            <span class="nav-drawer__kopi-name">${escapeHtml(k.displayName)}</span>
+          </span>
+          <span class="nav-drawer__kopi-price">${formatRupiah(k.harga)}</span>
+        </button>
+      </li>`
+    )
+    .join('');
+
+  listEl.querySelectorAll('[data-drawer-slug]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      $('#nav-drawer')?.classList.remove('is-open');
+      scroller?.start();
+      window.location.hash = btn.dataset.drawerSlug;
+    });
+  });
+}
+
+// Direct Story Sheet for ALL 38 items & /d-alay-cafe/#slug QR links
 function findMenuItem(slug) {
   if (!menuData) return null;
   for (const cat of ['kopi', 'snack', 'just', 'paket']) {
@@ -239,9 +315,7 @@ function openStorySheet(slug) {
   $('#story-long').textContent = item.ceritaPanjang || '';
 
   const qrBox = $('.story-qr-box');
-  if (qrBox) {
-    qrBox.style.display = isKopi ? 'flex' : 'none';
-  }
+  if (qrBox) qrBox.style.display = isKopi ? 'flex' : 'none';
   if (isKopi) {
     const qrImg = $('#story-qr-img');
     if (qrImg) {
@@ -289,15 +363,91 @@ function handleHashChange() {
   if (opened) $('#loader')?.classList.add('is-done');
 }
 
+function initGalleryFilters() {
+  $$('.gfilter').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.gfilter;
+      $$('.gfilter').forEach((b) => b.classList.toggle('is-active', b === btn));
+      $$('.gcard').forEach((card) => {
+        const match = target === 'semua' || card.dataset.gcat === target;
+        card.classList.toggle('is-hidden', !match);
+      });
+    });
+  });
+}
+
+function initChalkboard() {
+  const quoteEl = $('#papan-quote');
+  const dateEl = $('#papan-date');
+  const nextBtn = $('#papan-next-btn');
+  if (!quoteEl) return;
+
+  const now = new Date();
+  const localDayNumber = Math.floor(
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
+  );
+  let activeIdx = ((localDayNumber % CHALKBOARD_QUOTES.length) + CHALKBOARD_QUOTES.length) % CHALKBOARD_QUOTES.length;
+
+  quoteEl.textContent = CHALKBOARD_QUOTES[activeIdx];
+  if (dateEl) {
+    try {
+      dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }).format(now);
+    } catch {
+      dateEl.textContent = now.toISOString().slice(0, 10);
+    }
+  }
+
+  nextBtn?.addEventListener('click', () => {
+    activeIdx = (activeIdx + 1) % CHALKBOARD_QUOTES.length;
+    if (reduceMotion) {
+      quoteEl.textContent = CHALKBOARD_QUOTES[activeIdx];
+      return;
+    }
+    quoteEl.style.opacity = '0';
+    window.setTimeout(() => {
+      quoteEl.textContent = CHALKBOARD_QUOTES[activeIdx];
+      quoteEl.style.opacity = '1';
+    }, 180);
+  });
+}
+
+function syncFooterContact(waRaw, waDisplay = '') {
+  const clean = String(waRaw || '').replace(/\D+/g, '');
+  const linkEl = $('#footer-wa-link');
+  const statusEl = $('#footer-wa-status');
+  if (!linkEl) return;
+  if (clean) {
+    const shown = waDisplay || clean;
+    linkEl.href = `https://wa.me/${clean}`;
+    linkEl.textContent = shown;
+    if (statusEl) statusEl.textContent = 'Satu sruputan, menghapus seluruh harapan.';
+  } else if (statusEl) {
+    statusEl.textContent = 'Nomor WhatsApp menyusul dari pemilik.';
+  }
+}
+
 function wireInteractions() {
   $('#hero-prev')?.addEventListener('click', () => updateHero(activeBestIdx - 1));
   $('#hero-next')?.addEventListener('click', () => updateHero(activeBestIdx + 1));
 
-  $('#flank-left')?.addEventListener('click', (e) => updateHero(Number(e.currentTarget.dataset.jumpIdx)));
-  $('#flank-right')?.addEventListener('click', (e) => updateHero(Number(e.currentTarget.dataset.jumpIdx)));
+  ['#flank-left', '#flank-right', '#flank-far-left', '#flank-far-right'].forEach((sel) => {
+    $(sel)?.addEventListener('click', (e) => {
+      const idx = Number(e.currentTarget.dataset.jumpIdx);
+      if (!Number.isNaN(idx)) updateHero(idx);
+    });
+  });
 
   $$('.hero__dot').forEach((dot) => {
     dot.addEventListener('click', () => updateHero(Number(dot.dataset.idx)));
+  });
+
+  $$('.jbar').forEach((bar) => {
+    bar.addEventListener('click', () => setJourneyStep(Number(bar.dataset.jbar)));
   });
 
   document.addEventListener('keydown', (e) => {
@@ -312,6 +462,7 @@ function wireInteractions() {
         return;
       }
       $('#nav-drawer')?.classList.remove('is-open');
+      scroller?.start();
       return;
     }
     if ($('#story-sheet')?.classList.contains('is-open') || $('#cart-drawer')?.classList.contains('is-open')) return;
@@ -369,105 +520,49 @@ function wireInteractions() {
   $('#story-close-btn')?.addEventListener('click', closeStorySheet);
   $('#story-home-btn')?.addEventListener('click', closeStorySheet);
 
-  // Full Cart Drawer (Gerbang D)
   $('#cart-btn')?.addEventListener('click', () => {
+    scroller?.stop();
+    openCartDrawer();
+  });
+  $('#drawer-cart-btn')?.addEventListener('click', () => {
+    $('#nav-drawer')?.classList.remove('is-open');
+    scroller?.stop();
+    openCartDrawer();
+  });
+  $('#footer-cart-btn')?.addEventListener('click', () => {
     scroller?.stop();
     openCartDrawer();
   });
 
   $('#promo-close')?.addEventListener('click', () => $('#promo-strip')?.classList.add('is-hidden'));
 
-  $('#nav-open')?.addEventListener('click', () => $('#nav-drawer')?.classList.add('is-open'));
-  $('#nav-close')?.addEventListener('click', () => $('#nav-drawer')?.classList.remove('is-open'));
-  $$('.nav-drawer__links a').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      $('#nav-drawer')?.classList.remove('is-open');
-      const href = a.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        scroller?.scrollTo(href);
-      }
-    });
-  });
-
-  $$('.topbar__link, .footer__nav a, .footer__btns a[href^="#"]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const href = a.getAttribute('href');
-      if (href && href.startsWith('#')) {
-        e.preventDefault();
-        scroller?.scrollTo(href);
-      }
-    });
-  });
-
-  $('#footer-cart-btn')?.addEventListener('click', () => {
+  $('#nav-open')?.addEventListener('click', () => {
     scroller?.stop();
-    openCartDrawer();
+    $('#nav-drawer')?.classList.add('is-open');
+  });
+  $('#nav-close')?.addEventListener('click', () => {
+    $('#nav-drawer')?.classList.remove('is-open');
+    scroller?.start();
+  });
+
+  $$('.nav-drawer__links a, .topbar__link, .footer__nav a, .footer__btn-stack a[href^="#"], .footer__legal a[href^="#"]').forEach((a) => {
+    a.addEventListener('click', (e) => {
+      const href = a.getAttribute('href');
+      if (href && href.startsWith('#')) {
+        e.preventDefault();
+        $('#nav-drawer')?.classList.remove('is-open');
+        scroller?.start();
+        scroller?.scrollTo(href);
+      }
+    });
   });
 
   onCartChange((_, count) => {
-    const btn = $('#cart-btn');
-    if (btn) btn.textContent = `Keranjang (${count})`;
+    const pill = $('#cart-count-pill');
+    if (pill) pill.textContent = String(count);
   });
 
   window.addEventListener('hashchange', handleHashChange);
-}
-
-function initChalkboard() {
-  const quoteEl = $('#papan-quote');
-  const dateEl = $('#papan-date');
-  const nextBtn = $('#papan-next-btn');
-  if (!quoteEl) return;
-
-  const now = new Date();
-  const localDayNumber = Math.floor(
-    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000
-  );
-  let activeIdx = ((localDayNumber % CHALKBOARD_QUOTES.length) + CHALKBOARD_QUOTES.length) % CHALKBOARD_QUOTES.length;
-
-  quoteEl.textContent = CHALKBOARD_QUOTES[activeIdx];
-  if (dateEl) {
-    try {
-      dateEl.textContent = new Intl.DateTimeFormat('id-ID', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric',
-      }).format(now);
-    } catch {
-      dateEl.textContent = now.toISOString().slice(0, 10);
-    }
-  }
-
-  nextBtn?.addEventListener('click', () => {
-    activeIdx = (activeIdx + 1) % CHALKBOARD_QUOTES.length;
-    if (reduceMotion) {
-      quoteEl.textContent = CHALKBOARD_QUOTES[activeIdx];
-      return;
-    }
-    quoteEl.style.opacity = '0';
-    window.setTimeout(() => {
-      quoteEl.textContent = CHALKBOARD_QUOTES[activeIdx];
-      quoteEl.style.opacity = '1';
-    }, 180);
-  });
-}
-
-function syncFooterContact(waRaw, waDisplay = '') {
-  const clean = String(waRaw || '').replace(/\D+/g, '');
-  const statusEl = $('#footer-wa-status');
-  const linkEl = $('#footer-wa-link');
-  if (!statusEl || !linkEl) return;
-  if (clean) {
-    const shown = waDisplay || clean;
-    statusEl.textContent = `Tanya stok, jam buka, atau pesan langsung lewat WhatsApp (${shown}).`;
-    linkEl.href = `https://wa.me/${clean}`;
-    linkEl.textContent = `Chat WhatsApp · ${shown}`;
-    linkEl.hidden = false;
-  } else {
-    statusEl.textContent = 'Nomor WhatsApp menyusul dari pemilik. Pesanan sementara bisa disalin dari keranjang.';
-    linkEl.hidden = true;
-  }
 }
 
 async function boot() {
@@ -492,17 +587,20 @@ async function boot() {
     setProgress(100);
     if (numEl) numEl.textContent = '100';
     window.setTimeout(() => {
-      loaderEl?.classList.add('is-done');
+      playSolidWipe(() => {
+        loaderEl?.classList.add('is-done');
+      });
       if (window.gsap && !reduceMotion) {
-        window.gsap.from('.hero__head, .hero__controls', {
+        window.gsap.from('.hero__meta, .hero__controls', {
           opacity: 0,
           y: 16,
-          duration: 0.75,
+          duration: 0.72,
+          delay: 0.42,
           ease: 'expo.out',
           stagger: 0.08,
         });
       }
-    }, 180);
+    }, 160);
   };
 
   const tickNum = () => {
@@ -532,6 +630,7 @@ async function boot() {
   }
 
   updateHero(0, false);
+  populateDrawerKopiList();
 
   const canvasBox = $('#hero-canvas-box');
   cupScene = createCupScene($('#cup-canvas-host'), {
@@ -547,9 +646,12 @@ async function boot() {
   scroller = initScroll({
     cupScene,
     onJourneyStep: (idx) => setJourneyStep(idx),
+    onOrbitStep: (step) => {
+      const num = $('#orbit-step-num');
+      if (num) num.textContent = String(step).padStart(2, '0');
+    },
   });
 
-  // Gerbang D: Menu + Cart Drawer + QR Story
   initMenu(menuData, {
     onAdd: (item) => {
       addToCart(item, 1);
@@ -567,6 +669,7 @@ async function boot() {
     scroller,
   });
 
+  initGalleryFilters();
   initChalkboard();
   syncFooterContact(menuData.whatsappNumber || '', menuData.whatsappDisplay || '');
   wireInteractions();
