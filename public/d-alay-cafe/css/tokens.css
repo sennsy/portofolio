@@ -1,0 +1,35 @@
+/* D' Alay Café — Design Tokens */
+:root {
+  /* Palette (fixed brand identity) */
+  --kayu: #2B170D;
+  --kayu-deep: #1E1008;
+  --kopi: #6B3A1F;
+  --krem: #F3E2B8;
+  --kertas: #F8F2E6;
+  --kertas-hangat: #EFE1C3;
+  --tinta: #17120F;
+  --tinta-redup: #544236;
+  --bata: #8E2F25;
+  --bata-gelap: #6E221A;
+
+  /* Hairlines */
+  --garis-halus: rgba(43, 23, 13, 0.14);
+  --garis-kuat: rgba(43, 23, 13, 0.28);
+  --garis-krem: rgba(243, 226, 184, 0.22);
+
+  /* Typography (loaded locally from ../vendor/fonts/) */
+  --font-judul: 'Young Serif', Georgia, 'Times New Roman', serif;
+  --font-teks: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-papan: 'Permanent Marker', cursive;
+
+  /* Single light direction: warm key light from TOP-LEFT */
+  --bayangan-objek: 14px 18px 34px rgba(43, 23, 13, 0.18);
+  --bayangan-kartu: 8px 10px 24px rgba(43, 23, 13, 0.12);
+  --bayangan-lunak: 4px 6px 14px rgba(43, 23, 13, 0.09);
+
+  /* Spacing & motion */
+  --ease-keluar: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --topbar-h: 64px;
+  --banner-h: 34px;
+}

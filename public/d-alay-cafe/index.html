@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>D' Alay Café — Satu Sruputan, Menghapus Seluruh Harapan</title>
+  <meta name="description" content="D' Alay Café — kopi racikan khas dengan cerita singkat di tiap gelas. Satu sruputan, menghapus seluruh harapan.">
+  <meta name="theme-color" content="#2B170D">
+  <link rel="icon" type="image/webp" href="./assets/img/logo-emblem-dark.webp">
+
+  <!-- Local locked fonts (Young Serif, DM Sans, Permanent Marker) -->
+  <link rel="stylesheet" href="./vendor/fonts/fonts.css">
+  <link rel="stylesheet" href="./vendor/lenis/lenis.css">
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/main.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Solid wood wipe curtain -->
+  <div id="wipe-curtain" class="wipe-curtain" aria-hidden="true"></div>
+
+  <!-- 1. LOADING SCREEN (0–100 real progress, max 4 detik; dilewati otomatis untuk link QR #slug) -->
+  <div id="loader" class="loader" role="status" aria-label="Memuat D' Alay Café">
+    <div class="loader__center">
+      <img class="loader__cup" src="./assets/img/gelas-3per4.webp" alt="Gelas kopi D' Alay Café" width="132" height="132" referrerpolicy="no-referrer">
+      <div class="loader__wordmark">D' ALAY CAFÉ</div>
+      <p class="loader__moto">Satu sruputan, menghapus seluruh harapan.</p>
+    </div>
+    <div id="loader-num" class="loader__progress">000</div>
+  </div>
+
+  <!-- Promo Banner (diskrit, belum menghitung diskon otomatis) -->
+  <div id="promo-strip" class="promo-strip" role="note">
+    <span>Grand Opening diskon 30% — syarat dan tanggal menyusul</span>
+    <button id="promo-close" class="promo-strip__close" type="button" aria-label="Tutup banner promo">×</button>
+  </div>
+
+  <!-- Top Bar (3 zona bersih) -->
+  <header class="topbar">
+    <a class="topbar__brand" href="#hero">D' ALAY CAFÉ</a>
+    <nav class="topbar__nav" aria-label="Navigasi utama">
+      <a class="topbar__link is-active" href="#hero">Beranda</a>
+      <a class="topbar__link" href="#detail">Detail</a>
+      <a class="topbar__link" href="#menu">Menu</a>
+      <a class="topbar__link" href="#cerita">Cerita</a>
+      <a class="topbar__link" href="#suasana">Suasana</a>
+      <a class="topbar__link" href="#tim">Tim</a>
+    </nav>
+    <div class="topbar__actions">
+      <button id="cart-btn" class="btn-cart" type="button">Keranjang (0)</button>
+      <button id="nav-open" class="btn-nav-toggle" type="button" aria-label="Buka menu navigasi">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="nav-drawer" class="nav-drawer" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+    <div class="nav-drawer__top">
+      <span class="topbar__brand" style="color: var(--krem);">D' ALAY CAFÉ</span>
+      <button id="nav-close" class="nav-drawer__close" type="button" aria-label="Tutup menu">×</button>
+    </div>
+    <nav class="nav-drawer__links">
+      <a href="#hero">Beranda</a>
+      <a href="#detail">Detail Kopi</a>
+      <a href="#perjalanan-rasa">Perjalanan Rasa</a>
+      <a href="#menu">Menu</a>
+      <a href="#cerita">Cerita</a>
+      <a href="#suasana">Suasana</a>
+      <a href="#papan-tulis">Papan Tulis</a>
+      <a href="#tim">Tim</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <div class="nav-drawer__foot">Satu sruputan, menghapus seluruh harapan.</div>
+  </div>
+
+  <main>
+    <!-- 2. HERO: 3 Best Seller + Roda Gerobak raksasa berputar mengikuti scroll -->
+    <section id="hero" class="hero" aria-label="Tiga Kopi Best Seller">
+      <div class="hero__head">
+        <div class="hero__eyebrow">
+          <span id="hero-badge">Best Seller 1</span>
+          <span aria-hidden="true">·</span>
+          <span>Koleksi Utama</span>
+        </div>
+        <p class="hero__meta-right">Satu sruputan, menghapus seluruh harapan.</p>
+      </div>
+
+      <div id="hero-stage" class="hero__stage">
+        <!-- Flanking arc cups (depth blurred) -->
+        <button id="flank-left" class="hero__flank hero__flank--left" type="button" aria-label="Pilih varian sebelumnya">
+          <img src="./assets/img/gelas-depan.webp" alt="" width="152" height="152" referrerpolicy="no-referrer">
+          <span>Harapan</span>
+        </button>
+
+        <!-- Center live 3D cup stage (with graceful WebP fallback) -->
+        <div id="hero-canvas-box" class="hero__canvas-box">
+          <img class="hero__fallback-cup" src="./assets/img/gelas-depan.webp" alt="Gelas D' Alay Café" width="380" height="380" referrerpolicy="no-referrer">
+          <div id="cup-canvas-host" aria-label="Model 3D gelas D' Alay Café"></div>
+        </div>
+
+        <button id="flank-right" class="hero__flank hero__flank--right" type="button" aria-label="Pilih varian berikutnya">
+          <img src="./assets/img/gelas-depan.webp" alt="" width="152" height="152" referrerpolicy="no-referrer">
+          <span>Janji Manis</span>
+        </button>
+      </div>
+
+      <!-- Giant Roda Gerobak band with circular brand motto -->
+      <div class="hero__wheel-wrap" aria-hidden="true">
+        <svg id="hero-wheel" class="wheel-svg" viewBox="0 0 800 800">
+          <defs>
+            <path id="wheel-text-circle" d="M 400,400 m -326,0 a 326,326 0 1,1 652,0 a 326,326 0 1,1 -652,0"></path>
+          </defs>
+          <!-- Outer wood rim -->
+          <circle cx="400" cy="400" r="386" fill="#2B170D"></circle>
+          <circle cx="400" cy="400" r="372" fill="none" stroke="#6B3A1F" stroke-width="5"></circle>
+          <circle cx="400" cy="400" r="286" fill="#221108" stroke="#6B3A1F" stroke-width="4"></circle>
+          <!-- Wagon wheel spokes -->
+          <g stroke="#6B3A1F" stroke-width="10" stroke-linecap="round" opacity="0.72">
+            <line x1="400" y1="118" x2="400" y2="682"></line>
+            <line x1="118" y1="400" x2="682" y2="400"></line>
+            <line x1="201" y1="201" x2="599" y2="599"></line>
+            <line x1="599" y1="201" x2="201" y2="599"></line>
+            <line x1="292" y1="139" x2="508" y2="661"></line>
+            <line x1="139" y1="292" x2="661" y2="508"></line>
+            <line x1="508" y1="139" x2="292" y2="661"></line>
+            <line x1="661" y1="292" x2="139" y2="508"></line>
+          </g>
+          <!-- Center hub -->
+          <circle cx="400" cy="400" r="68" fill="#2B170D" stroke="#F3E2B8" stroke-width="3" opacity="0.7"></circle>
+          <!-- Circular motto along the wheel rim -->
+          <text fill="#F3E2B8" font-family="'DM Sans', system-ui, sans-serif" font-size="22" font-weight="600" letter-spacing="4.2">
+            <textPath href="#wheel-text-circle" startOffset="0%">
+              SATU SRUPUTAN, MENGHAPUS SELURUH HARAPAN · SATU SRUPUTAN, MENGHAPUS SELURUH HARAPAN · SATU SRUPUTAN, MENGHAPUS SELURUH HARAPAN ·
+            </textPath>
+          </text>
+        </svg>
+
+        <div class="hero__controls" style="pointer-events: auto;">
+          <div class="hero__title-row">
+            <button id="hero-prev" class="hero__arrow" type="button" aria-label="Best seller sebelumnya">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
+            <div class="hero__name-block" aria-live="polite">
+              <h1 id="hero-variant-name" class="hero__variant-name">D' Gemati Coffee</h1>
+              <p id="hero-variant-price" class="hero__variant-price">Rp 18.000 · pahit pekat, cokelat hitam</p>
+            </div>
+            <button id="hero-next" class="hero__arrow" type="button" aria-label="Best seller berikutnya">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="hero__cta-row">
+            <button id="hero-detail-btn" class="btn-primary" type="button">Lihat detail</button>
+            <div class="hero__dots" role="group" aria-label="Indikator best seller">
+              <button class="hero__dot is-active" type="button" data-idx="0" aria-label="Gemati"></button>
+              <button class="hero__dot" type="button" data-idx="1" aria-label="Janji Manis"></button>
+              <button class="hero__dot" type="button" data-idx="2" aria-label="Harapan"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. DETAIL PRODUK -->
+    <section id="detail" class="detail" aria-labelledby="detail-giant">
+      <div class="detail__head">
+        <p id="detail-kicker" class="detail__kicker">Best Seller 1 · 100% Robusta Temanggung</p>
+        <h2 id="detail-giant" class="detail__giant">D' <em>Gemati</em></h2>
+        <div class="detail__tabs" role="tablist" aria-label="Pilih varian best seller">
+          <button class="detail__tab is-active" type="button" role="tab" aria-selected="true" data-detail-tab="gemati">Gemati</button>
+          <button class="detail__tab" type="button" role="tab" aria-selected="false" data-detail-tab="janji-manis">Janji Manis</button>
+          <button class="detail__tab" type="button" role="tab" aria-selected="false" data-detail-tab="harapan">Harapan</button>
+        </div>
+      </div>
+
+      <div class="detail__grid">
+        <div class="detail__visual">
+          <figure class="polaroid polaroid--top">
+            <div class="polaroid__face">
+              <img src="./assets/img/logo-emblem-dark.webp" alt="Cap logo D' Alay Café" width="120" height="120" referrerpolicy="no-referrer">
+            </div>
+            <figcaption id="polaroid-origin" class="polaroid__caption">100% Robusta Temanggung</figcaption>
+          </figure>
+
+          <div class="detail__cup-frame">
+            <img src="./assets/img/gelas-3per4.webp" alt="Detail gelas D' Alay Café sudut 3/4" width="340" height="340" loading="lazy" referrerpolicy="no-referrer">
+            <div class="detail__shadow-oval" aria-hidden="true"></div>
+          </div>
+
+          <figure class="polaroid polaroid--bottom">
+            <div class="polaroid__face">
+              <strong id="polaroid-note">Tanpa krim & tanpa susu</strong>
+            </div>
+            <figcaption class="polaroid__caption">Catatan penyajian dari menu</figcaption>
+          </figure>
+        </div>
+
+        <div class="detail__info">
+          <p id="detail-story" class="detail__story">Sudah perhatian setengah mati. Balasannya cuma dibaca.</p>
+
+          <dl class="detail__specs">
+            <div class="spec-row">
+              <dt>Biji kopi</dt>
+              <dd id="spec-biji">100% Robusta Temanggung</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Komposisi</dt>
+              <dd id="spec-komposisi">100% Robusta Temanggung, double ristretto, air dingin, tanpa gula</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Profil rasa</dt>
+              <dd id="spec-rasa">pahit pekat, cokelat hitam</dd>
+            </div>
+          </dl>
+
+          <div class="detail__buy">
+            <div class="detail__price-wrap">
+              <span id="detail-price" class="detail__price">Rp 18.000</span>
+              <span class="detail__price-note">Harga normal (diskon 30% belum dihitung otomatis)</span>
+            </div>
+            <div class="detail__actions">
+              <button id="detail-add-btn" class="btn-primary btn-primary--dark" type="button">Masukkan pesanan</button>
+              <a id="detail-qr-link" class="link-story" href="#gemati">Buka kartu cerita QR</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PERJALANAN RASA (3 tahap melingkar) -->
+    <section id="perjalanan-rasa" class="journey" aria-labelledby="journey-heading">
+      <div class="journey__inner">
+        <div>
+          <h2 id="journey-heading" class="journey__heading">Tiga tahap rasa, <em>satu gelas.</em></h2>
+          <p class="journey__subtitle">Perjalanan rasa untuk <strong id="journey-variant">D' Gemati Coffee</strong> — dari tegukan pertama sampai jejak akhir.</p>
+          <div id="journey-steps" class="journey__steps" role="group" aria-label="Tahap rasa"></div>
+        </div>
+
+        <div class="journey__center">
+          <svg id="journey-ring" class="journey__ring" viewBox="0 0 400 400" aria-hidden="true">
+            <defs>
+              <path id="jr-path" d="M 200,200 m -158,0 a 158,158 0 1,1 316,0 a 158,158 0 1,1 -316,0"></path>
+            </defs>
+            <circle cx="200" cy="200" r="176" fill="none" stroke="rgba(243,226,184,0.16)" stroke-width="1"></circle>
+            <text fill="#F3E2B8" font-family="'DM Sans', system-ui, sans-serif" font-size="14" font-weight="600" letter-spacing="3">
+              <textPath id="journey-ring-text" href="#jr-path" startOffset="0%">PAHIT · PEKAT · COKELAT HITAM ·</textPath>
+            </text>
+          </svg>
+          <img class="journey__cup" src="./assets/img/gelas-depan.webp" alt="Gelas D' Alay Café di tengah cincin rasa" width="220" height="220" loading="lazy" referrerpolicy="no-referrer">
+        </div>
+
+        <div class="journey__ingredients">
+          <p class="journey__ing-label">Komposisi utama</p>
+          <ul id="journey-ingredients" class="journey__ing-list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MENU (Kopi melengkung/daftar + pencarian, Snack, JUS't, Paket mini) -->
+    <section id="menu" class="menu-sec" aria-labelledby="menu-title">
+      <div class="menu-sec__head">
+        <h2 id="menu-title" class="menu-sec__title">Daftar <em>menu.</em></h2>
+        <span id="menu-count" class="menu-sec__count">22 Kopi</span>
+      </div>
+
+      <div class="menu-toolbar">
+        <div class="menu-tabs" role="tablist" aria-label="Kategori menu">
+          <button type="button" class="menu-tab is-active" role="tab" aria-selected="true" data-menu-tab="kopi">Kopi</button>
+          <button type="button" class="menu-tab" role="tab" aria-selected="false" data-menu-tab="snack">Snack</button>
+          <button type="button" class="menu-tab" role="tab" aria-selected="false" data-menu-tab="just">JUS't</button>
+          <button type="button" class="menu-tab" role="tab" aria-selected="false" data-menu-tab="paket">Paket</button>
+        </div>
+
+        <div class="menu-tools-right">
+          <input id="menu-search" class="menu-search" type="search" placeholder="Cari kopi, rasa, atau bahan..." aria-label="Cari menu">
+          <div id="menu-view-toggle" class="view-toggle" role="group" aria-label="Tampilan kopi">
+            <button type="button" class="is-active" data-kopi-view="lengkung">Lengkung</button>
+            <button type="button" data-kopi-view="daftar">Daftar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="menu-paket-notice" class="paket-notice">
+        Seluruh paket disajikan dalam <strong>porsi mini</strong>. Harga normal; diskon 30% belum dihitung otomatis.
+      </div>
+
+      <div id="menu-content" class="menu-content"></div>
+
+      <div id="menu-ribbon-wrap" class="menu-ribbon-wrap" aria-hidden="true">
+        <div class="menu-ribbon">
+          <span>22 VARIAN KOPI · D' ALAY CAFÉ · SATU SRUPUTAN MENGHAPUS SELURUH HARAPAN · TANPA GULA TAMBAHAN UNTUK GEMATI ·</span>
+          <span>22 VARIAN KOPI · D' ALAY CAFÉ · SATU SRUPUTAN MENGHAPUS SELURUH HARAPAN · TANPA GULA TAMBAHAN UNTUK GEMATI ·</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. CERITA (tanpa tahun karangan) -->
+    <section id="cerita" class="cerita" aria-labelledby="cerita-title">
+      <div class="cerita__inner">
+        <h2 id="cerita-title" class="cerita__title">Dari gerobak, <em>sampai ruko.</em></h2>
+        <p class="cerita__sub">Empat tahap perjalanan D' Alay Café — tanpa tahun karangan, menunggu cerita lengkap dari pemilik.</p>
+        <div class="cerita__steps">
+          <article class="cerita__step">
+            <span class="cerita__step-idx">01</span>
+            <h3>Gerobak</h3>
+            <p>Titik awal yang melahirkan simbol roda gerobak di logo D' Alay Café.</p>
+          </article>
+          <article class="cerita__step">
+            <span class="cerita__step-idx">02</span>
+            <h3>Keliling Gerobak</h3>
+            <p>Menyapa pelanggan dari satu sudut ke sudut lain sambil membawa kopi seduh segar.</p>
+          </article>
+          <article class="cerita__step">
+            <span class="cerita__step-idx">03</span>
+            <h3>Kaki Lima</h3>
+            <p>Menetap di pinggir jalan sebagai tempat singgah dan bercerita.</p>
+          </article>
+          <article class="cerita__step">
+            <span class="cerita__step-idx">04</span>
+            <h3>Ruko</h3>
+            <p>Kini hadir di ruko 2 lantai dengan ruang indoor dan outdoor di kedua lantai.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. SUASANA (ruko 2 lantai, fasilitas nyata + lampu neon detak jantung SVG) -->
+    <section id="suasana" class="suasana" aria-labelledby="suasana-title">
+      <div class="suasana__inner">
+        <div class="suasana__head">
+          <div>
+            <p class="suasana__eyebrow">Ruko 2 Lantai</p>
+            <h2 id="suasana-title" class="suasana__title">Suasana tempat <em>singgah.</em></h2>
+          </div>
+          <p class="suasana__lead">
+            Hadir di ruko dua lantai dengan ruang indoor dan outdoor di kedua lantai. Foto asli ruangan menyusul dari pemilik — skema di bawah hanya memetakan fasilitas yang ada.
+          </p>
+        </div>
+
+        <div class="suasana__grid">
+          <div class="suasana__visual-col">
+            <!-- Signature Neon Detak Jantung Plaque -->
+            <div class="neon-plaque" role="img" aria-label="Lampu neon detak jantung D' Alay Café">
+              <div class="neon-plaque__cap">
+                <span>Sudut Dinding · Lampu Neon</span>
+                <span>Detak Jantung</span>
+              </div>
+              <svg class="neon-svg" viewBox="0 0 600 150" fill="none" aria-hidden="true">
+                <defs>
+                  <filter id="neon-glow" x="-20%" y="-40%" width="140%" height="180%">
+                    <feGaussianBlur stdDeviation="5" result="blur1"></feGaussianBlur>
+                    <feGaussianBlur stdDeviation="11" result="blur2"></feGaussianBlur>
+                    <feMerge>
+                      <feMergeNode in="blur2"></feMergeNode>
+                      <feMergeNode in="blur1"></feMergeNode>
+                      <feMergeNode in="SourceGraphic"></feMergeNode>
+                    </feMerge>
+                  </filter>
+                </defs>
+                <!-- Subtle grid trace -->
+                <line x1="20" y1="78" x2="580" y2="78" stroke="rgba(243,226,184,0.08)" stroke-width="1"></line>
+                <!-- Heartbeat ECG tube base -->
+                <path class="neon-base"
+                  d="M 24 78 L 170 78 L 196 78 L 214 52 L 232 104 L 254 22 L 278 128 L 302 64 L 318 78 L 382 78 C 392 60, 412 58, 420 74 C 428 58, 448 60, 458 78 L 496 78 L 576 78"
+                  stroke="rgba(182,66,52,0.28)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Glowing pulsing neon tube -->
+                <path class="neon-line" filter="url(#neon-glow)"
+                  d="M 24 78 L 170 78 L 196 78 L 214 52 L 232 104 L 254 22 L 278 128 L 302 64 L 318 78 L 382 78 C 392 60, 412 58, 420 74 C 428 58, 448 60, 458 78 L 496 78 L 576 78"
+                  stroke="#E56352" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Bright inner filament -->
+                <path class="neon-core"
+                  d="M 24 78 L 170 78 L 196 78 L 214 52 L 232 104 L 254 22 L 278 128 L 302 64 L 318 78 L 382 78 C 392 60, 412 58, 420 74 C 428 58, 448 60, 458 78 L 496 78 L 576 78"
+                  stroke="#FFE6D6" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"></path>
+                <!-- Sweep pulse highlight -->
+                <path class="neon-sweep"
+                  d="M 24 78 L 170 78 L 196 78 L 214 52 L 232 104 L 254 22 L 278 128 L 302 64 L 318 78 L 382 78 C 392 60, 412 58, 420 74 C 428 58, 448 60, 458 78 L 496 78 L 576 78"
+                  stroke="#FFF4EC" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="100"></path>
+              </svg>
+              <p class="neon-plaque__note">Visualisasi lampu neon detak jantung di dinding kafe — bukan foto bangunan.</p>
+            </div>
+
+            <!-- Honest schematic blueprint (NOT a photo) -->
+            <div class="ruko-blueprint" aria-label="Skema dua lantai D' Alay Café">
+              <div class="ruko-blueprint__head">
+                <strong>Skema Ruko 2 Lantai</strong>
+                <span>Ilustrasi tata ruang · foto asli menyusul</span>
+              </div>
+              <div class="ruko-floors">
+                <div class="ruko-floor">
+                  <div class="ruko-floor__label">Lantai 2</div>
+                  <div class="ruko-floor__zones">
+                    <span class="zone">Indoor &amp; Outdoor</span>
+                    <span class="zone zone--accent">Area Biliard</span>
+                    <span class="zone">Kaca Cembung #2</span>
+                  </div>
+                </div>
+                <div class="ruko-floor">
+                  <div class="ruko-floor__label">Lantai 1</div>
+                  <div class="ruko-floor__zones">
+                    <span class="zone">Indoor &amp; Outdoor</span>
+                    <span class="zone zone--accent">Panggung Konser Kecil</span>
+                    <span class="zone">Kaca Cembung #1</span>
+                  </div>
+                </div>
+                <div class="ruko-floor ruko-floor--ground">
+                  <div class="ruko-floor__label">Halaman</div>
+                  <div class="ruko-floor__zones">
+                    <span class="zone">Parkiran Luas</span>
+                    <span class="zone">Papan Tulis Putih</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <ul class="suasana__list">
+            <li class="suasana__item">
+              <span class="suasana__idx">01</span>
+              <div>
+                <h3>Indoor &amp; Outdoor di Dua Lantai</h3>
+                <p>Lantai 1 maupun lantai 2 sama-sama punya area indoor dan outdoor supaya bisa memilih suasana sesuai selera.</p>
+              </div>
+            </li>
+            <li class="suasana__item">
+              <span class="suasana__idx">02</span>
+              <div>
+                <h3>Dua Kaca Cembung</h3>
+                <p>Dua cermin cembung terpasang di sudut berbeda — jadi salah satu titik khas di dalam ruko.</p>
+              </div>
+            </li>
+            <li class="suasana__item">
+              <span class="suasana__idx">03</span>
+              <div>
+                <h3>Biliard Lantai 2</h3>
+                <p>Tersedia area biliard di lantai atas untuk menemani obrolan santai.</p>
+              </div>
+            </li>
+            <li class="suasana__item">
+              <span class="suasana__idx">04</span>
+              <div>
+                <h3>Panggung Konser Kecil</h3>
+                <p>Sudut panggung kecil disiapkan untuk penampilan musik langsung di dalam area kafe.</p>
+              </div>
+            </li>
+            <li class="suasana__item">
+              <span class="suasana__idx">05</span>
+              <div>
+                <h3>Kursi &amp; Meja Beragam</h3>
+                <p>Susunan tempat duduk dibuat beragam, tidak seragam satu model saja.</p>
+              </div>
+            </li>
+            <li class="suasana__item">
+              <span class="suasana__idx">06</span>
+              <div>
+                <h3>Parkiran Luas</h3>
+                <p>Area parkir ruko cukup luas untuk datang sendiri maupun rombongan.</p>
+              </div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PAPAN TULIS PUTIH (Permanent Marker, rotasi kutipan harian) -->
+    <section id="papan-tulis" class="papan-sec" aria-labelledby="papan-label">
+      <div class="papan-wrap">
+        <div class="papan-meta">
+          <p id="papan-label" class="papan-meta__eyebrow">Papan Tulis Putih · Kutipan Hari Ini</p>
+          <p id="papan-date" class="papan-meta__date"></p>
+        </div>
+
+        <div class="papan-frame">
+          <div class="papan-board">
+            <span class="papan-pin papan-pin--l" aria-hidden="true"></span>
+            <span class="papan-pin papan-pin--r" aria-hidden="true"></span>
+            <blockquote id="papan-quote" class="papan-quote">Hujan hanya membasahi, bukan menyakiti.</blockquote>
+            <div class="papan-board__foot">
+              <span class="papan-sign">— D' Alay Café</span>
+              <button id="papan-next-btn" class="papan-btn" type="button">Lihat kutipan lain</button>
+            </div>
+          </div>
+          <!-- Dry-erase marker tray -->
+          <div class="papan-tray" aria-hidden="true">
+            <span class="marker marker--ink"></span>
+            <span class="marker marker--bata"></span>
+            <span class="eraser"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. TIM (tanpa foto/wajah karangan) -->
+    <section id="tim" class="tim-sec" aria-labelledby="tim-title">
+      <div class="tim-sec__inner">
+        <div class="tim-sec__head">
+          <div>
+            <p class="tim-sec__eyebrow">Di Balik Meja &amp; Seduhan</p>
+            <h2 id="tim-title" class="tim-sec__title">Orang-orang <em>di balik gelas.</em></h2>
+          </div>
+          <p class="tim-sec__note">Belum ada foto asli tim dari pemilik. Kartu menampilkan peran dan julukan sebenarnya tanpa wajah rekaan.</p>
+        </div>
+
+        <div class="tim-leads">
+          <article class="tim-lead">
+            <div class="tim-monogram" aria-hidden="true">Im</div>
+            <div class="tim-lead__body">
+              <span class="tim-tag">Penghiburmu</span>
+              <h3 class="tim-name">Immszkyy</h3>
+              <p class="tim-role">Kasir</p>
+              <p class="tim-pending">Foto asli menyusul</p>
+            </div>
+          </article>
+
+          <article class="tim-lead">
+            <div class="tim-monogram tim-monogram--kopi" aria-hidden="true">Vr</div>
+            <div class="tim-lead__body">
+              <span class="tim-tag">Badutmu</span>
+              <h3 class="tim-name">Vrdnyy</h3>
+              <p class="tim-role">Barista</p>
+              <p class="tim-pending">Foto asli menyusul</p>
+            </div>
+          </article>
+        </div>
+
+        <div class="tim-servers">
+          <div class="tim-servers__head">
+            <h3>Tiga Pelayan Perempuan</h3>
+            <span class="tim-tag tim-tag--outline">MBG</span>
+          </div>
+          <div class="tim-servers__list">
+            <div class="tim-server-row">
+              <span class="tim-server-idx tabular">01</span>
+              <strong class="tim-server-title">Pelayan 01</strong>
+              <span class="tim-server-role">Pelayan</span>
+              <span class="tim-tag tim-tag--quiet">MBG</span>
+              <span class="tim-server-pending">Foto &amp; nama menyusul</span>
+            </div>
+            <div class="tim-server-row">
+              <span class="tim-server-idx tabular">02</span>
+              <strong class="tim-server-title">Pelayan 02</strong>
+              <span class="tim-server-role">Pelayan</span>
+              <span class="tim-tag tim-tag--quiet">MBG</span>
+              <span class="tim-server-pending">Foto &amp; nama menyusul</span>
+            </div>
+            <div class="tim-server-row">
+              <span class="tim-server-idx tabular">03</span>
+              <strong class="tim-server-title">Pelayan 03</strong>
+              <span class="tim-server-role">Pelayan</span>
+              <span class="tim-tag tim-tag--quiet">MBG</span>
+              <span class="tim-server-pending">Foto &amp; nama menyusul</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Direct QR Story Sheet (/d-alay-cafe/#gemati, #janji-manis, dll.) -->
+  <div id="story-sheet" class="story-sheet" role="dialog" aria-modal="true" aria-labelledby="story-title">
+    <div class="story-sheet__top">
+      <strong style="font-family: var(--font-judul); color: var(--kayu);">Kartu Cerita QR · D' Alay Café</strong>
+      <button id="story-close-btn" class="btn-primary btn-primary--dark" type="button">Tutup</button>
+    </div>
+    <div class="story-sheet__grid">
+      <div>
+        <img class="story-sheet__img" src="./assets/img/gelas-3per4.webp" alt="Gelas varian D' Alay Café" width="320" height="320" referrerpolicy="no-referrer">
+        <div class="story-qr-box">
+          <img id="story-qr-img" src="./assets/qr/gemati.svg" alt="QR code varian" width="112" height="112">
+          <div class="story-qr-meta">
+            <strong style="font-size: 0.82rem; color: var(--kayu);">QR Terverifikasi</strong>
+            <span id="story-qr-url" class="story-qr-url">https://www.immszky.my.id/d-alay-cafe/#gemati</span>
+            <div class="story-qr-links">
+              <a id="story-qr-png" class="link-story" href="./assets/qr/gemati.png" download>Unduh PNG</a>
+              <a id="story-qr-svg" class="link-story" href="./assets/qr/gemati.svg" download>Unduh SVG</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h2 id="story-title" class="story-sheet__title">D' Gemati Coffee</h2>
+        <p id="story-quote" class="story-sheet__quote"></p>
+        <dl class="detail__specs" style="margin-top: 24px;">
+          <div class="spec-row"><dt>Biji kopi</dt><dd id="story-biji"></dd></div>
+          <div class="spec-row"><dt>Komposisi</dt><dd id="story-komposisi"></dd></div>
+          <div class="spec-row"><dt>Profil rasa</dt><dd id="story-rasa"></dd></div>
+          <div class="spec-row"><dt>Harga</dt><dd id="story-price" class="tabular"></dd></div>
+        </dl>
+        <div id="story-long" class="story-sheet__pending"></div>
+        <div class="detail__actions" style="margin-top: 24px;">
+          <button id="story-add-btn" class="btn-primary btn-primary--dark" type="button">Masukkan pesanan</button>
+          <button id="story-home-btn" class="link-story" type="button">Jelajahi beranda</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Slide-over Cart Drawer -->
+  <div id="cart-backdrop" class="cart-backdrop"></div>
+  <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+    <div class="cart-drawer__head">
+      <h2 id="cart-drawer-title">Keranjang Pesanan</h2>
+      <button id="cart-close-btn" class="mbtn mbtn--ghost" type="button" aria-label="Tutup keranjang">Tutup</button>
+    </div>
+    <div class="cart-drawer__body">
+      <p id="cart-empty" class="cart-empty">Keranjang masih kosong. Pilih kopi, snack, JUS't, atau paket terlebih dulu.</p>
+      <ul id="cart-items" class="cart-items"></ul>
+    </div>
+    <div class="cart-drawer__foot">
+      <button id="cart-clear-btn" class="cart-clear-link" type="button">Kosongkan keranjang</button>
+      <label class="cart-name-field">
+        <span>Nama pemesan</span>
+        <input id="cart-customer-name" type="text" placeholder="Tulis namamu...">
+      </label>
+      <div class="cart-total-row">
+        <span>Total normal</span>
+        <strong id="cart-total" class="tabular">Rp 0</strong>
+      </div>
+      <p id="cart-wa-note" class="cart-wa-note"></p>
+      <div class="cart-foot-actions">
+        <button id="cart-wa-btn" class="btn-primary btn-primary--dark" type="button">Checkout WhatsApp</button>
+        <button id="cart-copy-btn" class="mbtn mbtn--ghost" type="button" style="height: 42px;">Salin</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 10. FOOTER PENUTUP (tanpa peta, wordmark memenuhi lebar layar) -->
+  <footer id="kontak" class="site-footer" aria-labelledby="footer-cta-title">
+    <div class="footer__inner">
+      <div class="footer__top">
+        <div class="footer__cta">
+          <img class="footer__emblem" src="./assets/img/logo-emblem.webp" alt="Logo D' Alay Café" width="76" height="76" loading="lazy" referrerpolicy="no-referrer">
+          <h2 id="footer-cta-title" class="footer__headline">Satu sruputan <em>lagi?</em></h2>
+          <p class="footer__moto">Satu sruputan, menghapus seluruh harapan.</p>
+          <div class="footer__btns">
+            <a class="btn-primary" href="#menu">Pilih menu</a>
+            <button id="footer-cart-btn" class="btn-footer-ghost" type="button">Buka keranjang</button>
+          </div>
+        </div>
+
+        <div class="footer__info-grid">
+          <div class="footer__block">
+            <h3 class="footer__label">Alamat</h3>
+            <p class="footer__text">Jalan Kenangan, Kecamatan Persahabatan, Kota Anpamu, Kabupaten Kesedihan, Provinsi Mustahil, Negara Kerelaan</p>
+          </div>
+
+          <div class="footer__block">
+            <h3 class="footer__label">Kontak &amp; Pemesanan</h3>
+            <p id="footer-wa-status" class="footer__text">Nomor WhatsApp menyusul dari pemilik. Pesanan sementara bisa disalin dari keranjang.</p>
+            <a id="footer-wa-link" class="footer__wa-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Hubungi via WhatsApp</a>
+          </div>
+
+          <div class="footer__block">
+            <h3 class="footer__label">Navigasi</h3>
+            <ul class="footer__nav">
+              <li><a href="#hero">Beranda</a></li>
+              <li><a href="#detail">Detail Kopi</a></li>
+              <li><a href="#menu">Menu</a></li>
+              <li><a href="#cerita">Cerita</a></li>
+              <li><a href="#suasana">Suasana</a></li>
+              <li><a href="#papan-tulis">Papan Tulis</a></li>
+              <li><a href="#tim">Tim</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer__legal">
+        <span>© D' Alay Café</span>
+        <span>Grand Opening diskon 30% — syarat dan tanggal menyusul</span>
+      </div>
+    </div>
+
+    <div class="footer__wordmark-wrap" aria-hidden="true">
+      <span class="footer__wordmark">D' ALAY CAFÉ</span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Locked local vendor scripts (no external CDN) -->
+  <script src="./vendor/gsap/gsap.min.js" defer></script>
+  <script src="./vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="./vendor/lenis/lenis.min.js" defer></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

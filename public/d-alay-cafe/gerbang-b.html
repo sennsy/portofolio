@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>D' Alay Café — Preview Gelas 3D (Gerbang B)</title>
+  <style>
+    :root {
+      --kayu: #2B170D;
+      --kopi: #6B3A1F;
+      --krem: #F3E2B8;
+      --kertas: #F8F2E6;
+      --tinta: #17120F;
+      --bata: #8E2F25;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: radial-gradient(circle at 30% 20%, #FBF7EE 0%, #EFE1C3 65%, #E3CCA0 100%);
+      color: var(--tinta);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    }
+    #stage { position: fixed; inset: 0; }
+    .top-bar {
+      position: fixed; top: 18px; left: 20px; right: 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none; z-index: 10;
+    }
+    .brand {
+      pointer-events: auto;
+      background: rgba(248, 242, 230, 0.92);
+      border: 1px solid rgba(43, 23, 13, 0.16);
+      padding: 8px 14px;
+      border-radius: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .brand strong { font-size: 14px; letter-spacing: 0.04em; color: var(--kayu); }
+    .brand span { font-size: 12px; color: var(--kopi); }
+    .dock {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: rgba(248, 242, 230, 0.94);
+      border: 1px solid rgba(43, 23, 13, 0.2);
+      padding: 8px;
+      border-radius: 8px;
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+      max-width: min(760px, 94vw);
+      z-index: 10;
+      box-shadow: 8px 10px 26px rgba(43, 23, 13, 0.14);
+    }
+    .group { display: flex; gap: 4px; align-items: center; padding: 0 4px; }
+    .divider { width: 1px; background: rgba(43, 23, 13, 0.18); margin: 2px 4px; }
+    button {
+      appearance: none; border: 1px solid rgba(43, 23, 13, 0.2);
+      background: var(--kertas); color: var(--kayu);
+      font-size: 12px; font-weight: 600;
+      padding: 7px 11px; border-radius: 5px; cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    button:hover { background: var(--krem); }
+    button.is-active { background: var(--kayu); color: var(--krem); border-color: var(--kayu); }
+    .note {
+      position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; color: rgba(43, 23, 13, 0.72);
+      pointer-events: none; text-align: center;
+      white-space: nowrap;
+    }
+    .fallback {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      flex-direction: column; gap: 12px; padding: 24px; text-align: center;
+    }
+    .fallback img { max-width: min(360px, 80vw); border-radius: 6px; }
+    @media (max-width: 600px) {
+      .divider { display: none; }
+      .note { bottom: 118px; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.min.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="top-bar">
+    <div class="brand">
+      <strong>D' ALAY CAFÉ</strong>
+      <span>Gerbang B · gelas.glb (971 KB)</span>
+    </div>
+    <div class="brand">
+      <span id="variant-info">Gemati — hitam pekat, tanpa krim</span>
+    </div>
+  </div>
+  <div class="note">Seret untuk memutar · Gulir untuk zoom · Cahaya hangat dari kiri atas</div>
+  <div class="dock" role="toolbar" aria-label="Kontrol preview gelas">
+    <div class="group" aria-label="Sudut kamera">
+      <button type="button" data-cam="depan" class="is-active">Depan</button>
+      <button type="button" data-cam="tigaPerEmpat">3/4</button>
+      <button type="button" data-cam="atas">Atas</button>
+    </div>
+    <div class="divider"></div>
+    <div class="group" aria-label="Varian isi">
+      <button type="button" data-variant="gemati" class="is-active">Gemati (tanpa krim)</button>
+      <button type="button" data-variant="janji-manis">Janji Manis</button>
+      <button type="button" data-variant="harapan">Harapan</button>
+    </div>
+  </div>
+  <div id="fallback" class="fallback">
+    <img src="./assets/img/gelas-3per4.webp" alt="Render pengganti gelas D' Alay Café">
+    <p>WebGL tidak aktif di browser ini. Menampilkan gambar pengganti.</p>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const VARIANTS = {
+      'gemati': {
+        title: "D' GEMATI COFFEE",
+        sub: '(100% Robusta Temanggung)',
+        body: 'Pahit pekat tanpa gula.\nSudah perhatian setengah mati,\nbalasannya cuma dibaca.',
+        lowColor: 0x160904,
+        lowRough: 0.14,
+        hasCream: false,
+        topColor: 0x160904,
+        info: 'Gemati — hitam pekat cokelat, TANPA krim',
+      },
+      'janji-manis': {
+        title: "D' JANJI MANIS",
+        sub: '(70% Robusta · 30% Arabica)',
+        body: 'Awalnya bikin nyaman.\nAkhirnya bikin sadar.',
+        lowColor: 0x261208,
+        lowRough: 0.16,
+        hasCream: true,
+        topColor: 0xf4e8c9,
+        info: 'Janji Manis — kopi gelap + krim vanila',
+      },
+      'harapan': {
+        title: "D' HARAPAN",
+        sub: '(100% Arabica Preanger)',
+        body: 'Dia membalas chat kurang dari\nsemenit. Otakmu langsung\nmenyusun undangan pernikahan.',
+        lowColor: 0x8d5228,
+        lowRough: 0.24,
+        hasCream: true,
+        topColor: 0xf6efe1,
+        info: 'Harapan — karamel susu + busa sea salt',
+      },
+    };
+
+    const CAM_PRESETS = {
+      depan: { pos: new THREE.Vector3(0.0, 0.082, 0.42), tgt: new THREE.Vector3(0, 0.072, 0) },
+      tigaPerEmpat: { pos: new THREE.Vector3(0.24, 0.175, 0.34), tgt: new THREE.Vector3(0, 0.072, 0) },
+      atas: { pos: new THREE.Vector3(0.0, 0.38, 0.11), tgt: new THREE.Vector3(0, 0.10, 0) },
+    };
+
+    const container = document.getElementById('stage');
+    const infoEl = document.getElementById('variant-info');
+    let renderer;
+
+    try {
+      const probe = document.createElement('canvas').getContext('webgl2') || document.createElement('canvas').getContext('webgl');
+      if (!probe) throw new Error('no-webgl');
+      const ext = probe.getExtension('WEBGL_debug_renderer_info');
+      const gpu = String(probe.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER));
+      const isSoftwareGl = /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+
+      renderer = new THREE.WebGLRenderer({ antialias: !isSoftwareGl, alpha: true, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+
+      const camera = new THREE.PerspectiveCamera(26, window.innerWidth / window.innerHeight, 0.02, 10);
+      camera.position.copy(CAM_PRESETS.tigaPerEmpat.pos);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.copy(CAM_PRESETS.tigaPerEmpat.tgt);
+      controls.enableDamping = !isSoftwareGl;
+      controls.enablePan = false;
+      controls.minDistance = 0.20;
+      controls.maxDistance = 0.85;
+      controls.maxPolarAngle = Math.PI * 0.56;
+      controls.update();
+
+      // Single warm key light from TOP-LEFT + soft cool bounce
+      const key = new THREE.DirectionalLight(0xfff1d6, 2.4);
+      key.position.set(-1.1, 1.35, 0.9);
+      scene.add(key);
+
+      const hemi = new THREE.HemisphereLight(0xf6efe2, 0x6b3a1f, 0.9);
+      scene.add(hemi);
+
+      const rim = new THREE.DirectionalLight(0xfff4e0, 0.9);
+      rim.position.set(1.0, 0.6, -1.0);
+      scene.add(rim);
+
+      // Soft radial contact shadow aligned with top-left light (shifted slightly down-right)
+      const shCanvas = document.createElement('canvas');
+      shCanvas.width = 256; shCanvas.height = 256;
+      const shCtx = shCanvas.getContext('2d');
+      const g = shCtx.createRadialGradient(128, 128, 12, 128, 128, 122);
+      g.addColorStop(0, 'rgba(43, 23, 13, 0.42)');
+      g.addColorStop(0.55, 'rgba(43, 23, 13, 0.14)');
+      g.addColorStop(1, 'rgba(43, 23, 13, 0.0)');
+      shCtx.fillStyle = g;
+      shCtx.fillRect(0, 0, 256, 256);
+      const shadowTex = new THREE.CanvasTexture(shCanvas);
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.14, 0.12),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.set(0.011, 0.0002, -0.006);
+      scene.add(shadowPlane);
+
+      // Generate sharp serrated paper sticker texture dynamically from data
+      function createLabelTexture(v) {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 820;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, c.width, c.height);
+
+        // Serrated sticker path
+        const teeth = 20;
+        const toothW = 28;
+        ctx.beginPath();
+        ctx.moveTo(toothW, 20);
+        ctx.lineTo(c.width - toothW, 20);
+        for (let i = 0; i <= teeth; i++) {
+          const y = 20 + (i / teeth) * (c.height - 40);
+          ctx.lineTo(i % 2 === 0 ? c.width - 6 : c.width - toothW, y);
+        }
+        ctx.lineTo(toothW, c.height - 20);
+        for (let i = teeth; i >= 0; i--) {
+          const y = 20 + (i / teeth) * (c.height - 40);
+          ctx.lineTo(i % 2 === 0 ? 6 : toothW, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#F8F2E6';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(43, 23, 13, 0.22)';
+        ctx.stroke();
+
+        ctx.fillStyle = '#17120F';
+        ctx.font = '700 58px Georgia, serif';
+        ctx.fillText(v.title, 78, 128);
+        ctx.font = '500 34px system-ui, sans-serif';
+        ctx.fillStyle = '#6B3A1F';
+        ctx.fillText(v.sub, 78, 180);
+
+        ctx.strokeStyle = 'rgba(43, 23, 13, 0.18)';
+        ctx.beginPath(); ctx.moveTo(78, 212); ctx.lineTo(c.width - 78, 212); ctx.stroke();
+
+        ctx.fillStyle = '#2B170D';
+        ctx.font = '400 36px system-ui, sans-serif';
+        v.body.split('\n').forEach((line, idx) => {
+          ctx.fillText(line, 78, 274 + idx * 48);
+        });
+
+        // Placeholder QR box (real QR per variant is wired in Gerbang D)
+        const qx = 78, qy = 445, qs = 220;
+        ctx.strokeStyle = '#17120F';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(qx, qy, qs, qs);
+        ctx.fillStyle = '#17120F';
+        ctx.font = '600 22px monospace';
+        ctx.fillText('QR VERIFIKASI', qx + 28, qy + 105);
+        ctx.fillText('GERBANG D', qx + 48, qy + 136);
+
+        ctx.font = '600 26px system-ui, sans-serif';
+        ctx.fillText('SCAN UNTUK BACA LUKA', 78, 720);
+        ctx.fillText('& KOMPOSISI BIJI KOPI', 78, 756);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        return tex;
+      }
+
+      const parts = {};
+      const texLoader = new THREE.TextureLoader();
+      const logoTex = texLoader.load('./assets/img/logo-emblem.webp');
+      logoTex.colorSpace = THREE.SRGBColorSpace;
+      logoTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+
+      let currentTex = null;
+      let camTargetPos = null;
+      let camTargetLook = null;
+
+      function applyVariant(keyName) {
+        const v = VARIANTS[keyName];
+        if (!v || !parts.cairan_bawah) return;
+        parts.cairan_bawah.material.color.setHex(v.lowColor);
+        parts.cairan_bawah.material.roughness = v.lowRough;
+        if (parts.cairan_atas) {
+          parts.cairan_atas.visible = true;
+          parts.cairan_atas.material.color.setHex(v.hasCream ? v.topColor : v.lowColor);
+          parts.cairan_atas.material.roughness = v.hasCream ? 0.44 : v.lowRough;
+          parts.cairan_atas.material.clearcoat = v.hasCream ? 0.08 : 0.45;
+        }
+        if (parts.label) {
+          if (currentTex) currentTex.dispose();
+          currentTex = createLabelTexture(v);
+          parts.label.material.map = currentTex;
+          parts.label.material.transparent = true;
+          parts.label.material.alphaTest = 0.25;
+          parts.label.material.needsUpdate = true;
+        }
+        infoEl.textContent = v.info;
+        requestRender();
+      }
+
+      const loader = new GLTFLoader();
+      loader.load('./assets/model/gelas.glb', (gltf) => {
+        const root = gltf.scene;
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          parts[obj.name] = obj;
+          if (obj.name === 'badan') {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: 0xffffff,
+              roughness: 0.06,
+              metalness: 0.0,
+              transmission: isSoftwareGl ? 0 : 0.88,
+              ior: 1.56,
+              thickness: 0.0025,
+              transparent: true,
+              opacity: isSoftwareGl ? 0.24 : 1.0,
+              depthWrite: false,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.05,
+            });
+            obj.renderOrder = 8;
+          } else if (obj.name === 'es') {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: 0xeef5fa,
+              roughness: 0.14,
+              metalness: 0.0,
+              transparent: true,
+              opacity: 0.48,
+              depthWrite: false,
+            });
+            obj.renderOrder = 3;
+          } else if (obj.name === 'embun') {
+            obj.renderOrder = 9;
+          } else if (obj.name === 'logo_depan') {
+            obj.material = new THREE.MeshStandardMaterial({
+              map: logoTex,
+              roughness: 0.35,
+              transparent: true,
+              alphaTest: 0.08,
+              depthWrite: false,
+              polygonOffset: true,
+              polygonOffsetFactor: -1,
+            });
+            obj.renderOrder = 7;
+          } else if (obj.name === 'label') {
+            obj.renderOrder = 6;
+          }
+        });
+        scene.add(root);
+        applyVariant('gemati');
+      });
+
+      let dirty = false;
+      function requestRender() {
+        if (dirty) return;
+        dirty = true;
+        requestAnimationFrame(() => {
+          dirty = false;
+          let keepGoing = false;
+          if (camTargetPos && camTargetLook) {
+            camera.position.lerp(camTargetPos, 0.14);
+            controls.target.lerp(camTargetLook, 0.14);
+            if (camera.position.distanceTo(camTargetPos) < 0.002) {
+              camera.position.copy(camTargetPos);
+              controls.target.copy(camTargetLook);
+              camTargetPos = null;
+              camTargetLook = null;
+            } else {
+              keepGoing = true;
+            }
+          }
+          controls.update();
+          renderer.render(scene, camera);
+          if (keepGoing) requestRender();
+        });
+      }
+
+      controls.addEventListener('change', requestRender);
+      controls.addEventListener('start', () => { camTargetPos = null; camTargetLook = null; });
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        requestRender();
+      });
+
+      document.querySelectorAll('[data-cam]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-cam]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          const p = CAM_PRESETS[btn.dataset.cam];
+          camTargetPos = p.pos.clone();
+          camTargetLook = p.tgt.clone();
+          requestRender();
+        });
+      });
+
+      document.querySelectorAll('[data-variant]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-variant]').forEach((b) => b.classList.remove('is-active'));
+          btn.classList.add('is-active');
+          applyVariant(btn.dataset.variant);
+        });
+      });
+
+      requestRender();
+    } catch (e) {
+      document.getElementById('fallback').style.display = 'flex';
+    }
+  </script>
+</body>
+</html>
