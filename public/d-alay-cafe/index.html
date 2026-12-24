@@ -8,7 +8,6 @@
       var p = window.location.pathname;
       if (p !== '/' && !p.endsWith('/') && !/\.[^/]+$/.test(p)) {
         window.location.replace(p + '/' + window.location.search + window.location.hash);
-        document.write('<style>html{visibility:hidden}</style>');
       }
     })();
   </script>

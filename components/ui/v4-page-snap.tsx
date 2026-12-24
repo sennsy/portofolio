@@ -184,13 +184,13 @@ export function V4PageSnap() {
         }
       }
 
-      // Measure floating bottom menu height with ResizeObserver -> --v4m-nav-h
+      // Measure floating bottom menu height only if visible (hidden on <768px where top MENU is used)
       let navRo: ResizeObserver | null = null
       const measureNav = () => {
         const navEl = document.querySelector<HTMLElement>('#tubelight-nav-root nav')
-        const h = navEl ? Math.ceil(navEl.getBoundingClientRect().height) : 60
-        const safeH = h > 20 ? h : 60
-        root.style.setProperty('--v4m-nav-h', `${safeH}px`)
+        const isShown = navEl && getComputedStyle(navEl).display !== 'none'
+        const h = isShown ? Math.ceil(navEl.getBoundingClientRect().height) : 0
+        root.style.setProperty('--v4m-nav-h', `${h > 20 ? h : 0}px`)
       }
       measureNav()
       const navTarget = document.querySelector<HTMLElement>('#tubelight-nav-root nav')
@@ -870,7 +870,7 @@ export function V4PageSnap() {
 
   return (
     <>
-      {mobileState.active && !mobileState.introLocked && (
+      {mobileState.active && !mobileState.introLocked && mobileState.idx > 0 && (
         <div
           className="v4m-counter"
           aria-live="polite"

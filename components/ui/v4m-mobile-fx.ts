@@ -141,13 +141,9 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
   // =========================================================================
   const hero = document.getElementById('hero')
   const heroStage = hero?.querySelector<HTMLElement>('[data-slot="elias"]') ?? null
-  let heroMq: { el: HTMLElement; tween: gsap.core.Tween } | null = null
   let heroFloatTween: gsap.core.Tween | null = null
 
   if (hero && heroStage) {
-    heroMq = makeMarquee('v4m-hero-marquee', ['IMMSZKYY', 'DESIGN', 'PORTFOLIO'], 'left')
-    heroStage.insertBefore(heroMq.el, heroStage.firstChild)
-
     const portraitBox = hero.querySelector<HTMLElement>('[data-build-slot="portrait"] > div')
     if (portraitBox) {
       heroFloatTween = gsap.to(portraitBox, {
@@ -163,11 +159,9 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
 
   const enterHero = (replay: boolean) => {
     if (!hero) return
-    heroMq?.tween.play()
     heroFloatTween?.play()
     // First arrival lets Hero's own intro reveal finish naturally; replays slam briskly on revisit
     if (!replay) {
-      if (heroMq) gsap.fromTo(heroMq.el, { opacity: 0 }, { opacity: 0.11, duration: 0.7 })
       return
     }
 
@@ -178,12 +172,10 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     ).slice(0, 8)
     const portraitBox = hero.querySelector<HTMLElement>('[data-build-slot="portrait"] > div')
     const bottomEls = Array.from(
-      hero.querySelectorAll<HTMLElement>(
-        '[data-build-slot="left-col"], [data-build-slot="right-col"]'
-      )
+      hero.querySelectorAll<HTMLElement>('[data-mobile-hero-footer]')
     )
 
-    gsap.killTweensOf([...letters, portraitBox, ...bottomEls, heroMq?.el].filter(Boolean))
+    gsap.killTweensOf([...letters, portraitBox, ...bottomEls].filter(Boolean))
     setWC([...letters, ...bottomEls], 'transform, opacity')
 
     const tl = trackTl(
@@ -196,10 +188,6 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
         },
       })
     )
-
-    if (heroMq) {
-      tl.fromTo(heroMq.el, { opacity: 0 }, { opacity: 0.11, duration: 0.45 }, 0)
-    }
 
     if (letters.length) {
       letters.forEach((ch, i) => {
@@ -248,16 +236,15 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     if (bottomEls.length) {
       tl.fromTo(
         bottomEls,
-        { y: Math.round(52 * S), opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.46, stagger: 0.08, ease: 'power3.out' },
-        0.2
+        { y: Math.round(44 * S), opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.46, ease: 'power3.out' },
+        0.18
       )
     }
   }
 
   const leaveHero = () => {
     if (!hero) return
-    heroMq?.tween.pause()
     heroFloatTween?.pause()
     const letters = Array.from(
       hero.querySelectorAll<HTMLElement>(
@@ -265,16 +252,14 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
       )
     ).slice(0, 8)
     const bottomEls = Array.from(
-      hero.querySelectorAll<HTMLElement>(
-        '[data-build-slot="left-col"], [data-build-slot="right-col"]'
-      )
+      hero.querySelectorAll<HTMLElement>('[data-mobile-hero-footer]')
     )
     trackTl(
       'hero',
       gsap.timeline().to(
         [...letters, ...bottomEls],
         {
-          y: -Math.round(36 * S),
+          y: -Math.round(32 * S),
           opacity: 0,
           duration: 0.34,
           stagger: 0.015,
@@ -769,8 +754,6 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     disposers.forEach((fn) => fn())
     pageTimelines.forEach((tl) => tl.kill())
     pageTimelines.clear()
-    heroMq?.tween.kill()
-    heroMq?.el.remove()
     heroFloatTween?.kill()
     tentangMq?.tween.kill()
     tentangMq?.el.remove()
@@ -786,7 +769,7 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     targets.forEach((sec) => {
       sec
         .querySelectorAll(
-          '.ea-wordmark-solid, .ea-wordmark-hollow, [data-build-slot="portrait"] > div, [data-build-slot="left-col"], [data-build-slot="right-col"], .hrh-stage, .v2-about-content, .v2-contact-inner, .v2-label, .v2-word, .v2-char, .v2-skill-frame, .v2-social-link, .v2-footer'
+          '.ea-wordmark-solid, .ea-wordmark-hollow, [data-build-slot="portrait"] > div, [data-build-slot="left-col"], [data-build-slot="right-col"], [data-mobile-hero-footer], .hrh-stage, .v2-about-content, .v2-contact-inner, .v2-label, .v2-word, .v2-char, .v2-skill-frame, .v2-social-link, .v2-footer'
         )
         .forEach((n) => cleanNodes.push(n))
     })

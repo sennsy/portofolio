@@ -53,18 +53,67 @@ function showToast(msg) {
   toastTimer = window.setTimeout(() => el.classList.remove('is-show'), 2200);
 }
 
+let wipeSafetyTimer = 0;
+
+function resetWipeCurtain(curtain) {
+  window.clearTimeout(wipeSafetyTimer);
+  wipeSafetyTimer = 0;
+  if (!curtain) return;
+  if (window.gsap) window.gsap.killTweensOf(curtain);
+  curtain.classList.remove('is-wiping');
+  curtain.style.transform = 'translate3d(0, -100%, 0)';
+  curtain.style.visibility = 'hidden';
+  curtain.style.opacity = '0';
+}
+
 function playSolidWipe(onMid) {
   const curtain = $('#wipe-curtain');
   const gsap = window.gsap;
+  let midCalled = false;
+  const runMid = () => {
+    if (midCalled) return;
+    midCalled = true;
+    try {
+      if (onMid) onMid();
+    } catch {
+      // Never allow callback errors to trap the wipe curtain on screen
+    }
+  };
+
   if (!curtain || reduceMotion || !gsap) {
-    if (onMid) onMid();
+    resetWipeCurtain(curtain);
+    runMid();
     return;
   }
-  const tl = gsap.timeline();
-  tl.set(curtain, { yPercent: 100 })
-    .to(curtain, { yPercent: 0, duration: 0.38, ease: 'power3.in' })
-    .call(() => { if (onMid) onMid(); })
-    .to(curtain, { yPercent: -100, duration: 0.54, ease: 'expo.out' });
+
+  resetWipeCurtain(curtain);
+  curtain.style.visibility = '';
+  curtain.style.opacity = '';
+  curtain.classList.add('is-wiping');
+
+  // Hard safety fuse: even if GSAP ticker pauses on mobile, always reveal content & clear curtain
+  wipeSafetyTimer = window.setTimeout(() => {
+    runMid();
+    resetWipeCurtain(curtain);
+  }, 1350);
+
+  const tl = gsap.timeline({
+    onComplete: () => {
+      runMid();
+      resetWipeCurtain(curtain);
+    },
+    onInterrupt: () => {
+      runMid();
+      resetWipeCurtain(curtain);
+    },
+  });
+  tl.fromTo(
+    curtain,
+    { yPercent: 100, y: 0 },
+    { yPercent: 0, y: 0, duration: 0.34, ease: 'power3.in' }
+  )
+    .call(runMid)
+    .to(curtain, { yPercent: -100, y: 0, duration: 0.48, ease: 'expo.out' });
 }
 
 function wrapStoryWords(text) {
@@ -590,14 +639,20 @@ async function boot() {
       playSolidWipe(() => {
         loaderEl?.classList.add('is-done');
       });
+      // Guaranteed fallback in case animation frame is throttled
+      window.setTimeout(() => {
+        loaderEl?.classList.add('is-done');
+        resetWipeCurtain($('#wipe-curtain'));
+      }, 1500);
       if (window.gsap && !reduceMotion) {
         window.gsap.from('.hero__meta, .hero__controls', {
           opacity: 0,
           y: 16,
           duration: 0.72,
-          delay: 0.42,
+          delay: 0.38,
           ease: 'expo.out',
           stagger: 0.08,
+          clearProps: 'transform,opacity',
         });
       }
     }, 160);
@@ -633,15 +688,20 @@ async function boot() {
   populateDrawerKopiList();
 
   const canvasBox = $('#hero-canvas-box');
-  cupScene = createCupScene($('#cup-canvas-host'), {
-    initialItem: bestSellers[0],
-    onProgress: (ratio) => setProgress(45 + ratio * 52),
-    onReady: (ok) => {
-      if (ok && canvasBox) canvasBox.classList.add('is-webgl-ready');
-      window.clearTimeout(maxTimer);
-      finishLoader();
-    },
-  });
+  try {
+    cupScene = createCupScene($('#cup-canvas-host'), {
+      initialItem: bestSellers[0],
+      onProgress: (ratio) => setProgress(45 + ratio * 52),
+      onReady: (ok) => {
+        if (ok && canvasBox) canvasBox.classList.add('is-webgl-ready');
+        window.clearTimeout(maxTimer);
+        finishLoader();
+      },
+    });
+  } catch {
+    window.clearTimeout(maxTimer);
+    finishLoader();
+  }
 
   scroller = initScroll({
     cupScene,

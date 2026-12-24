@@ -1,8 +1,8 @@
 'use client'
 
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
-import { ArrowUpRight, type LucideIcon } from 'lucide-react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { ArrowUpRight, X, type LucideIcon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 type ScrollTargetLenis = {
@@ -24,8 +24,10 @@ export interface NavBarProps {
   className?: string
   brand?: {
     name: string
+    subtitle?: string
     href: string
     logoSrc?: string
+    mobileLogoSrc?: string
   }
   cta?: {
     label: string
@@ -35,6 +37,11 @@ export interface NavBarProps {
   showProgress?: boolean
   syncScroll?: boolean
 }
+
+const MOBILE_WHATSAPP_URL =
+  'https://wa.me/6281586917099?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.'
+const MOBILE_INSTAGRAM_URL = 'https://www.instagram.com/izmedtzz/'
+const MOBILE_EMAIL = 'immszkyy@gmail.com'
 
 export function NavBar({
   items,
@@ -48,7 +55,10 @@ export function NavBar({
   const prefersReduced = useReducedMotion()
   const [activeTab, setActiveTab] = useState(items[0]?.name ?? '')
   const [scrollProgress, setScrollProgress] = useState(0)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const clickLockUntilRef = useRef<number>(0)
+  const menuTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const firstMenuLinkRef = useRef<HTMLAnchorElement | null>(null)
 
   // Smooth scroll helper synced with existing window.__v2Lenis (falls back to native scroll)
   const handleNavigate = useCallback(
@@ -117,6 +127,41 @@ export function NavBar({
     },
     [prefersReduced]
   )
+
+  const closeMobileMenu = useCallback((restoreFocus = false) => {
+    setMobileMenuOpen(false)
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => {
+        menuTriggerRef.current?.focus({ preventScroll: true })
+      })
+    }
+  }, [])
+
+  // Keyboard Escape & focus handling for mobile menu drawer
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const raf = window.requestAnimationFrame(() => {
+      firstMenuLinkRef.current?.focus({ preventScroll: true })
+    })
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        closeMobileMenu(true)
+      }
+    }
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    window.addEventListener('resize', onResize, { passive: true })
+    return () => {
+      window.cancelAnimationFrame(raf)
+      window.removeEventListener('keydown', onKeyDown)
+      window.removeEventListener('resize', onResize)
+    }
+  }, [mobileMenuOpen, closeMobileMenu])
 
   // Sync active tab with scroll position & update subtle progress hairline
   useEffect(() => {
@@ -190,170 +235,361 @@ export function NavBar({
   }, [items, showProgress, syncScroll])
 
   return (
-    <motion.nav
-      aria-label="Navigasi utama"
-      initial={false}
-      animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-      transition={{
-        duration: prefersReduced ? 0.15 : 0.45,
-        ease: [0.16, 1, 0.3, 1],
-      }}
-      style={{ pointerEvents: visible ? 'auto' : 'none' }}
-      className={cn(
-        'fixed left-1/2 -translate-x-1/2 z-[95]',
-        'bottom-[max(14px,env(safe-area-inset-bottom))] md:bottom-auto md:top-5',
-        'max-w-[calc(100vw-20px)] font-[Poppins,sans-serif]',
-        className
-      )}
-    >
-      <div
+    <>
+      {/* DESKTOP: Top floating metallic pill navbar (100% preserved on >=768px) */}
+      <motion.nav
+        aria-label="Navigasi utama"
+        initial={false}
+        animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+        transition={{
+          duration: prefersReduced ? 0.15 : 0.45,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        style={{ pointerEvents: visible ? 'auto' : 'none' }}
         className={cn(
-          'relative flex items-center gap-1 md:gap-2 rounded-full',
-          'p-1.5 md:px-2.5 md:py-2',
-          'bg-[linear-gradient(145deg,rgba(48,48,50,0.88),rgba(17,17,19,0.92))]',
-          'border border-white/15',
-          'shadow-[0_18px_46px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]',
-          'backdrop-blur-xl'
+          'hidden md:block fixed left-1/2 -translate-x-1/2 top-5 z-[95]',
+          'max-w-[calc(100vw-20px)] font-[Poppins,sans-serif]',
+          className
         )}
       >
-        {/* Brand mark (desktop only — mobile keeps minimal hero header) */}
-        {brand && (
-          <>
-            <a
-              href={brand.href}
-              onClick={(e) => handleNavigate(e, brand.href, items[0]?.name)}
-              aria-label={brand.name}
-              className={cn(
-                'hidden md:inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer',
-                'h-9 w-9 bg-white/5 border border-white/10',
-                'transition-colors duration-200 hover:bg-white/12',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
-              )}
-            >
-              {brand.logoSrc ? (
-                <img
-                  src={brand.logoSrc}
-                  alt={brand.name}
-                  width={22}
-                  height={22}
-                  decoding="async"
-                  className="h-[22px] w-[22px] rounded-[5px] object-contain pointer-events-none"
-                />
-              ) : (
-                <span className="text-[12px] font-bold tracking-tight text-white">
-                  {brand.name.slice(0, 2)}
-                </span>
-              )}
-            </a>
-            <span
-              aria-hidden="true"
-              className="hidden md:block h-5 w-px bg-white/14 shrink-0"
-            />
-          </>
-        )}
-
-        {/* Tubelight Tabs */}
-        <div className="flex items-center gap-0.5 md:gap-1">
-          {items.map((item) => {
-            const Icon = item.icon
-            const isActive = activeTab === item.name
-
-            return (
+        <div
+          className={cn(
+            'relative flex items-center gap-2 rounded-full',
+            'px-2.5 py-2',
+            'bg-[linear-gradient(145deg,rgba(48,48,50,0.88),rgba(17,17,19,0.92))]',
+            'border border-white/15',
+            'shadow-[0_18px_46px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]',
+            'backdrop-blur-xl'
+          )}
+        >
+          {brand && (
+            <>
               <a
-                key={item.name}
-                href={item.url}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={(e) => handleNavigate(e, item.url, item.name)}
+                href={brand.href}
+                onClick={(e) => handleNavigate(e, brand.href, items[0]?.name)}
+                aria-label={brand.name}
                 className={cn(
-                  'relative flex flex-col md:flex-row items-center justify-center cursor-pointer touch-manipulation',
-                  'rounded-full px-3 py-2 md:px-5 md:py-2.5',
-                  'min-w-[64px] md:min-w-0 min-h-[46px] md:min-h-[38px]',
-                  'text-[10px] leading-none md:text-[13.5px] md:leading-none font-medium tracking-[-0.01em] whitespace-nowrap shrink-0',
-                  'transition-colors duration-200 select-none',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                  isActive
-                    ? 'text-white'
-                    : 'text-white/65 hover:text-white'
+                  'inline-flex items-center justify-center rounded-full shrink-0 cursor-pointer',
+                  'h-9 w-9 bg-white/5 border border-white/10',
+                  'transition-colors duration-200 hover:bg-white/12',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
                 )}
               >
-                <span className="hidden md:inline relative z-10 pointer-events-none">
-                  {item.name}
-                </span>
-
-                <span className="md:hidden relative z-10 flex flex-col items-center gap-1 pointer-events-none">
-                  <Icon
-                    size={17}
-                    strokeWidth={isActive ? 2.4 : 1.9}
-                    aria-hidden="true"
-                  />
-                  <span className="tracking-[0.01em] font-medium">
-                    {item.mobileName ?? item.name}
+                {brand.mobileLogoSrc || brand.logoSrc ? (
+                  <picture className="contents pointer-events-none">
+                    {brand.mobileLogoSrc && brand.logoSrc && (
+                      <source media="(min-width: 768px)" srcSet={brand.logoSrc} />
+                    )}
+                    <img
+                      src={brand.mobileLogoSrc ?? brand.logoSrc}
+                      alt={brand.name}
+                      width={22}
+                      height={22}
+                      decoding="async"
+                      className="h-[22px] w-[22px] object-contain pointer-events-none rounded-[5px]"
+                    />
+                  </picture>
+                ) : (
+                  <span className="text-[12px] font-bold tracking-tight text-white">
+                    {brand.name.slice(0, 2)}
                   </span>
-                </span>
-
-                {isActive && (
-                  <motion.div
-                    layoutId="tubelight-lamp"
-                    className="pointer-events-none absolute inset-0 rounded-full bg-white/12 border border-white/18 z-0"
-                    initial={false}
-                    transition={
-                      prefersReduced
-                        ? { duration: 0.15 }
-                        : { type: 'spring', stiffness: 320, damping: 30 }
-                    }
-                  >
-                    {/* Glowing tubelight beam perched cleanly above active pill */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute -top-[6px] md:-top-[8px] left-1/2 -translate-x-1/2 w-8 md:w-10 h-[3px] bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.95)]"
-                    >
-                      <div className="absolute w-14 h-6 bg-white/25 rounded-full blur-md -top-2 -left-2" />
-                      <div className="absolute w-10 h-5 bg-white/30 rounded-full blur-md -top-1 left-0" />
-                      <div className="absolute w-6 h-3.5 bg-white/45 rounded-full blur-sm top-0 left-2" />
-                    </div>
-                  </motion.div>
                 )}
               </a>
-            )
-          })}
-        </div>
+              <span aria-hidden="true" className="block h-5 w-px bg-white/14 shrink-0" />
+            </>
+          )}
 
-        {/* Desktop compact white CTA pill */}
-        {cta && (
-          <>
+          {/* Tubelight Tabs */}
+          <div className="flex items-center gap-1">
+            {items.map((item) => {
+              const isActive = activeTab === item.name
+
+              return (
+                <a
+                  key={item.name}
+                  href={item.url}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => handleNavigate(e, item.url, item.name)}
+                  className={cn(
+                    'relative flex flex-row items-center justify-center cursor-pointer',
+                    'rounded-full px-5 py-2.5 min-h-[38px]',
+                    'text-[13.5px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap shrink-0',
+                    'transition-colors duration-200 select-none',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                    isActive ? 'text-white' : 'text-white/65 hover:text-white'
+                  )}
+                >
+                  <span className="relative z-10 pointer-events-none">{item.name}</span>
+
+                  {isActive && (
+                    <motion.div
+                      layoutId="tubelight-lamp"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-white/12 border border-white/18 z-0"
+                      initial={false}
+                      transition={
+                        prefersReduced
+                          ? { duration: 0.15 }
+                          : { type: 'spring', stiffness: 320, damping: 30 }
+                      }
+                    >
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-[8px] left-1/2 -translate-x-1/2 w-10 h-[3px] bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.95)]"
+                      >
+                        <div className="absolute w-14 h-6 bg-white/25 rounded-full blur-md -top-2 -left-2" />
+                        <div className="absolute w-10 h-5 bg-white/30 rounded-full blur-md -top-1 left-0" />
+                        <div className="absolute w-6 h-3.5 bg-white/45 rounded-full blur-sm top-0 left-2" />
+                      </div>
+                    </motion.div>
+                  )}
+                </a>
+              )
+            })}
+          </div>
+
+          {cta && (
+            <>
+              <span aria-hidden="true" className="block h-5 w-px bg-white/14 shrink-0" />
+              <a
+                href={cta.href}
+                onClick={(e) => handleNavigate(e, cta.href, items[items.length - 1]?.name)}
+                className={cn(
+                  'inline-flex items-center justify-center gap-1.5 rounded-full shrink-0 whitespace-nowrap cursor-pointer',
+                  'bg-white text-[#111111] h-9 px-5 text-[13px] font-semibold leading-none tracking-[-0.01em]',
+                  'transition-all duration-200 hover:scale-[1.03] hover:bg-[#ededed] active:scale-[0.98]',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+                )}
+              >
+                <span className="pointer-events-none">{cta.label}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 pointer-events-none" aria-hidden="true" />
+              </a>
+            </>
+          )}
+
+          {showProgress && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 bottom-[2.5px] h-[1.5px] overflow-hidden rounded-full bg-white/8"
+            >
+              <div
+                className="h-full w-full origin-left bg-white/80"
+                style={{ transform: `scaleX(${scrollProgress})` }}
+              />
+            </div>
+          )}
+        </div>
+      </motion.nav>
+
+      {/* MOBILE (<768px): Minimal top header (Logo + IMMSZKYY left | MENU = right), zero bottom navbar */}
+      <motion.header
+        aria-label="Header seluler Immszkyy"
+        initial={false}
+        animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
+        transition={{
+          duration: prefersReduced ? 0.15 : 0.4,
+          ease: [0.16, 1, 0.3, 1],
+        }}
+        className="md:hidden fixed top-0 inset-x-0 z-[95] pointer-events-none font-[Poppins,sans-serif]"
+      >
+        <div className="bg-gradient-to-b from-[#0b0b0e]/85 via-[#0b0b0e]/40 to-transparent px-4 pt-[max(10px,env(safe-area-inset-top))] pb-3 flex items-center justify-between">
+          {/* Top-left red-circle brand lockup: intro-logo + IMMSZKYY */}
+          <a
+            href={brand?.href ?? '#hero'}
+            onClick={(e) => {
+              closeMobileMenu()
+              handleNavigate(e, brand?.href ?? '#hero', items[0]?.name)
+            }}
+            aria-label={`${brand?.name ?? 'IMMSZKYY'} ke atas`}
+            className={cn(
+              visible ? 'pointer-events-auto' : 'pointer-events-none',
+              'inline-flex items-center gap-2.5 min-h-[44px] pr-2 touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+            )}
+          >
+            {(brand?.mobileLogoSrc || brand?.logoSrc) && (
+              <img
+                src={brand.mobileLogoSrc ?? brand.logoSrc}
+                alt=""
+                width={28}
+                height={28}
+                decoding="async"
+                className="h-7 w-7 object-contain shrink-0 pointer-events-none drop-shadow-[0_0_10px_rgba(255,255,255,0.22)]"
+              />
+            )}
+            <span className="flex flex-col leading-none">
+              <span className="text-[13.5px] font-extrabold tracking-[-0.02em] text-white uppercase">
+                {brand?.name ?? 'IMMSZKYY'}
+              </span>
+              <span className="mt-[3px] font-['IBM_Plex_Mono',monospace] text-[8.5px] tracking-[0.2em] text-white/65 uppercase">
+                {brand?.subtitle ?? 'VISUAL STUDIO'}
+              </span>
+            </span>
+          </a>
+
+          {/* Top-right clean MENU = button */}
+          <button
+            ref={menuTriggerRef}
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-studio-menu"
+            aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+            className={cn(
+              visible ? 'pointer-events-auto' : 'pointer-events-none',
+              'inline-flex items-center gap-2.5 min-h-[44px] min-w-[44px] pl-3 pr-1 text-white touch-manipulation cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+            )}
+          >
+            <span className="font-['IBM_Plex_Mono',monospace] text-[11px] font-medium tracking-[0.16em] text-white/90 uppercase">
+              {mobileMenuOpen ? 'TUTUP' : 'MENU'}
+            </span>
             <span
               aria-hidden="true"
-              className="hidden md:block h-5 w-px bg-white/14 shrink-0"
-            />
-            <a
-              href={cta.href}
-              onClick={(e) => handleNavigate(e, cta.href, items[items.length - 1]?.name)}
-              className={cn(
-                'hidden md:inline-flex items-center justify-center gap-1.5 rounded-full shrink-0 whitespace-nowrap cursor-pointer',
-                'bg-white text-[#111111] h-9 px-5 text-[13px] font-semibold leading-none tracking-[-0.01em]',
-                'transition-all duration-200 hover:scale-[1.03] hover:bg-[#ededed] active:scale-[0.98]',
-                'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
-              )}
+              className="relative flex h-3 w-5 flex-col justify-between"
             >
-              <span className="pointer-events-none">{cta.label}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 pointer-events-none" aria-hidden="true" />
-            </a>
-          </>
-        )}
+              <span
+                className={cn(
+                  'block h-[1.5px] w-full bg-white transition-transform duration-200 origin-center',
+                  mobileMenuOpen && 'translate-y-[5.25px] rotate-45'
+                )}
+              />
+              <span
+                className={cn(
+                  'block h-[1.5px] w-full bg-white transition-transform duration-200 origin-center',
+                  mobileMenuOpen && '-translate-y-[5.25px] -rotate-45'
+                )}
+              />
+            </span>
+          </button>
+        </div>
+      </motion.header>
 
-        {/* Subtle GPU-accelerated scroll progress hairline tucked inside the bottom edge */}
-        {showProgress && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-6 bottom-[2.5px] h-[1.5px] overflow-hidden rounded-full bg-white/8"
+      {/* MOBILE FULL-SCREEN NAVIGATION OVERLAY */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            id="mobile-studio-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu navigasi Immszkyy"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReduced ? 0.12 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+            className="md:hidden fixed inset-0 z-[98] flex flex-col justify-between bg-[#0a0a0d]/96 backdrop-blur-xl px-5 pt-[max(14px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] font-[Poppins,sans-serif] pointer-events-auto"
           >
-            <div
-              className="h-full w-full origin-left bg-white/80"
-              style={{ transform: `scaleX(${scrollProgress})` }}
-            />
-          </div>
+            {/* Overlay Top Bar */}
+            <div className="flex items-center justify-between">
+              <div className="inline-flex items-center gap-2.5 min-h-[44px]">
+                {(brand?.mobileLogoSrc || brand?.logoSrc) && (
+                  <img
+                    src={brand.mobileLogoSrc ?? brand.logoSrc}
+                    alt=""
+                    width={28}
+                    height={28}
+                    decoding="async"
+                    className="h-7 w-7 object-contain shrink-0"
+                  />
+                )}
+                <span className="flex flex-col leading-none">
+                  <span className="text-[13.5px] font-extrabold tracking-[-0.02em] text-white uppercase">
+                    {brand?.name ?? 'IMMSZKYY'}
+                  </span>
+                  <span className="mt-[3px] font-['IBM_Plex_Mono',monospace] text-[8.5px] tracking-[0.2em] text-white/60 uppercase">
+                    NAVIGASI
+                  </span>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => closeMobileMenu(true)}
+                aria-label="Tutup menu navigasi"
+                className="inline-flex items-center gap-2 min-h-[44px] min-w-[44px] pl-3 pr-1 text-white touch-manipulation cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span className="font-['IBM_Plex_Mono',monospace] text-[11px] font-medium tracking-[0.16em] text-white/90 uppercase">
+                  TUTUP
+                </span>
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* Section Links */}
+            <nav aria-label="Daftar halaman" className="my-auto flex flex-col divide-y divide-white/10">
+              {items.map((item, idx) => {
+                const isActive = activeTab === item.name
+                const num = String(idx + 1).padStart(2, '0')
+                return (
+                  <a
+                    key={item.name}
+                    ref={idx === 0 ? firstMenuLinkRef : undefined}
+                    href={item.url}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={(e) => {
+                      closeMobileMenu()
+                      handleNavigate(e, item.url, item.name)
+                    }}
+                    className={cn(
+                      'group flex items-center justify-between py-4 min-h-[56px] touch-manipulation',
+                      'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                      isActive ? 'text-white' : 'text-white/70 hover:text-white'
+                    )}
+                  >
+                    <span className="flex items-baseline gap-4">
+                      <span className="font-['IBM_Plex_Mono',monospace] text-[11px] tracking-[0.14em] text-white/45">
+                        {num}
+                      </span>
+                      <span className="text-[28px] font-extrabold tracking-[-0.03em] leading-none uppercase">
+                        {item.name}
+                      </span>
+                    </span>
+                    <ArrowUpRight
+                      className={cn(
+                        'h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5',
+                        isActive ? 'text-white' : 'text-white/40'
+                      )}
+                      aria-hidden="true"
+                    />
+                  </a>
+                )
+              })}
+            </nav>
+
+            {/* Primary Order CTA + Direct Links */}
+            <div className="space-y-4 border-t border-white/12 pt-5">
+              <a
+                href={MOBILE_WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => closeMobileMenu()}
+                className="flex w-full min-h-[48px] items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-[13.5px] font-bold tracking-[-0.01em] text-[#0d0d10] transition-colors hover:bg-neutral-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                <span>Order Desain via WhatsApp</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <div className="flex items-center justify-between gap-4 font-['IBM_Plex_Mono',monospace] text-[11px] text-white/65">
+                <a
+                  href={MOBILE_INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => closeMobileMenu()}
+                  className="inline-flex min-h-[40px] items-center gap-1 hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  <span>Instagram</span>
+                  <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                </a>
+                <a
+                  href={`mailto:${MOBILE_EMAIL}`}
+                  onClick={() => closeMobileMenu()}
+                  className="inline-flex min-h-[40px] items-center hover:text-white focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  {MOBILE_EMAIL}
+                </a>
+              </div>
+            </div>
+          </motion.div>
         )}
-      </div>
-    </motion.nav>
+      </AnimatePresence>
+    </>
   )
 }
+

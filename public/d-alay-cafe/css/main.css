@@ -219,15 +219,22 @@ img {
   user-select: none;
 }
 
-/* Solid color wipe curtain (video 00:02) */
+/* Solid color wipe curtain (video 00:02) — hidden when idle so it can never stall over content */
 .wipe-curtain {
   position: fixed;
   inset: 0;
   z-index: 88;
   background: #DFC7A1;
-  transform: translateY(100%);
+  transform: translate3d(0, 100%, 0);
+  opacity: 0;
+  visibility: hidden;
   pointer-events: none;
   will-change: transform;
+}
+
+.wipe-curtain.is-wiping {
+  opacity: 1;
+  visibility: visible;
 }
 
 /* =========================

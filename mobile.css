@@ -81,13 +81,13 @@ section{
    UNIVERSAL FIX
 ========================================== */
 
-:where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#helix-portfolio-root):not(#helix-portfolio-root *):not(#skiper39-root):not(#skiper39-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *)){
+:where(*:not(#elias-hero-root):not(#elias-hero-root *):not(#helix-portfolio-root):not(#helix-portfolio-root *):not(#skiper39-root):not(#skiper39-root *):not(#live-cursor-intro-root):not(#live-cursor-intro-root *):not(#tubelight-nav-root):not(#tubelight-nav-root *)){
 
     max-width:100%;
 
 }
 
-:where(img:not(#elias-hero-root img):not(#helix-portfolio-root img):not(#skiper39-root img):not(#live-cursor-intro-root img)){
+:where(img:not(#elias-hero-root img):not(#helix-portfolio-root img):not(#skiper39-root img):not(#live-cursor-intro-root img):not(#tubelight-nav-root img)){
 
     max-width:100%;
 

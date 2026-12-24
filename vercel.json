@@ -1,5 +1,16 @@
 {
+  "redirects": [
+    {
+      "source": "/d-alay-cafe",
+      "destination": "/d-alay-cafe/",
+      "permanent": false
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/d-alay-cafe/",
+      "destination": "/d-alay-cafe/index.html"
+    },
     {
       "source": "/v2",
       "destination": "/v2/index.html"

@@ -94,6 +94,7 @@ export interface EliasProps {
     first: string
     last: string
   }
+  wordmarkZLogoSrc?: string
   portrait?: {
     src: string
     alt: string
@@ -124,6 +125,14 @@ export interface EliasProps {
     notes: EliasLetterNote[]
   }
   socialLinks?: EliasSocialLink[]
+  mobileHero?: {
+    subtitleTop: string
+    subtitleBottom?: string
+    aboutRibbonItems: string[]
+    reviewsRibbonItems: string[]
+    scrollLabel?: string
+    editionLabel?: string
+  }
   skipSplash?: boolean
   started?: boolean
   enableCursorBuild?: boolean
@@ -255,6 +264,28 @@ const DEFAULT_SOCIAL: EliasSocialLink[] = [
     href: 'https://wa.me/6281586917099?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih.',
   },
 ]
+const DEFAULT_MOBILE_HERO: NonNullable<EliasProps['mobileHero']> = {
+  subtitleTop: 'BADUT YANG TAK TERANGGAP',
+  aboutRibbonItems: [
+    '2+ TAHUN PENGALAMAN',
+    'DESAIN MODERN & BERKARAKTER',
+    'MULAI RP20.000 / DESAIN',
+    'ESTIMASI 1-2 HARI',
+    'REVISI FLEKSIBEL',
+  ],
+  reviewsRibbonItems: [
+    '★★★★★ "Desainnya keren banget, revisinya cepat." · eight.explorer',
+    '★★★★★ "HOOLLYY SHII, thanks so much twin. berguna banget buat bazar nanti" · qil.frfr',
+    '★★★★★ "responnya cepat, hasilnya sangat memuaskan." · Rafa Rizqi',
+    '★★★★☆ "baguss hasilnyaa, pelayanannya juga ramah" · Ghina',
+    '★★★★★ "Kelasss kinkk. keren parah gilaa" · Molfordan',
+    '★★★★★ "okay, thank u so much yaa. u sgt berjasa today" · Nazifah',
+    '★★★★★ "Design website nya bagus dan clean" · Chandra Hartono',
+    '★★★★★ "Wow, bagus sekali. saya puas dengan hasil ini!" · cornercrocs',
+  ],
+  scrollLabel: 'SCROLL',
+  editionLabel: '01 / 04 · 2026',
+}
 
 /* ------------------------------ Scoped Styles ------------------------------ */
 
@@ -269,6 +300,7 @@ const BLOCK_CSS = `
   --font-ea-display: 'Poppins', 'Inter', system-ui, -apple-system, sans-serif;
   --font-ea-sans: 'Poppins', 'Figtree', system-ui, -apple-system, sans-serif;
   --font-ea-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --ea-desktop-portrait-h: clamp(560px, 85vh, 820px);
 
   position: relative;
   width: 100%;
@@ -339,12 +371,14 @@ const BLOCK_CSS = `
 }
 
 [data-slot="elias"] .ea-wordmark-hollow {
+  --ea-stroke-w: 2px;
   font-family: var(--font-ea-display);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 0.86;
-  color: rgba(255, 255, 255, 0.05);
-  -webkit-text-stroke: 2px rgba(255, 255, 255, 0.78);
+  color: rgba(10, 10, 12, 0.28);
+  -webkit-text-stroke: var(--ea-stroke-w) rgba(255, 255, 255, 0.88);
+  text-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
   user-select: none;
 }
 
@@ -356,6 +390,335 @@ const BLOCK_CSS = `
   color: transparent;
   -webkit-text-stroke: 1.4px var(--ea-stroke-color, rgba(255, 255, 255, 0.24));
   user-select: none;
+}
+
+/* Stationary base typography + brutal RGB/slice glitch effects strictly on overlay layers */
+[data-slot="elias"] .ea-glitch-char {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+}
+
+[data-slot="elias"] .ea-glitch-char::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  color: rgba(255, 255, 255, 0.22);
+  -webkit-text-stroke: var(--ea-stroke-w, 2px) rgba(255, 255, 255, 0.96);
+  text-shadow: none !important;
+  opacity: 0;
+  animation: eaBrutalSliceWhite var(--ea-glitch-dur, 2.35s) steps(1, end) var(--ea-glitch-delay, 0s) infinite;
+  will-change: transform, clip-path, opacity;
+}
+
+[data-slot="elias"] .ea-glitch-glyph {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+  -webkit-text-stroke: inherit;
+}
+
+[data-slot="elias"] .ea-glitch-glyph::before,
+[data-slot="elias"] .ea-glitch-glyph::after {
+  content: attr(data-char);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  user-select: none;
+  text-shadow: none !important;
+  will-change: transform, clip-path, opacity;
+}
+
+[data-slot="elias"] .ea-glitch-glyph::before {
+  z-index: -1;
+  color: rgba(0, 240, 255, 0.16);
+  -webkit-text-stroke: var(--ea-stroke-w, 2px) rgba(0, 240, 255, 0.95);
+  animation: eaBrutalCyan var(--ea-glitch-dur, 2.35s) steps(1, end) var(--ea-glitch-delay, 0s) infinite;
+}
+
+[data-slot="elias"] .ea-glitch-glyph::after {
+  z-index: 1;
+  color: rgba(255, 30, 62, 0.14);
+  -webkit-text-stroke: var(--ea-stroke-w, 2px) rgba(255, 30, 62, 0.94);
+  animation: eaBrutalRed var(--ea-glitch-dur, 2.35s) steps(1, end) var(--ea-glitch-delay, 0s) infinite;
+}
+
+[data-slot="elias"] .ea-glitch-logo-cyan {
+  animation: eaBrutalLogoCyan 2.2s steps(1, end) -0.45s infinite;
+  will-change: transform, clip-path, opacity;
+}
+
+[data-slot="elias"] .ea-glitch-logo-red {
+  animation: eaBrutalLogoRed 2.2s steps(1, end) -0.45s infinite;
+  will-change: transform, clip-path, opacity;
+}
+
+[data-slot="elias"] .ea-glitch-logo-slice {
+  animation: eaBrutalLogoSlice 2.2s steps(1, end) -0.45s infinite;
+  will-change: transform, clip-path, opacity;
+}
+
+@keyframes eaBrutalSliceWhite {
+  0%, 15%, 25%, 43%, 53%, 73%, 84%, 100% {
+    transform: translate3d(0, 0, 0);
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+  16.5% {
+    transform: translate3d(0.085em, 0, 0) skewX(-6deg);
+    clip-path: inset(34% 0 48% 0);
+    opacity: 0.95;
+  }
+  19% {
+    transform: translate3d(-0.075em, 0, 0) skewX(5deg);
+    clip-path: inset(60% 0 22% 0);
+    opacity: 0.9;
+  }
+  44.5% {
+    transform: translate3d(-0.11em, 0, 0) skewX(8deg);
+    clip-path: inset(22% 0 58% 0);
+    opacity: 0.96;
+  }
+  47.5% {
+    transform: translate3d(0.095em, 0, 0) skewX(-7deg);
+    clip-path: inset(50% 0 30% 0);
+    opacity: 0.92;
+  }
+  74.5% {
+    transform: translate3d(0.115em, 0, 0) skewX(-9deg);
+    clip-path: inset(40% 0 42% 0);
+    opacity: 0.98;
+  }
+  78% {
+    transform: translate3d(-0.085em, 0, 0);
+    clip-path: inset(16% 0 66% 0);
+    opacity: 0.88;
+  }
+}
+
+@keyframes eaBrutalCyan {
+  0%, 15%, 25%, 43%, 54%, 73%, 85%, 100% {
+    transform: translate3d(-0.026em, 0, 0);
+    clip-path: inset(0 0 0 0);
+    opacity: 0.72;
+  }
+  16% {
+    transform: translate3d(-0.092em, -0.016em, 0) skewX(-9deg);
+    clip-path: inset(8% 0 58% 0);
+    opacity: 0.98;
+  }
+  18% {
+    transform: translate3d(-0.064em, 0.018em, 0);
+    clip-path: inset(48% 0 18% 0);
+    opacity: 0.94;
+  }
+  21% {
+    transform: translate3d(-0.11em, 0, 0) skewX(6deg);
+    clip-path: inset(24% 0 42% 0);
+    opacity: 0.96;
+  }
+  44% {
+    transform: translate3d(-0.125em, -0.014em, 0) skewX(-11deg);
+    clip-path: inset(60% 0 6% 0);
+    opacity: 1;
+  }
+  47% {
+    transform: translate3d(-0.048em, 0.016em, 0);
+    clip-path: inset(12% 0 52% 0);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(-0.088em, 0, 0);
+    clip-path: inset(34% 0 32% 0);
+    opacity: 0.96;
+  }
+  74% {
+    transform: translate3d(-0.135em, 0.012em, 0) skewX(-12deg);
+    clip-path: inset(0 0 0 0);
+    opacity: 0.98;
+  }
+  77% {
+    transform: translate3d(-0.072em, -0.02em, 0);
+    clip-path: inset(52% 0 14% 0);
+    opacity: 0.95;
+  }
+  81% {
+    transform: translate3d(-0.04em, 0, 0);
+    clip-path: inset(18% 0 56% 0);
+    opacity: 0.88;
+  }
+}
+
+@keyframes eaBrutalRed {
+  0%, 15%, 25%, 43%, 54%, 73%, 85%, 100% {
+    transform: translate3d(0.026em, 0, 0);
+    clip-path: inset(64% 0 8% 0);
+    opacity: 0.72;
+  }
+  16.5% {
+    transform: translate3d(0.095em, 0.015em, 0) skewX(9deg);
+    clip-path: inset(46% 0 16% 0);
+    opacity: 0.98;
+  }
+  19% {
+    transform: translate3d(0.068em, -0.018em, 0);
+    clip-path: inset(12% 0 56% 0);
+    opacity: 0.94;
+  }
+  22% {
+    transform: translate3d(0.112em, 0, 0) skewX(-7deg);
+    clip-path: inset(30% 0 38% 0);
+    opacity: 0.96;
+  }
+  44.5% {
+    transform: translate3d(0.128em, 0.014em, 0) skewX(11deg);
+    clip-path: inset(6% 0 60% 0);
+    opacity: 1;
+  }
+  47.5% {
+    transform: translate3d(0.052em, -0.016em, 0);
+    clip-path: inset(54% 0 12% 0);
+    opacity: 0.92;
+  }
+  50.5% {
+    transform: translate3d(0.092em, 0, 0);
+    clip-path: inset(26% 0 42% 0);
+    opacity: 0.96;
+  }
+  74.5% {
+    transform: translate3d(0.138em, -0.014em, 0) skewX(12deg);
+    clip-path: inset(18% 0 44% 0);
+    opacity: 0.98;
+  }
+  77.5% {
+    transform: translate3d(0.074em, 0.02em, 0);
+    clip-path: inset(8% 0 64% 0);
+    opacity: 0.95;
+  }
+  81.5% {
+    transform: translate3d(0.042em, 0, 0);
+    clip-path: inset(58% 0 14% 0);
+    opacity: 0.88;
+  }
+}
+
+@keyframes eaBrutalLogoCyan {
+  0%, 18%, 27%, 52%, 61%, 80%, 90%, 100% {
+    transform: translate3d(-0.026em, 0.01em, 0);
+    clip-path: inset(18% 0 48% 0);
+    opacity: 0.55;
+  }
+  19%, 22% {
+    transform: translate3d(-0.105em, -0.01em, 0) skewX(-10deg);
+    clip-path: inset(12% 0 46% 0);
+    opacity: 0.92;
+  }
+  53%, 57% {
+    transform: translate3d(-0.125em, 0.02em, 0) skewX(-8deg);
+    clip-path: inset(50% 0 12% 0);
+    opacity: 0.96;
+  }
+  81%, 86% {
+    transform: translate3d(-0.13em, -0.015em, 0) skewX(9deg);
+    clip-path: inset(26% 0 34% 0);
+    opacity: 0.94;
+  }
+}
+
+@keyframes eaBrutalLogoRed {
+  0%, 18%, 27%, 52%, 61%, 80%, 90%, 100% {
+    transform: translate3d(0.026em, 0.01em, 0);
+    clip-path: inset(54% 0 16% 0);
+    opacity: 0.55;
+  }
+  19.5%, 23% {
+    transform: translate3d(0.105em, 0.02em, 0) skewX(10deg);
+    clip-path: inset(46% 0 14% 0);
+    opacity: 0.92;
+  }
+  53.5%, 57.5% {
+    transform: translate3d(0.125em, -0.015em, 0) skewX(8deg);
+    clip-path: inset(10% 0 52% 0);
+    opacity: 0.96;
+  }
+  81.5%, 86.5% {
+    transform: translate3d(0.13em, 0.015em, 0) skewX(-9deg);
+    clip-path: inset(34% 0 24% 0);
+    opacity: 0.94;
+  }
+}
+
+@keyframes eaBrutalLogoSlice {
+  0%, 18%, 27%, 52%, 61%, 80%, 90%, 100% {
+    transform: translate3d(0, 0.01em, 0);
+    clip-path: inset(100% 0 0 0);
+    opacity: 0;
+  }
+  20% {
+    transform: translate3d(0.095em, 0.01em, 0) skewX(-8deg);
+    clip-path: inset(36% 0 44% 0);
+    opacity: 0.9;
+  }
+  54.5% {
+    transform: translate3d(-0.105em, 0.01em, 0) skewX(7deg);
+    clip-path: inset(20% 0 60% 0);
+    opacity: 0.92;
+  }
+  82.5% {
+    transform: translate3d(0.11em, 0.01em, 0) skewX(-9deg);
+    clip-path: inset(60% 0 22% 0);
+    opacity: 0.92;
+  }
+}
+
+@keyframes eaRibbonScrollLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes eaRibbonScrollRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+[data-slot="elias"] .ea-ribbon-track-left {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: eaRibbonScrollLeft 24s linear infinite;
+}
+
+[data-slot="elias"] .ea-ribbon-track-right {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  will-change: transform;
+  animation: eaRibbonScrollRight 44s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="elias"] .ea-glitch-char::after,
+  [data-slot="elias"] .ea-glitch-glyph::before,
+  [data-slot="elias"] .ea-glitch-glyph::after,
+  [data-slot="elias"] .ea-glitch-logo-cyan,
+  [data-slot="elias"] .ea-glitch-logo-red,
+  [data-slot="elias"] .ea-glitch-logo-slice,
+  [data-slot="elias"] .ea-ribbon-track-left,
+  [data-slot="elias"] .ea-ribbon-track-right {
+    animation: none !important;
+  }
 }
 
 /* 3D Interactive Portfolio Folio */
@@ -475,6 +838,11 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1]
 
 function smoothScrollIfHash(href: string, onDone?: () => void) {
   if (!href.startsWith('#')) return false
+  const v4GoTo = (window as unknown as { __v4GoTo?: (t: string) => boolean }).__v4GoTo
+  if (typeof v4GoTo === 'function' && v4GoTo(href)) {
+    onDone?.()
+    return true
+  }
   const id = href.slice(1)
   const target = document.getElementById(id)
   if (target) {
@@ -543,7 +911,7 @@ function TopNav({
 
   return (
     <m.header
-      className="relative z-40 w-full px-4 pt-4 sm:px-[5%] md:pt-5"
+      className="relative z-40 hidden md:block w-full px-4 pt-4 sm:px-[5%] md:pt-5"
       initial={{ opacity: 0, y: -12 }}
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: -12 }}
       transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
@@ -552,63 +920,46 @@ function TopNav({
       <div
         data-build-slot="nav"
         aria-hidden="true"
-        className="hidden md:block mx-auto h-[58px] max-w-[640px] lg:h-[62px]"
+        className="mx-auto h-[58px] max-w-[640px] lg:h-[62px]"
       />
-
-      {/* Mobile minimal header (bottom Tubelight dock handles navigation) */}
-      <div className="flex md:hidden items-center justify-between gap-3">
-        <a
-          href={brand.href ?? '#hero'}
-          onClick={(e) => handleLinkClick(e, brand.href ?? '#hero')}
-          aria-label={brand.name}
-          className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-        >
-          {brand.logoSrc && (
-            <img
-              src={brand.logoSrc}
-              alt={brand.name}
-              width={28}
-              height={28}
-              decoding="async"
-              referrerPolicy="no-referrer"
-              className="h-[26px] w-[26px] rounded-[7px] object-contain"
-            />
-          )}
-          <span className="ea-display text-[14px] font-bold tracking-[-0.02em] text-white whitespace-nowrap">
-            {brand.name}
-          </span>
-        </a>
-
-        <a
-          href={navCta.href}
-          onClick={(e) => handleLinkClick(e, navCta.href)}
-          className="inline-flex min-h-8 items-center gap-1 rounded-full bg-white px-3.5 py-1.5 text-[11.5px] font-semibold text-[#111111] whitespace-nowrap shrink-0 transition-transform duration-200 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          <span>{navCta.label}</span>
-          <ArrowUpRightIcon className="h-3 w-3" aria-hidden="true" />
-        </a>
-      </div>
     </m.header>
   )
 }
 
 /* ------------------------------ Giant Display Name ------------------------------ */
 
+const GLITCH_TIMINGS = [
+  { delay: '-0.15s', dur: '2.15s' },
+  { delay: '-0.92s', dur: '2.55s' },
+  { delay: '-0.48s', dur: '1.95s' },
+  { delay: '-1.35s', dur: '2.35s' },
+  { delay: '-0.72s', dur: '2.05s' },
+  { delay: '-1.68s', dur: '2.45s' },
+  { delay: '-0.32s', dur: '2.25s' },
+]
+
 function DisplayWord({
   text,
   variant = 'solid',
   strokeColor,
+  glitchChar,
+  glitchAll = false,
+  glitchOffset = 0,
   delayBase,
   started,
 }: {
   text: string
   variant?: 'solid' | 'hollow' | 'outline'
   strokeColor?: string
+  glitchChar?: string
+  glitchAll?: boolean
+  glitchOffset?: number
   delayBase: number
   started: boolean
 }) {
   const prefersReduced = useReducedMotion()
   const letters = Array.from(text)
+  const targetGlitch = glitchChar?.toUpperCase()
 
   const cls =
     variant === 'outline'
@@ -618,33 +969,52 @@ function DisplayWord({
         : 'ea-wordmark-solid text-white'
 
   return (
-    <span className="inline-flex overflow-y-clip">
-      {letters.map((ch, idx) => (
-        <m.span
-          key={`${ch}-${idx}`}
-          className={cn('inline-block', cls)}
-          style={
-            variant === 'outline' && strokeColor
-              ? ({ '--ea-stroke-color': strokeColor } as React.CSSProperties)
-              : undefined
-          }
-          initial={prefersReduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
-          animate={
-            started
-              ? { y: '0%', opacity: 1 }
-              : prefersReduced
-                ? { opacity: 0 }
-                : { y: '105%', opacity: 0 }
-          }
-          transition={{
-            duration: prefersReduced ? 0.2 : 0.72,
-            delay: prefersReduced ? 0 : delayBase + idx * 0.045,
-            ease: EASE_OUT_EXPO,
-          }}
-        >
-          {ch}
-        </m.span>
-      ))}
+    <span className="inline-flex overflow-y-clip py-[0.06em] -my-[0.06em] overflow-x-visible">
+      {letters.map((ch, idx) => {
+        const isGlitch = glitchAll || Boolean(targetGlitch && ch.toUpperCase() === targetGlitch)
+        const timing = GLITCH_TIMINGS[(idx + glitchOffset) % GLITCH_TIMINGS.length]
+        const glitchStyle = isGlitch
+          ? ({
+              '--ea-glitch-delay': timing.delay,
+              '--ea-glitch-dur': timing.dur,
+            } as React.CSSProperties)
+          : undefined
+
+        return (
+          <m.span
+            key={`${ch}-${idx}`}
+            data-char={isGlitch ? ch : undefined}
+            className={cn('inline-block', cls, isGlitch && 'ea-glitch-char')}
+            style={{
+              ...(variant === 'outline' && strokeColor
+                ? ({ '--ea-stroke-color': strokeColor } as React.CSSProperties)
+                : {}),
+              ...glitchStyle,
+            }}
+            initial={prefersReduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
+            animate={
+              started
+                ? { y: '0%', opacity: 1 }
+                : prefersReduced
+                  ? { opacity: 0 }
+                  : { y: '105%', opacity: 0 }
+            }
+            transition={{
+              duration: prefersReduced ? 0.2 : 0.72,
+              delay: prefersReduced ? 0 : delayBase + idx * 0.045,
+              ease: EASE_OUT_EXPO,
+            }}
+          >
+            {isGlitch ? (
+              <span data-char={ch} className="ea-glitch-glyph">
+                {ch}
+              </span>
+            ) : (
+              ch
+            )}
+          </m.span>
+        )
+      })}
     </span>
   )
 }
@@ -702,7 +1072,7 @@ function HardcoverBookCarousel({
 
   return (
     <m.div
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-2"
       initial={{ opacity: 0, y: 20 }}
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
       transition={{ duration: 0.62, delay: prefersReduced ? 0 : 0.08, ease: EASE_OUT_EXPO }}
@@ -738,28 +1108,28 @@ function HardcoverBookCarousel({
 
       {/* 3D Interactive Dark Studio Folio */}
       <div className="ea-book-scene w-full max-w-[276px]">
-        <div className="ea-book-body relative h-[244px] w-full rounded-[20px]">
+        <div className="ea-book-body relative h-[196px] w-full rounded-[20px]">
           {/* Inside Right Page (revealed when front cover swings open) */}
-          <div className="ea-glass-card absolute inset-0 flex flex-col justify-between rounded-[20px] p-4.5 text-white">
-            <div className="space-y-1.5">
+          <div className="ea-glass-card absolute inset-0 flex flex-col justify-between rounded-[20px] p-3.5 text-white">
+            <div className="space-y-1">
               <div className="flex items-center justify-between ea-mono text-[10px] tracking-[0.08em] text-[#a0a0a0] uppercase">
                 <span>{current.year}</span>
                 <span>{current.subtitle}</span>
               </div>
-              <h3 className="ea-display text-[17px] font-bold leading-tight tracking-[-0.02em] text-white">
+              <h3 className="ea-display text-[15.5px] font-bold leading-tight tracking-[-0.02em] text-white">
                 {current.title}
               </h3>
-              <p className="text-[12.5px] leading-[1.52] text-[#c8c8c8]">
+              <p className="text-[11.5px] leading-[1.4] text-[#c8c8c8]">
                 {current.excerpt}
               </p>
               {current.detail && (
-                <p className="ea-mono text-[10.5px] leading-[1.4] text-white/80 pt-1">
+                <p className="ea-mono text-[10px] leading-[1.35] text-white/80 pt-0.5">
                   {current.detail}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
+            <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2">
               <a
                 href={current.href ?? bookCard.href ?? '#portfolio'}
                 onClick={(e) => {
@@ -801,7 +1171,7 @@ function HardcoverBookCarousel({
             className="ea-book-cover absolute inset-0 z-10 h-full w-full rounded-[20px] text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
           >
             {/* Front face */}
-            <div className="ea-book-face-front absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[20px] p-4 text-white">
+            <div className="ea-book-face-front absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[20px] p-3.5 text-white">
               {/* Subtle metallic spine crease */}
               <span
                 aria-hidden="true"
@@ -816,12 +1186,12 @@ function HardcoverBookCarousel({
 
               {/* Center real artwork preview */}
               {current.image && (
-                <div className="relative z-10 my-2 ml-2 h-[108px] overflow-hidden rounded-[12px] border border-white/12 bg-black/40">
+                <div className="relative z-10 my-1.5 ml-2 h-[82px] overflow-hidden rounded-[12px] border border-white/12 bg-black/40">
                   <img
                     src={current.image}
                     alt={current.title}
                     width={220}
-                    height={108}
+                    height={82}
                     loading="eager"
                     decoding="async"
                     referrerPolicy="no-referrer"
@@ -1128,12 +1498,14 @@ export function Elias({
   navLinks = DEFAULT_NAV_LINKS,
   navCta = DEFAULT_NAV_CTA,
   name = DEFAULT_NAME,
+  wordmarkZLogoSrc,
   portrait = DEFAULT_PORTRAIT,
   intro = DEFAULT_INTRO,
   books = DEFAULT_BOOKS,
   bookCard = DEFAULT_BOOK_CARD,
   letter = DEFAULT_LETTER,
   socialLinks = DEFAULT_SOCIAL,
+  mobileHero = DEFAULT_MOBILE_HERO,
   skipSplash = false,
   started: startedProp = true,
   enableCursorBuild = false,
@@ -1327,31 +1699,114 @@ export function Elias({
           />
 
           {/* Main Editorial Stage */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pt-5 pb-8 sm:px-[5%] lg:pt-6 lg:pb-10">
-            {/* Giant Editorial Name Backdrop: IMMS solid white + ZKYY hollow outline */}
+          <div className="relative z-10 mx-auto flex w-full max-w-[1440px] flex-1 flex-col justify-between px-5 pt-5 pb-8 sm:px-[5%] lg:pt-4 lg:pb-6">
+            {/* Giant Editorial Name Backdrop: unified hollow outline IMMS + transparent Z logo + KYY with full brutal RGB glitch */}
             <div
               ref={nameBackdropRef}
               data-build-slot="wordmark"
               aria-label={`${name.first} ${name.last}`}
-              className="pointer-events-none relative z-10 flex w-full flex-col items-center justify-center pt-1 sm:pt-2"
+              className="pointer-events-none relative z-10 flex w-full flex-col items-center justify-center pt-1 sm:pt-2 lg:absolute lg:inset-x-0 lg:bottom-[calc(var(--ea-desktop-portrait-h)*0.80)] lg:px-[5%] lg:pt-0"
             >
-              <h1 className="flex w-full flex-wrap items-baseline justify-center gap-x-[0.05em] text-center text-[clamp(4.1rem,15vw,13.2rem)] leading-[0.86]">
+              <h1 className="flex w-full flex-nowrap items-center justify-center gap-x-[0.04em] whitespace-nowrap text-center text-[clamp(3.6rem,11.2vw,10.2rem)] leading-[0.86]">
                 <DisplayWord
                   text={name.first}
-                  variant="solid"
+                  variant="hollow"
+                  glitchAll
+                  glitchOffset={0}
                   delayBase={useStagedBuild ? 0.02 : 0.05}
                   started={wordmarkReady}
                 />
-                <DisplayWord
-                  text={name.last}
-                  variant="hollow"
-                  delayBase={useStagedBuild ? 0.14 : 0.22}
-                  started={wordmarkReady}
-                />
+                {wordmarkZLogoSrc && name.last.toUpperCase().startsWith('Z') ? (
+                  <>
+                    <span className="relative inline-flex h-[0.84em] w-[0.88em] shrink-0 items-center justify-center overflow-visible">
+                      <m.span
+                        className="relative inline-flex h-full w-full items-center justify-center"
+                        initial={prefersReduced ? { opacity: 0 } : { y: '105%', opacity: 0 }}
+                        animate={
+                          wordmarkReady
+                            ? { y: '0%', opacity: 1 }
+                            : prefersReduced
+                              ? { opacity: 0 }
+                              : { y: '105%', opacity: 0 }
+                        }
+                        transition={{
+                          duration: prefersReduced ? 0.2 : 0.72,
+                          delay: prefersReduced ? 0 : useStagedBuild ? 0.14 : 0.22,
+                          ease: EASE_OUT_EXPO,
+                        }}
+                      >
+                        <img
+                          src={wordmarkZLogoSrc}
+                          alt=""
+                          aria-hidden="true"
+                          decoding="async"
+                          className="ea-glitch-logo-cyan pointer-events-none absolute h-[1.08em] w-[1.08em] max-w-none select-none object-contain drop-shadow-[-4px_0_0_rgba(0,240,255,0.9)]"
+                        />
+                        <img
+                          src={wordmarkZLogoSrc}
+                          alt="Z"
+                          decoding="async"
+                          fetchPriority="high"
+                          className="relative h-[1.08em] w-[1.08em] max-w-none shrink-0 translate-y-[0.01em] object-contain pointer-events-none select-none drop-shadow-[0_12px_32px_rgba(0,0,0,0.48)]"
+                        />
+                        <img
+                          src={wordmarkZLogoSrc}
+                          alt=""
+                          aria-hidden="true"
+                          decoding="async"
+                          className="ea-glitch-logo-red pointer-events-none absolute h-[1.08em] w-[1.08em] max-w-none select-none object-contain drop-shadow-[4px_0_0_rgba(255,30,62,0.9)]"
+                        />
+                        <img
+                          src={wordmarkZLogoSrc}
+                          alt=""
+                          aria-hidden="true"
+                          decoding="async"
+                          className="ea-glitch-logo-slice pointer-events-none absolute h-[1.08em] w-[1.08em] max-w-none select-none object-contain drop-shadow-[0_0_6px_rgba(255,255,255,0.75)]"
+                        />
+                      </m.span>
+                    </span>
+                    <DisplayWord
+                      text={name.last.slice(1)}
+                      variant="hollow"
+                      glitchAll
+                      glitchOffset={4}
+                      delayBase={useStagedBuild ? 0.185 : 0.265}
+                      started={wordmarkReady}
+                    />
+                  </>
+                ) : (
+                  <DisplayWord
+                    text={name.last}
+                    variant="hollow"
+                    glitchAll
+                    glitchOffset={4}
+                    delayBase={useStagedBuild ? 0.14 : 0.22}
+                    started={wordmarkReady}
+                  />
+                )}
               </h1>
+
+              {/* Mobile-only concise single-line subtitle right beneath IMMSZKYY */}
+              <m.p
+                initial={{ opacity: 0, y: 8 }}
+                animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
+                transition={{
+                  duration: prefersReduced ? 0.2 : 0.55,
+                  delay: prefersReduced ? 0 : 0.14,
+                  ease: EASE_OUT_EXPO,
+                }}
+                className="mt-2.5 whitespace-nowrap text-center ea-mono text-[clamp(9.5px,2.75vw,11.5px)] leading-none tracking-[0.15em] uppercase text-white/75 md:hidden"
+              >
+                <span>{mobileHero.subtitleTop}</span>
+                {mobileHero.subtitleBottom && (
+                  <span className="mt-1 block text-white/60">
+                    {mobileHero.subtitleBottom}
+                  </span>
+                )}
+              </m.p>
             </div>
 
-            {/* Cut-out Portrait Centerpiece — Overlapping giant type with soft dark rim fade */}
+            {/* Cut-out Portrait Centerpiece — Overlapping giant type on desktop, airy centerpiece on mobile */}
             <div className="pointer-events-none relative mx-auto -mt-5 flex w-full justify-center lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-20 lg:mt-0">
               <m.div
                 data-build-slot="portrait"
@@ -1379,7 +1834,7 @@ export function Elias({
               >
                 <div
                   ref={zoomStageRef}
-                  className="relative h-[clamp(330px,54vh,460px)] origin-[52%_38%] will-change-transform lg:h-[clamp(540px,81vh,780px)]"
+                  className="relative h-[clamp(330px,54vh,460px)] origin-[52%_38%] will-change-transform lg:h-[var(--ea-desktop-portrait-h)]"
                   style={{
                     aspectRatio: `${portrait.width ?? 733} / ${portrait.height ?? 1099}`,
                   }}
@@ -1449,31 +1904,47 @@ export function Elias({
             {/* Foreground Outline Echo over Portrait (pixel-locked to backdrop wordmark) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none hidden lg:flex lg:absolute lg:inset-x-0 lg:top-6 lg:z-30 lg:justify-center lg:px-[5%] lg:pt-2"
+              className="pointer-events-none hidden lg:flex lg:absolute lg:inset-x-0 lg:bottom-[calc(var(--ea-desktop-portrait-h)*0.80)] lg:z-30 lg:justify-center lg:px-[5%]"
             >
-              <div className="flex w-full max-w-[1440px] items-baseline justify-center gap-x-[0.05em] text-center text-[clamp(4.1rem,15vw,13.2rem)] leading-[0.86] opacity-55">
+              <div className="flex w-full max-w-[1440px] flex-nowrap items-center justify-center gap-x-[0.04em] whitespace-nowrap text-center text-[clamp(3.6rem,11.2vw,10.2rem)] leading-[0.86] opacity-32">
                 <DisplayWord
                   text={name.first}
                   variant="outline"
-                  strokeColor="rgba(255, 255, 255, 0.34)"
+                  strokeColor="rgba(255, 255, 255, 0.36)"
                   delayBase={useStagedBuild ? 0.02 : 0.05}
                   started={wordmarkReady}
                 />
-                <DisplayWord
-                  text={name.last}
-                  variant="outline"
-                  strokeColor="rgba(255, 255, 255, 0.34)"
-                  delayBase={useStagedBuild ? 0.14 : 0.22}
-                  started={wordmarkReady}
-                />
+                {wordmarkZLogoSrc && name.last.toUpperCase().startsWith('Z') ? (
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-[0.84em] w-[0.88em] shrink-0"
+                    />
+                    <DisplayWord
+                      text={name.last.slice(1)}
+                      variant="outline"
+                      strokeColor="rgba(255, 255, 255, 0.36)"
+                      delayBase={useStagedBuild ? 0.185 : 0.265}
+                      started={wordmarkReady}
+                    />
+                  </>
+                ) : (
+                  <DisplayWord
+                    text={name.last}
+                    variant="outline"
+                    strokeColor="rgba(255, 255, 255, 0.36)"
+                    delayBase={useStagedBuild ? 0.14 : 0.22}
+                    started={wordmarkReady}
+                  />
+                )}
               </div>
             </div>
 
-            {/* Bottom Split Editorial Columns (Left: Intro + 3D Folio | Right: Dark Glass Brief + Socials) */}
-            <div className="relative z-30 mt-5 grid w-full grid-cols-1 items-end gap-8 lg:mt-auto lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,330px)] lg:gap-6">
+            {/* Desktop & Tablet Split Editorial Columns (hidden on mobile <768px for clean airy composition) */}
+            <div className="relative z-30 mt-5 hidden md:grid w-full grid-cols-1 items-end gap-8 lg:mt-auto lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,330px)] lg:gap-6">
               {/* Left Column: Intro Copy + 3D Dark Folio Showcase */}
-              <div data-build-slot="left-col" className="flex flex-col gap-6">
-                <div className="space-y-3">
+              <div data-build-slot="left-col" className="flex flex-col gap-3.5 lg:gap-3.5">
+                <div className="space-y-2">
                   {/* Quiet unboxed roles metadata */}
                   <m.div
                     initial={{ opacity: 0, y: 12 }}
@@ -1490,7 +1961,7 @@ export function Elias({
                   </m.div>
 
                   {/* Masked Headline */}
-                  <h2 className="ea-display text-[clamp(1.65rem,2.3vw,2.25rem)] font-extrabold leading-[1.08] tracking-[-0.03em] text-white [text-wrap:balance]">
+                  <h2 className="ea-display text-[clamp(1.38rem,1.95vw,2rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-white [text-wrap:balance]">
                     {intro.headline.map((line, idx) => (
                       <span key={line} className="block overflow-hidden">
                         <m.span
@@ -1519,7 +1990,7 @@ export function Elias({
                     initial={{ opacity: 0, y: 14 }}
                     animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
                     transition={{ ...revealTransition, delay: prefersReduced ? 0 : useStagedBuild ? 0.12 : 0.38 }}
-                    className="max-w-[34ch] text-[14px] leading-[1.65] text-[#bdbdbd]"
+                    className="max-w-[34ch] text-[12.5px] leading-[1.52] text-[#bdbdbd] xl:text-[13.5px]"
                   >
                     {intro.description}
                   </m.p>
@@ -1583,6 +2054,96 @@ export function Elias({
                 </m.div>
               </div>
             </div>
+
+            {/* Mobile-only (<768px) Dual Crossed Marquee Ribbons + Bottom Scroll Cue */}
+            <m.div
+              data-mobile-hero-footer
+              initial={{ opacity: 0, y: 14 }}
+              animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+              transition={{
+                duration: prefersReduced ? 0.2 : 0.55,
+                delay: prefersReduced ? 0 : 0.18,
+                ease: EASE_OUT_EXPO,
+              }}
+              className="relative z-30 -mx-5 sm:-mx-[5.5%] mt-auto flex flex-col pt-1 md:hidden"
+            >
+              {/* Purple-circle zone: Upper dark tilted ribbon — concise "about me" craft summary */}
+              <div
+                aria-label="Tentang layanan Immszkyy"
+                className="relative z-20 w-[108%] -ml-[4%] -rotate-[2.4deg] overflow-hidden border-y border-white/28 bg-[#151519]/95 py-2 shadow-[0_12px_28px_rgba(0,0,0,0.55)]"
+              >
+                <div className="ea-ribbon-track-left">
+                  {[0, 1].map((dupIdx) => (
+                    <div
+                      key={dupIdx}
+                      aria-hidden={dupIdx === 1}
+                      className="flex shrink-0 items-center"
+                    >
+                      {mobileHero.aboutRibbonItems.map((item, itemIdx) => (
+                        <Fragment key={`${dupIdx}-${itemIdx}`}>
+                          <span className="ea-display whitespace-nowrap px-3 text-[15px] font-extrabold uppercase tracking-[0.04em] text-white">
+                            {item}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="text-[11px] text-white/55 select-none"
+                          >
+                            ✦
+                          </span>
+                        </Fragment>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Blue-circle zone: Lower counter-tilted high-contrast ribbon — real client reviews */}
+              <div
+                aria-label="Testimoni klien yang telah order"
+                className="relative z-10 -mt-1.5 w-[108%] -ml-[4%] rotate-[1.7deg] overflow-hidden border-y border-black/15 bg-[#f4f4f6] py-1.5 text-[#0d0d10] shadow-[0_10px_24px_rgba(0,0,0,0.45)]"
+              >
+                <div className="ea-ribbon-track-right">
+                  {[0, 1].map((dupIdx) => (
+                    <div
+                      key={dupIdx}
+                      aria-hidden={dupIdx === 1}
+                      className="flex shrink-0 items-center"
+                    >
+                      {mobileHero.reviewsRibbonItems.map((review, reviewIdx) => (
+                        <Fragment key={`${dupIdx}-${reviewIdx}`}>
+                          <span className="ea-mono whitespace-nowrap px-3.5 text-[10.5px] font-medium tracking-[0.06em] uppercase text-[#0d0d10]">
+                            {review}
+                          </span>
+                          <span
+                            aria-hidden="true"
+                            className="text-[10px] text-black/40 select-none"
+                          >
+                            ✦
+                          </span>
+                        </Fragment>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Clean bottom row matching Omnivalle footer cue */}
+              <div className="flex items-center justify-between px-5 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))]">
+                <a
+                  href="#portfolio"
+                  onClick={(e) => {
+                    if (smoothScrollIfHash('#portfolio')) e.preventDefault()
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 ea-mono text-[10.5px] font-medium tracking-[0.14em] uppercase text-white/90 hover:text-white touch-manipulation focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                >
+                  <span aria-hidden="true">↓</span>
+                  <span>{mobileHero.scrollLabel ?? 'SCROLL'}</span>
+                </a>
+                <span className="ea-mono text-[10px] tracking-[0.12em] uppercase text-white/60">
+                  {mobileHero.editionLabel ?? '01 / 04 · 2026'}
+                </span>
+              </div>
+            </m.div>
           </div>
 
           {/* Subtle bottom hairline separator before #portfolio */}

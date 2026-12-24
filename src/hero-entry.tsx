@@ -87,6 +87,7 @@ function ImmszkyyHeroApp() {
       }}
       navCta={{ label: 'Order Now', href: '#kontak' }}
       name={{ first: 'IMMS', last: 'ZKYY' }}
+      wordmarkZLogoSrc="./assets/intro-logo.webp"
       portrait={{
         src: './assets/hero-portrait.webp',
         alt: 'Immszkyy — Desainer Grafis',
@@ -256,8 +257,10 @@ function ImmszkyyTubelightNav() {
       items={TUBELIGHT_NAV_ITEMS}
       brand={{
         name: 'IMMSZKYY',
+        subtitle: 'VISUAL STUDIO',
         href: '#hero',
         logoSrc: './assets/Logo-navbar.webp',
+        mobileLogoSrc: './assets/intro-logo.webp',
       }}
       cta={{ label: 'Order Now', href: '#kontak' }}
       visible={introDone && v3Revealed}

@@ -158,9 +158,13 @@ export function createCupScene(hostEl, { onProgress, onReady, initialItem } = {}
   hostEl.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  pmrem.dispose();
+  try {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    pmrem.dispose();
+  } catch {
+    // Low-end mobile GPUs may fail PMREM shader compile; continue with directional/hemi lighting
+  }
 
   const camera = new THREE.PerspectiveCamera(
     26,
