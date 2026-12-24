@@ -20,6 +20,10 @@ export type HelixProject = {
   category?: string
   /** Short story / context displayed inside lightbox */
   description?: string
+  /** CSS object-position focal point for full-bleed framing */
+  objectPosition?: string
+  /** Preferred desktop row width weight matching natural photo orientation */
+  aspectWeight?: number
 }
 
 export interface HelixRibbonHeroProps {
@@ -62,28 +66,36 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     title: "D' Alay Café",
     category: 'Bisnis Kopi',
     description:
-      "Owner dan konseptor bisnis kedai kopi D' Alay Café — memadukan pahit nikmat kopi Fine Robusta Temanggung dengan branding jenaka 'Satu sruputan, menghapus seluruh harapan.'",
+      'Bisnis kedai kopi dengan racikan rasa khas dan konsep branding yang santai dan berkarakter.',
+    objectPosition: '50% 50%',
+    aspectWeight: 0.64,
   },
   {
     src: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
     title: 'Coding & VS Code',
     category: 'VS Code',
     description:
-      'Merangkai baris demi baris kode di VS Code hingga website terasa hidup dan interaktif—ditemani semangkuk mi hangat setiap malam debugging.',
+      'Membangun website dan antarmuka interaktif melalui baris kode yang rapi di VS Code.',
+    objectPosition: '50% 52%',
+    aspectWeight: 0.78,
   },
   {
     src: '/assets/aistudio/1798118953114_4d733fef.png',
     title: 'Foto Prewedding',
     category: 'Fotografi',
     description:
-      'Mengarahkan pose, simetri ruang, dan pencahayaan hangat dalam sesi foto prewedding agar setiap frame merangkum cerita cinta yang elegan.',
+      'Mengabadikan momen spesial dengan arahan pose, komposisi, dan pencahayaan yang hangat.',
+    objectPosition: '50% 62%',
+    aspectWeight: 0.78,
   },
   {
     src: '/assets/aistudio/1798119656501_df0f42d0.png',
-    title: 'Gunung Merbabu +1.520',
+    title: 'Foto Gunung',
     category: 'Pendakian',
     description:
-      'Menapakkan kaki di Jalur Pendakian Suwanting, Taman Nasional Gunung Merbabu—bukti ketangguhan di alam bebas sekaligus kepekaan membidik momen petualangan.',
+      'Momen pendakian dan eksplorasi alam terbuka yang diabadikan langsung di jalur pegunungan.',
+    objectPosition: '50% 48%',
+    aspectWeight: 0.64,
   },
   {
     src: './assets/agustusan-thumb.jpg',
@@ -91,14 +103,18 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     title: 'Video Cinematik',
     category: 'Videografi',
     description:
-      'Karya sinematografi dan penyuntingan video berirama tajam—menggabungkan komposisi kamera, color grading, dan pacing emosional lewat CapCut & Alight Motion.',
+      'Produksi dan penyuntingan video sinematik dengan transisi halus, warna hangat, dan ritme yang pas.',
+    objectPosition: '50% 50%',
+    aspectWeight: 1.78,
   },
   {
     src: '/assets/aistudio/1798121248392_924f9e32.png',
     title: 'Pahlawan Hati',
     category: 'Pahlawan Hati',
     description:
-      'Walau tak benar-benar terbang memakai kostum biru superhero di dunia nyata, pemiliknya siap pasang badan menjadi pahlawan hati paling setia—agak alay dan bucin sedikit tak masalah, asal tulus menjaga perasaan.',
+      'Walau tak memakai kostum superhero di dunia nyata, selalu siap hadir menjaga hati dengan tulus.',
+    objectPosition: '50% 48%',
+    aspectWeight: 1.15,
   },
 ]
 
@@ -200,8 +216,8 @@ const CSS = [
   '.hrh-nav a:hover{opacity:.7}',
   '.hrh-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.7em;white-space:nowrap}',
   '.hrh-links span{opacity:.75}',
-  '.hrh-eyebrow{position:absolute;left:max(28px,calc(50% - 660px));top:clamp(92px,10.5vh,112px);z-index:4;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9d9d9d}',
-  '.hrh-foot{position:absolute;left:max(28px,calc(50% - 660px));right:max(28px,calc(50% - 660px));bottom:clamp(22px,4vh,38px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}',
+  '.hrh-eyebrow{position:absolute;left:max(28px,calc(50% - 580px));top:clamp(92px,10.5vh,112px);z-index:4;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9d9d9d}',
+  '.hrh-foot{position:absolute;left:max(28px,calc(50% - 580px));right:max(28px,calc(50% - 580px));bottom:clamp(22px,4vh,38px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}',
   '.hrh-foot-left{display:flex;flex-direction:column;gap:8px;max-width:34em}',
   '.hrh-bio{margin:0;font-size:clamp(13px,1.08vw,16px);font-weight:400;line-height:1.5;letter-spacing:-0.01em;color:#d8d8d8}',
   '.hrh-note{margin:0;font-size:13px;font-weight:400;line-height:1.4;color:#9d9d9d}',
@@ -209,25 +225,24 @@ const CSS = [
   '.hrh-note a:hover{border-color:#ffffff;opacity:.85}',
   '.hrh-hint{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1;white-space:nowrap;color:#9d9d9d}',
   '.hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;line-height:1;white-space:nowrap;color:#9d9d9d}',
-  '.hrh-grid-head{position:absolute;left:max(28px,calc(50% - 660px));right:max(28px,calc(50% - 660px));top:clamp(74px,8.6vh,94px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;opacity:0}',
+  '.hrh-grid-head{position:absolute;left:max(28px,calc(50% - 580px));right:max(28px,calc(50% - 580px));top:clamp(70px,8vh,88px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;opacity:0}',
   '.hrh-grid-head[data-active=true]{pointer-events:auto}',
   '.hrh-grid-title{display:flex;align-items:center;gap:12px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9d9d9d}',
   '.hrh-grid-title strong{color:#ffffff;font-weight:600}',
   '.hrh-grid-ig{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:#d8d8d8;text-decoration:none;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(54,54,58,.52),rgba(20,20,22,.85));transition:border-color .22s ease,color .22s ease,transform .22s ease}',
   '.hrh-grid-ig:hover{color:#ffffff;border-color:rgba(255,255,255,.35);transform:translateY(-1px)}',
   '.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
-  '.hrh-card{position:absolute;left:0;top:0;opacity:0;padding:10px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(44,44,48,.58),rgba(18,18,20,.9));box-shadow:0 20px 44px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.07);color:inherit;text-align:left;font:inherit;transition:border-color .25s ease,box-shadow .25s ease}',
+  '.hrh-card{position:absolute;left:0;top:0;opacity:0;padding:8px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(255,255,255,.09);background:linear-gradient(145deg,rgba(44,44,48,.58),rgba(18,18,20,.9));box-shadow:0 20px 44px rgba(0,0,0,.46),inset 0 1px 0 rgba(255,255,255,.07);color:inherit;text-align:left;font:inherit;transition:border-color .25s ease,box-shadow .25s ease}',
   '.hrh-card[data-clickable=true]{pointer-events:auto;cursor:pointer}',
   '.hrh-card[data-clickable=true]:hover{border-color:rgba(255,255,255,.26);box-shadow:0 26px 56px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.14)}',
   '.hrh-card:focus-visible{outline:2px solid var(--hrh-fg);outline-offset:4px}',
   '.hrh-card-img{position:relative;overflow:hidden;background:#101012;border-radius:10px;border:1px solid rgba(255,255,255,.07)}',
-  '.hrh-card-bg{position:absolute;inset:-14px;background-size:cover;background-position:center;filter:blur(18px) brightness(.42) saturate(1.15);transform:scale(1.08);pointer-events:none;z-index:0}',
-  '.hrh-card-img img,.hrh-card-img video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;transition:transform .45s cubic-bezier(.16,1,.3,1)}',
+  '.hrh-card-img img,.hrh-card-img video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.16,1,.3,1)}',
   '.hrh-card[data-clickable=true]:hover .hrh-card-img img,.hrh-card[data-clickable=true]:hover .hrh-card-img video{transform:scale(1.03)}',
   '.hrh-video-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 7px;border-radius:6px;background:rgba(12,12,14,.78);border:1px solid rgba(255,255,255,.22);color:#fff;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;backdrop-filter:blur(6px)}',
-  '.hrh-cap{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 4px 2px;line-height:1.18}',
-  '.hrh-cap-title{font-family:"Poppins",sans-serif;font-size:14px;font-weight:600;letter-spacing:-0.015em;color:#f4f4f5;width:100%}',
-  '.hrh-cap-idx{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9d9d9d;white-space:nowrap}',
+  '.hrh-cap{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 4px 2px;line-height:1.18}',
+  '.hrh-cap-title{font-family:"Poppins",sans-serif;font-size:13.5px;font-weight:600;letter-spacing:-0.015em;color:#f4f4f5;width:100%}',
+  '.hrh-cap-idx{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#9d9d9d;white-space:nowrap}',
   '.hrh-lightbox{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,10,12,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}',
   '.hrh-lightbox-inner{position:relative;max-width:min(90vw,580px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(36,36,40,.84),rgba(16,16,18,.96));box-shadow:0 32px 90px rgba(0,0,0,.78)}',
   '.hrh-lightbox-img{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0e;object-fit:contain}',
@@ -270,7 +285,7 @@ export default function HelixRibbonHero({
   cta = { label: 'Kontak', href: '#kontak' },
   showNav = false,
   count,
-  bio = "Karya lintas peran: bisnis D' Alay Café, kepahlawanan hati, coding VS Code, fotografi prewedding, pendakian Merbabu, dan video cinematik.",
+  bio = "Bisnis kopi D' Alay Café, coding VS Code, fotografi prewedding, pendakian gunung, video cinematik, hingga kepahlawanan hati.",
   note = {
     prefix: 'Koleksi lengkap tersedia di Instagram',
     linkLabel: '@immszkyy',
@@ -400,15 +415,15 @@ export default function HelixRibbonHero({
       l1x: 0,
       l2x: 0,
       cols: 3,
-      slot: [] as { x: number; y: number }[],
+      slot: [] as { x: number; y: number; w: number; h: number; imgW: number; imgH: number; row: number; col: number; colsInRow: number }[],
       tw: 0,
       th: 0,
-      pad: 10,
+      pad: 8,
       gridH: 0,
       top: 0,
       bottomGap: 24,
       g: 0,
-      cardAspect: 1.32,
+      cardAspect: 0.84,
     }
 
     const layout = () => {
@@ -515,46 +530,101 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch * 0.65)
       }
 
-      // Closing dark-glass grid expanded across available viewport width so all 6 titles show fully without ellipsis
-      const cols = mobile ? 2 : 3
-      const gx = mobile ? 10 : 22
-      const gy = mobile ? 10 : 20
+      // Full-bleed orientation-matched closing grid: 4+2 balanced bento on desktop, 2×3 on mobile
       const navEl = stage.querySelector('.hrh-nav') as HTMLElement | null
-      const rows = Math.ceil(tiles.length / cols)
-      const capRow = mobile ? 36 : 46
-      L.top = navEl
-        ? navEl.offsetHeight + (mobile ? 12 : 18)
-        : mobile
-          ? 52
-          : 124
-      L.bottomGap = mobile ? (H < 700 ? 78 : 88) : Math.max(24, Math.round(g * 0.85))
-      const availH = Math.max(240, H - L.top - L.bottomGap)
-      const containerW = mobile ? W - 24 : Math.min(1320, W - 56)
-      const cardAspect = mobile ? 0.92 : 1.32
-      L.cardAspect = cardAspect
-      const maxTwByWidth = (containerW - (cols - 1) * gx) / cols
-      const maxCardHByHeight = (availH - (rows - 1) * gy) / rows
-      const maxImgWByHeight =
-        (maxCardHByHeight - pad * 2 - capRow) * cardAspect + pad * 2
+      const cardPad = mobile ? 5 : 8
+      L.pad = cardPad
+      const gx = mobile ? 10 : 16
+      const gy = mobile ? 10 : 16
+      const capRow = mobile ? 36 : 42
 
-      L.cols = cols
-      L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 230 : 426)
-      const imgW = Math.max(80, L.tw - pad * 2)
-      const imgH = imgW / cardAspect
-      L.th = imgH + pad * 2
-      L.gridH = rows * (L.th + capRow) + (rows - 1) * gy
+      if (!mobile && tiles.length === 6) {
+        L.top = navEl ? navEl.offsetHeight + 18 : 112
+        L.bottomGap = 24
+        const availH = Math.max(360, H - L.top - L.bottomGap)
+        const containerW = Math.min(1160, W - 56)
+        const startX = (W - containerW) / 2
+        const rowImgH = Math.max(
+          150,
+          Math.min(312, Math.floor((availH - gy - (cardPad * 2 + capRow) * 2) / 2))
+        )
+        const cardH = rowImgH + cardPad * 2
 
-      const gridWidth = cols * L.tw + (cols - 1) * gx
-      const startX = (W - gridWidth) / 2
-      L.slot = tiles.map((_, i) => ({
-        x: startX + (i % cols) * (L.tw + gx),
-        y: Math.floor(i / cols) * (L.th + capRow + gy),
-      }))
-      cards.forEach((c) => {
+        const buildRow = (indices: number[], rowIdx: number, yPos: number) => {
+          const weights = indices.map((idx) => tiles[idx].aspectWeight ?? 1)
+          const sumW = weights.reduce((a, b) => a + b, 0)
+          const availImgW = containerW - (indices.length - 1) * gx - indices.length * cardPad * 2
+          let cursorX = startX
+          indices.forEach((tileIdx, colIdx) => {
+            const imgW =
+              colIdx === indices.length - 1
+                ? Math.max(80, startX + containerW - cursorX - cardPad * 2)
+                : Math.max(80, Math.round((availImgW * weights[colIdx]) / sumW))
+            const w = imgW + cardPad * 2
+            L.slot[tileIdx] = {
+              x: cursorX,
+              y: yPos,
+              w,
+              h: cardH,
+              imgW,
+              imgH: rowImgH,
+              row: rowIdx,
+              col: colIdx,
+              colsInRow: indices.length,
+            }
+            cursorX += w + gx
+          })
+        }
+
+        L.slot = new Array(tiles.length)
+        buildRow([0, 1, 2, 3], 0, 0)
+        buildRow([4, 5], 1, cardH + capRow + gy)
+        L.cols = 4
+        L.tw = L.slot[0].w
+        L.th = cardH
+        L.gridH = 2 * (cardH + capRow) + gy
+      } else {
+        const cols = mobile ? 2 : 3
+        const rows = Math.ceil(tiles.length / cols)
+        L.top = navEl ? navEl.offsetHeight + (mobile ? 12 : 18) : mobile ? 52 : 112
+        L.bottomGap = mobile ? (H < 700 ? 78 : 88) : Math.max(24, Math.round(g * 0.85))
+        const availH = Math.max(240, H - L.top - L.bottomGap)
+        const containerW = mobile ? W - 24 : Math.min(1160, W - 56)
+        const cardAspect = mobile ? 0.84 : 1.05
+        L.cardAspect = cardAspect
+        const maxTwByWidth = (containerW - (cols - 1) * gx) / cols
+        const maxCardHByHeight = (availH - (rows - 1) * gy) / rows
+        const maxImgWByHeight =
+          (maxCardHByHeight - cardPad * 2 - capRow) * cardAspect + cardPad * 2
+
+        L.cols = cols
+        L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 230 : 380)
+        const imgW = Math.max(80, L.tw - cardPad * 2)
+        const imgH = imgW / cardAspect
+        L.th = imgH + cardPad * 2
+        L.gridH = rows * (L.th + capRow) + (rows - 1) * gy
+
+        const gridWidth = cols * L.tw + (cols - 1) * gx
+        const startX = (W - gridWidth) / 2
+        L.slot = tiles.map((_, i) => ({
+          x: startX + (i % cols) * (L.tw + gx),
+          y: Math.floor(i / cols) * (L.th + capRow + gy),
+          w: L.tw,
+          h: L.th,
+          imgW,
+          imgH,
+          row: Math.floor(i / cols),
+          col: i % cols,
+          colsInRow: cols,
+        }))
+      }
+
+      cards.forEach((c, i) => {
+        const slot = L.slot[i]
         const img = c.firstElementChild as HTMLElement
-        img.style.width = px(imgW)
-        img.style.height = px(imgH)
-        c.style.width = px(L.tw)
+        img.style.width = px(slot.imgW)
+        img.style.height = px(slot.imgH)
+        c.style.width = px(slot.w)
       })
       draw(true)
     }
@@ -679,28 +749,27 @@ export default function HelixRibbonHero({
         const cap = el.lastElementChild as HTMLElement
         if (calm) {
           el.style.opacity = String(t)
+          el.style.width = px(slot.w)
           el.style.transform =
             'translate(' + px(slot.x) + ',' + px(baseY + slot.y) + ')'
-          img.style.width = px(baseImgW)
-          img.style.height = px(baseImgH)
+          img.style.width = px(slot.imgW)
+          img.style.height = px(slot.imgH)
           cap.style.opacity = '1'
           continue
         }
         const k = 1 - t
         const grow = 1 + 0.35 * k
-        const w = L.tw * grow
-        const h = L.th * grow
-        const imgW = Math.max(80, w - L.pad * 2)
-        const imgH = imgW / L.cardAspect
-        const row = Math.floor(i / L.cols)
-        const col = i % L.cols
-        const sx = slot.x - (w - L.tw) / 2
+        const w = slot.w * grow
+        const h = slot.h * grow
+        const imgW = Math.max(80, slot.imgW * grow)
+        const imgH = Math.max(80, slot.imgH * grow)
+        const sx = slot.x - (w - slot.w) / 2
         const sy = baseY + slot.y
         let fromX = sx
         let fromY = sy
-        if (row > 0) fromY = H + h * 0.1
-        else if (col === 0) fromX = -w * 1.05
-        else if (col === L.cols - 1) fromX = W + w * 0.05
+        if (slot.row > 0) fromY = H + h * 0.1
+        else if (slot.col === 0) fromX = -w * 1.05
+        else if (slot.col === slot.colsInRow - 1) fromX = W + w * 0.05
         else fromY = -h * 1.05
         const x = sx + (fromX - sx) * k
         const y = sy + (fromY - sy) * k
@@ -943,11 +1012,6 @@ export default function HelixRibbonHero({
               aria-label={`Lihat detail ${pr.title}`}
             >
               <div className="hrh-card-img">
-                <span
-                  className="hrh-card-bg"
-                  aria-hidden="true"
-                  style={{ backgroundImage: `url(${JSON.stringify(pr.src)})` }}
-                />
                 {pr.videoSrc ? (
                   <>
                     <video
@@ -960,6 +1024,7 @@ export default function HelixRibbonHero({
                       preload="metadata"
                       draggable={false}
                       aria-label={pr.title}
+                      style={{ objectPosition: pr.objectPosition ?? '50% 50%' }}
                     />
                     <span className="hrh-video-badge" aria-hidden="true">
                       ▶ VIDEO
@@ -971,7 +1036,10 @@ export default function HelixRibbonHero({
                     alt={pr.title}
                     width={760}
                     height={991}
-                    style={{ maxWidth: 'none' }}
+                    style={{
+                      maxWidth: 'none',
+                      objectPosition: pr.objectPosition ?? '50% 50%',
+                    }}
                     loading="lazy"
                     decoding="async"
                     draggable={false}

@@ -59,6 +59,8 @@ export interface EliasBook {
   image?: string
   href?: string
   detail?: string
+  objectPosition?: string
+  frameLayout?: 'portrait' | 'square' | 'wide'
 }
 
 export interface EliasLetterNote {
@@ -176,78 +178,90 @@ const DEFAULT_BOOKS: EliasBook[] = [
     subtitle: 'Bisnis Kopi',
     year: 'ED. 01',
     excerpt:
-      "Bisnis kedai kopi D' Alay Café — meracik Fine Robusta Temanggung dengan konsep ikonik 'Satu sruputan, menghapus seluruh harapan.'",
-    detail: "D'Gemati Coffee · F&B Brand Owner",
+      'Bisnis kedai kopi dengan racikan rasa khas dan konsep branding yang santai dan berkarakter.',
+    detail: 'Bisnis Kopi · Brand Owner',
     coverBg: '#1d1d1d',
     coverFg: '#ffffff',
     accent: '#d8d8d8',
     image: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
     href: '#portfolio',
+    objectPosition: '50% 50%',
+    frameLayout: 'portrait',
   },
   {
     title: 'Coding & VS Code',
-    subtitle: 'Web & Development',
+    subtitle: 'VS Code',
     year: 'ED. 02',
     excerpt:
-      'Merangkai baris demi baris kode di VS Code menjadi website interaktif yang hidup—ditemani semangkuk mi hangat tiap debugging.',
-    detail: 'VS Code · Frontend & Interaksi',
+      'Membangun website dan antarmuka interaktif melalui baris kode yang rapi di VS Code.',
+    detail: 'VS Code · Web Development',
     coverBg: '#1a1a1a',
     coverFg: '#ffffff',
     accent: '#d8d8d8',
     image: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
     href: '#portfolio',
+    objectPosition: '50% 52%',
+    frameLayout: 'portrait',
   },
   {
     title: 'Foto Prewedding',
-    subtitle: 'Wedding Capture',
+    subtitle: 'Fotografi',
     year: 'ED. 03',
     excerpt:
-      'Mengarahkan komposisi elegan, simetri latar bunga, dan pencahayaan hangat agar setiap momen prewedding terasa penuh cerita.',
-    detail: 'Photography · Pose & Lighting',
+      'Mengabadikan momen spesial dengan arahan pose, komposisi, dan pencahayaan yang hangat.',
+    detail: 'Fotografi · Pose & Lighting',
     coverBg: '#202020',
     coverFg: '#ffffff',
     accent: '#d8d8d8',
     image: '/assets/aistudio/1798118953114_4d733fef.png',
     href: '#portfolio',
+    objectPosition: '50% 62%',
+    frameLayout: 'portrait',
   },
   {
-    title: 'Gunung Merbabu',
-    subtitle: 'Pendakian +1.520',
+    title: 'Foto Gunung',
+    subtitle: 'Pendakian',
     year: 'ED. 04',
     excerpt:
-      'Menapaki Jalur Pendakian Suwanting Gunung Merbabu—ketangguhan fisik di alam bebas sekaligus kepekaan membidik momen petualangan.',
-    detail: 'TNGM Suwanting · Outdoor & Trail',
+      'Momen pendakian dan eksplorasi alam terbuka yang diabadikan langsung di jalur pegunungan.',
+    detail: 'Pendakian · Alam & Outdoor',
     coverBg: '#1c1c1c',
     coverFg: '#ffffff',
     accent: '#d8d8d8',
     image: '/assets/aistudio/1798119656501_df0f42d0.png',
     href: '#portfolio',
+    objectPosition: '50% 48%',
+    frameLayout: 'portrait',
   },
   {
     title: 'Video Cinematik',
-    subtitle: 'Videografi & Edit',
+    subtitle: 'Videografi',
     year: 'ED. 05',
     excerpt:
-      'Video sinematografi berirama tajam dengan pergerakan kamera mulus, color grading, serta pacing emosional via CapCut & Alight Motion.',
-    detail: '1920×1080 Cinematik · Lihat Video',
+      'Produksi dan penyuntingan video sinematik dengan transisi halus, warna hangat, dan ritme yang pas.',
+    detail: 'Videografi · Editing & Grading',
     coverBg: '#191919',
     coverFg: '#ffffff',
     accent: '#d8d8d8',
     image: './assets/agustusan-thumb.jpg',
     href: '#portfolio',
+    objectPosition: '50% 50%',
+    frameLayout: 'wide',
   },
   {
     title: 'Pahlawan Hati',
     subtitle: 'Agak Alay Bucin',
     year: 'ED. 06',
     excerpt:
-      'Tak perlu terbang pakai kostum biru superhero untuk membuktikan kesetiaan—cukup selalu hadir menjaga hati biar tak terluka lagi.',
-    detail: 'Kepahlawanan Hati · Setia Tanpa Jeda',
+      'Walau tak memakai kostum superhero di dunia nyata, selalu siap hadir menjaga hati dengan tulus.',
+    detail: 'Pahlawan Hati · Setia Tanpa Jeda',
     coverBg: '#222222',
     coverFg: '#ffffff',
     accent: '#d8d8d8',
     image: '/assets/aistudio/1798121248392_924f9e32.png',
     href: '#portfolio',
+    objectPosition: '50% 48%',
+    frameLayout: 'square',
   },
 ]
 const DEFAULT_BOOK_CARD = {
@@ -273,7 +287,7 @@ const DEFAULT_LETTER = {
     },
     {
       date: 'CATATAN KARYA — 02',
-      body: 'Dari sesi foto prewedding, mendaki jalur Merbabu, hingga editing video cinematik di CapCut & Alight Motion—semua digarap totalitas.',
+      body: 'Dari sesi foto prewedding, mendaki gunung, hingga editing video cinematik di CapCut & Alight Motion—semua digarap totalitas.',
       signoff: '— Visual, Kode & Lapangan',
     },
     {
@@ -1196,57 +1210,103 @@ function HardcoverBookCarousel({
             data-open={isOpen ? 'true' : 'false'}
             className="ea-book-cover absolute inset-0 z-10 h-full w-full rounded-[20px] text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
           >
-            {/* Front face — side-by-side editorial folio so portrait/4:3/16:9 media never crops */}
-            <div className="ea-book-face-front absolute inset-0 flex items-stretch gap-3 overflow-hidden rounded-[20px] p-3.5 pl-4 text-white">
-              {/* Subtle metallic spine crease */}
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/55 via-white/10 to-transparent"
-              />
+            {/* Front face — adaptive full-bleed layout per photo orientation (zero blur bars) */}
+            {current.frameLayout === 'wide' ? (
+              <div className="ea-book-face-front absolute inset-0 flex flex-col justify-between gap-2 overflow-hidden rounded-[20px] p-2.5 pl-3.5 text-white">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/55 via-white/10 to-transparent"
+                />
 
-              {/* Left uncropped artwork preview with blurred ambient backdrop */}
-              {current.image && (
-                <div className="relative z-10 w-[124px] shrink-0 self-stretch overflow-hidden rounded-[12px] border border-white/12 bg-[#101012]">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-3 scale-110 bg-cover bg-center blur-md brightness-[0.42] saturate-110"
-                    style={{ backgroundImage: `url("${current.image}")` }}
-                  />
-                  <img
-                    src={current.image}
-                    alt={current.title}
-                    width={124}
-                    height={186}
-                    loading="eager"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    className="relative z-10 h-full w-full object-contain object-center transition-transform duration-500 hover:scale-[1.03]"
-                  />
-                </div>
-              )}
+                {current.image && (
+                  <div className="relative z-10 h-[142px] w-full shrink-0 overflow-hidden rounded-[12px] border border-white/12 bg-[#101012]">
+                    <img
+                      src={current.image}
+                      alt={current.title}
+                      width={290}
+                      height={142}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      style={{ objectPosition: current.objectPosition ?? '50% 50%' }}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
 
-              {/* Right editorial metadata stack */}
-              <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between py-0.5">
-                <div className="flex flex-col gap-1">
-                  <span className="ea-mono text-[10px] tracking-[0.1em] uppercase text-[#a8a8a8]">
-                    {current.year}
-                  </span>
-                  <span className="ea-mono text-[10px] leading-[1.3] tracking-[0.06em] uppercase text-white/85">
-                    {current.subtitle}
-                  </span>
-                </div>
-
-                <span className="ea-display text-[17px] font-bold leading-[1.15] tracking-[-0.02em] text-white">
-                  {current.title}
-                </span>
-
-                <div className="flex items-center justify-end border-t border-white/10 pt-2">
-                  <span className="ea-mono text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4] whitespace-nowrap">
+                <div className="relative z-10 flex min-w-0 items-end justify-between gap-2 px-1 pb-0.5">
+                  <div className="flex min-w-0 flex-col gap-0.5">
+                    <span className="ea-mono text-[9.5px] tracking-[0.1em] uppercase text-[#a8a8a8]">
+                      {current.year} · {current.subtitle}
+                    </span>
+                    <span className="ea-display text-[16.5px] font-bold leading-tight tracking-[-0.02em] text-white">
+                      {current.title}
+                    </span>
+                  </div>
+                  <span className="ea-mono shrink-0 text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4] whitespace-nowrap">
                     Buka ↗
                   </span>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div
+                className={`ea-book-face-front absolute inset-0 flex items-stretch overflow-hidden rounded-[20px] text-white ${
+                  current.frameLayout === 'square'
+                    ? 'gap-2.5 p-3 pl-3.5'
+                    : 'gap-3 p-3.5 pl-4'
+                }`}
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/55 via-white/10 to-transparent"
+                />
+
+                {current.image && (
+                  <div
+                    className={`relative z-10 shrink-0 self-stretch overflow-hidden rounded-[12px] border border-white/12 bg-[#101012] ${
+                      current.frameLayout === 'square' ? 'w-[178px]' : 'w-[128px]'
+                    }`}
+                  >
+                    <img
+                      src={current.image}
+                      alt={current.title}
+                      width={current.frameLayout === 'square' ? 178 : 128}
+                      height={190}
+                      loading="eager"
+                      decoding="async"
+                      referrerPolicy="no-referrer"
+                      style={{ objectPosition: current.objectPosition ?? '50% 50%' }}
+                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                    />
+                  </div>
+                )}
+
+                <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                  <div className="flex flex-col gap-1">
+                    <span className="ea-mono text-[10px] tracking-[0.1em] uppercase text-[#a8a8a8]">
+                      {current.year}
+                    </span>
+                    <span className="ea-mono text-[9px] leading-[1.3] tracking-[0.06em] uppercase text-white/85">
+                      {current.subtitle}
+                    </span>
+                  </div>
+
+                  <span
+                    className={`ea-display font-bold leading-[1.15] tracking-[-0.02em] text-white ${
+                      current.frameLayout === 'square' ? 'text-[15px]' : 'text-[17px]'
+                    }`}
+                  >
+                    {current.title}
+                  </span>
+
+                  <div className="flex items-center justify-end border-t border-white/10 pt-2">
+                    <span className="ea-mono text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4] whitespace-nowrap">
+                      Buka ↗
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Inner cover back face */}
             <div className="ea-book-face-back absolute inset-0 flex flex-col justify-between rounded-[20px] p-4 text-white shadow-inner">

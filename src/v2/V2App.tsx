@@ -544,7 +544,7 @@ export function V2App() {
                 Bukan sekadar rapi<span className="v2-brand-dot">.</span>
               </h2>
               <p className="v2-deck-sub">
-                Mulai dari kedai kopi D&apos; Alay Café, kode VS Code, foto prewedding &amp; pendakian Merbabu, video cinematik, hingga kepahlawanan hati.
+                Mulai dari kedai kopi D&apos; Alay Café, kode VS Code, foto prewedding &amp; pendakian gunung, video cinematik, hingga kepahlawanan hati.
               </p>
             </div>
           </div>

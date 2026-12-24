@@ -81,7 +81,7 @@ export const WORKS_DATA: V2WorkItem[] = [
     category: 'Bisnis Kopi',
     tag: 'Coffee Business',
     description:
-      "Bisnis kedai kopi milik sendiri, D' Alay Café — racikan Fine Robusta Temanggung dengan identitas kemasan bertagline ikonik 'Satu sruputan, menghapus seluruh harapan.'",
+      'Bisnis kedai kopi dengan racikan rasa khas dan konsep branding yang santai dan berkarakter.',
     width: 896,
     height: 1600,
   },
@@ -92,7 +92,7 @@ export const WORKS_DATA: V2WorkItem[] = [
     category: 'VS Code',
     tag: 'Web Dev',
     description:
-      'Merangkai baris demi baris kode di VS Code hingga menjadi web hidup dan responsif—ditemani semangkuk mi hangat tiap debugging malam.',
+      'Membangun website dan antarmuka interaktif melalui baris kode yang rapi di VS Code.',
     width: 1200,
     height: 1600,
   },
@@ -103,18 +103,18 @@ export const WORKS_DATA: V2WorkItem[] = [
     category: 'Fotografi',
     tag: 'Prewedding',
     description:
-      'Kemampuan mengarahkan pose, komposisi latar bunga, serta pencahayaan hangat untuk mengabadikan momen prewedding yang manis dan berkelas.',
+      'Mengabadikan momen spesial dengan arahan pose, komposisi, dan pencahayaan yang hangat.',
     width: 1200,
     height: 1600,
   },
   {
     id: 'gunung-merbabu',
     src: '/assets/aistudio/1798119656501_df0f42d0.png',
-    title: 'Gunung Merbabu +1.520',
+    title: 'Foto Gunung',
     category: 'Pendakian',
     tag: 'Outdoor',
     description:
-      'Menaklukkan Jalur Pendakian Suwanting Gunung Merbabu—membuktikan ketangguhan pendakian sekaligus ketajaman membidik momen di alam terbuka.',
+      'Momen pendakian dan eksplorasi alam terbuka yang diabadikan langsung di jalur pegunungan.',
     width: 900,
     height: 1600,
   },
@@ -126,7 +126,7 @@ export const WORKS_DATA: V2WorkItem[] = [
     category: 'Videografi',
     tag: 'Cinematik',
     description:
-      'Hasil karya videographer profesional—pergerakan kamera halus, color grading cinematik, serta pacing dinamis dari CapCut & Alight Motion.',
+      'Produksi dan penyuntingan video sinematik dengan transisi halus, warna hangat, dan ritme yang pas.',
     width: 1920,
     height: 1080,
   },
@@ -137,7 +137,7 @@ export const WORKS_DATA: V2WorkItem[] = [
     category: 'Pahlawan Hati',
     tag: 'Agak Alay Bucin',
     description:
-      'Meskipun tak benar-benar terbang mengenakan kostum biru superhero, pemilik web ini siap jadi pahlawan hati paling setia—agak alay dan bucin sedikit tidak masalah, yang penting tulus menjaga.',
+      'Walau tak memakai kostum superhero di dunia nyata, selalu siap hadir menjaga hati dengan tulus.',
     width: 1200,
     height: 1080,
   },
@@ -244,7 +244,7 @@ export const HERO_CATEGORY_CARDS: V2HeroCardItem[] = [
     countText: `${WORKS_DATA.filter((w) => w.category === 'VS Code' || w.category === 'Fotografi' || w.category === 'Pendakian').length} karya`,
     href: '#karya',
     filterTarget: 'Semua',
-    note: 'Coding, prewedding & Merbabu',
+    note: 'Coding, prewedding & gunung',
   },
   {
     index: '03',
