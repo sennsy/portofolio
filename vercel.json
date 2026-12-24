@@ -22,6 +22,30 @@
     {
       "source": "/v2/:path((?!assets/).*)",
       "destination": "/v2/index.html"
+    },
+    {
+      "source": "/v3",
+      "destination": "/v3/index.html"
+    },
+    {
+      "source": "/v3/",
+      "destination": "/v3/index.html"
+    },
+    {
+      "source": "/v3/:path((?!assets/).*)",
+      "destination": "/v3/index.html"
+    },
+    {
+      "source": "/v4",
+      "destination": "/v4/index.html"
+    },
+    {
+      "source": "/v4/",
+      "destination": "/v4/index.html"
+    },
+    {
+      "source": "/v4/:path((?!assets/|landing-pages/).*)",
+      "destination": "/v4/index.html"
     }
   ]
 }

@@ -4,12 +4,14 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 
+const rootDir = import.meta.dirname;
+
 function copyStaticAssets() {
   return {
     name: 'copy-static-assets',
     closeBundle() {
-      const srcDir = path.resolve(__dirname, 'assets');
-      const outDir = path.resolve(__dirname, 'dist', 'assets');
+      const srcDir = path.resolve(rootDir, 'assets');
+      const outDir = path.resolve(rootDir, 'dist', 'assets');
       if (!fs.existsSync(srcDir)) return;
       fs.mkdirSync(outDir, { recursive: true });
       for (const entry of fs.readdirSync(srcDir)) {
@@ -29,18 +31,26 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     allowedHosts: true,
+    watch: {
+      ignored: ['**/.aistudio/**', '**/.agents/**', '**/unslop-story/**', '**/dist/**'],
+    },
+  },
+  optimizeDeps: {
+    entries: ['index.html', 'v2/index.html', 'v4/index.html'],
   },
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, '.'),
+      '@': path.resolve(rootDir, '.'),
     },
   },
   build: {
     assetsInlineLimit: 4096,
     rollupOptions: {
       input: {
-        main: path.resolve(__dirname, 'index.html'),
-        v2: path.resolve(__dirname, 'v2/index.html'),
+        main: path.resolve(rootDir, 'index.html'),
+        v2: path.resolve(rootDir, 'v2/index.html'),
+        v3: path.resolve(rootDir, 'v3/index.html'),
+        v4: path.resolve(rootDir, 'v4/index.html'),
       },
     },
   },

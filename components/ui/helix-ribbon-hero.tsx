@@ -1,12 +1,13 @@
 'use client'
 
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 
 /**
- * HelixRibbonHero — disesuaikan penuh dengan identitas visual Immszkyy:
- * kanvas transparan menyatu dengan #121215 + aurora glow, tipografi Poppins 800
- * solid + outline, metadata IBM Plex Mono, emblem metallic dark-glass, dan
- * kartu karya dark-glass dengan pratinjau lightbox interaktif.
+ * HelixRibbonHero — konsep Night Art Gallery pada tampilan akhir portofolio:
+ * mempertahankan transisi scroll helix 3D yang kompatibel dengan V4PageSnap,
+ * lalu mendarat di layout pameran asimetris bergaris tipis 1px dengan panel
+ * editorial kiri, tombol putih tajam, dan 6 ruang karya full-bleed berplakat gelap.
  */
 
 export type HelixProject = {
@@ -38,7 +39,7 @@ export interface HelixRibbonHeroProps {
   /** Emblem or studio preview shown beside line 1. */
   portrait?: string
   portraitAlt?: string
-  /** Up to twelve ride the ribbon; the first six fill the closing grid. */
+  /** Up to twelve ride the ribbon; the first six fill the closing gallery. */
   projects?: HelixProject[]
   brand?: string
   links?: { label: string; href: string }[]
@@ -64,11 +65,11 @@ const DEFAULT_PROJECTS: HelixProject[] = [
   {
     src: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
     title: "D' Alay Café",
-    category: 'Bisnis Kopi',
+    category: 'Bisnis kopi',
     description:
       'Bisnis kedai kopi dengan racikan rasa khas dan konsep branding yang santai dan berkarakter.',
-    objectPosition: '50% 50%',
-    aspectWeight: 0.64,
+    objectPosition: '50% 48%',
+    aspectWeight: 0.56,
   },
   {
     src: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
@@ -76,8 +77,8 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     category: 'VS Code',
     description:
       'Membangun website dan antarmuka interaktif melalui baris kode yang rapi di VS Code.',
-    objectPosition: '50% 52%',
-    aspectWeight: 0.78,
+    objectPosition: '52% 46%',
+    aspectWeight: 0.75,
   },
   {
     src: '/assets/aistudio/1798118953114_4d733fef.png',
@@ -85,8 +86,8 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     category: 'Fotografi',
     description:
       'Mengabadikan momen spesial dengan arahan pose, komposisi, dan pencahayaan yang hangat.',
-    objectPosition: '50% 62%',
-    aspectWeight: 0.78,
+    objectPosition: '50% 58%',
+    aspectWeight: 0.75,
   },
   {
     src: '/assets/aistudio/1798119656501_df0f42d0.png',
@@ -94,8 +95,8 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     category: 'Pendakian',
     description:
       'Momen pendakian dan eksplorasi alam terbuka yang diabadikan langsung di jalur pegunungan.',
-    objectPosition: '50% 48%',
-    aspectWeight: 0.64,
+    objectPosition: '52% 44%',
+    aspectWeight: 0.56,
   },
   {
     src: './assets/agustusan-thumb.jpg',
@@ -113,8 +114,8 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     category: 'Pahlawan Hati',
     description:
       'Walau tak memakai kostum superhero di dunia nyata, selalu siap hadir menjaga hati dengan tulus.',
-    objectPosition: '50% 48%',
-    aspectWeight: 1.15,
+    objectPosition: '50% 45%',
+    aspectWeight: 1.11,
   },
 ]
 
@@ -139,8 +140,8 @@ export const PHASE = {
   bio: [0, 0.08],
   split: [0.06, 0.34],
   helix: [0.02, 0.6],
-  grid: [0.52, 0.64],
-  gridStagger: 0.024,
+  grid: [0.52, 0.66],
+  gridStagger: 0.02,
   gridScroll: [0.8, 1],
   /** reduced motion: fades in place instead */
   calmOut: [0.04, 0.2],
@@ -225,41 +226,90 @@ const CSS = [
   '.hrh-note a:hover{border-color:#ededed;opacity:.85}',
   '.hrh-hint{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:400;letter-spacing:.02em;line-height:1;white-space:nowrap;color:#85858b}',
   '.hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;color:#85858b}',
-  '.hrh-grid-head{position:absolute;left:max(28px,calc(50% - 580px));right:max(28px,calc(50% - 580px));top:clamp(72px,8vh,88px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;opacity:0}',
-  '.hrh-grid-head[data-active=true]{pointer-events:auto}',
-  '.hrh-grid-title{display:flex;align-items:center;gap:12px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:400;letter-spacing:.02em;color:#85858b}',
-  '.hrh-grid-title strong{color:#ededed;font-weight:500}',
-  '.hrh-grid-ig{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;letter-spacing:.01em;color:#a1a1a6;text-decoration:none;padding:8px 16px;border-radius:8px;border:1px solid rgba(237,237,237,.1);background:#19191b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .16s ease,color .16s ease}',
-  '.hrh-grid-ig:hover{color:#ededed;border-color:rgba(237,237,237,.28)}',
-  '.hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}',
-  '.hrh-card{position:absolute;left:0;top:0;opacity:0;padding:8px;box-sizing:border-box;border-radius:16px;border:1px solid rgba(237,237,237,.08);background:#19191b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:inherit;text-align:left;font:inherit;transition:border-color .18s ease,background-color .18s ease}',
-  '.hrh-card[data-clickable=true]{pointer-events:auto;cursor:pointer}',
-  '.hrh-card[data-clickable=true]:hover{border-color:rgba(237,237,237,.24);background:#1e1e21}',
-  '.hrh-card:focus-visible{outline:2px solid var(--hrh-fg);outline-offset:4px}',
-  '.hrh-card-img{position:relative;overflow:hidden;background:#0f0f10;border-radius:8px;border:1px solid rgba(237,237,237,.08)}',
-  '.hrh-card-img img,.hrh-card-img video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;transition:transform .36s cubic-bezier(.22,1,.36,1)}',
-  '.hrh-card[data-clickable=true]:hover .hrh-card-img img,.hrh-card[data-clickable=true]:hover .hrh-card-img video{transform:scale(1.02)}',
-  '.hrh-video-badge{position:absolute;top:8px;right:8px;z-index:2;padding:4px 8px;border-radius:6px;background:rgba(15,15,16,.84);border:1px solid rgba(237,237,237,.16);color:#ededed;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;font-weight:500;letter-spacing:.02em;pointer-events:none}',
-  '.hrh-cap{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 4px 2px;line-height:1.2}',
-  '.hrh-cap-title{font-family:"Poppins",sans-serif;font-size:14px;font-weight:500;letter-spacing:0;color:#ededed;width:100%}',
-  '.hrh-cap-idx{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.01em;color:#85858b;white-space:nowrap}',
-  '.hrh-lightbox{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(15,15,16,.9);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}',
-  '.hrh-lightbox-inner{position:relative;max-width:min(90vw,580px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;border-radius:16px;border:1px solid rgba(237,237,237,.1);background:#19191b;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}',
-  '.hrh-lightbox-img{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:8px;border:1px solid rgba(237,237,237,.08);background:#0f0f10;object-fit:contain}',
-  '.hrh-lightbox-meta{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:0 4px}',
-  '.hrh-lightbox-title{font-family:"Poppins",sans-serif;font-size:16px;font-weight:500;color:#ededed}',
+
+  /* =========================================================
+     NIGHT ART GALLERY CLOSING LAYOUT (6 asymmetric rooms)
+     ========================================================= */
+  '.hrh-gallery{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:clamp(300px,28vw,408px) minmax(0,1fr);background:#09090b;border-top:1px solid rgba(255,255,255,.09);padding-top:92px;pointer-events:none;opacity:0;will-change:opacity,transform}',
+  '.hrh-gallery[data-active=true]{pointer-events:auto}',
+  '.hrh-gallery::before{content:"";position:absolute;left:0;right:0;top:92px;height:1px;background:rgba(255,255,255,.09);z-index:4;pointer-events:none}',
+
+  /* Left editorial panel anchored at bottom (mirrors Night Gallery reference) */
+  '.hrh-ng-side{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,3.2vw,44px) clamp(24px,2.8vw,38px) clamp(28px,3.4vw,42px);background:#09090b;border-right:1px solid rgba(255,255,255,.1);z-index:2;min-width:0}',
+  '.hrh-ng-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#85858b;font-variant-numeric:tabular-nums}',
+  '.hrh-ng-eyebrow button{appearance:none;background:none;border:0;padding:0;font:inherit;color:#ededed;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(237,237,237,.35);transition:text-decoration-color .16s ease}',
+  '.hrh-ng-eyebrow button:hover{text-decoration-color:#ffffff}',
+  '.hrh-ng-title{margin:0 0 16px;font-family:"Poppins",sans-serif;font-size:clamp(34px,3.6vw,54px);line-height:.96;letter-spacing:-0.035em;color:#ffffff}',
+  '.hrh-ng-title-light{display:block;font-weight:300;color:#ededed}',
+  '.hrh-ng-title-bold{display:block;font-weight:800;color:#ffffff}',
+  '.hrh-ng-desc{margin:0 0 24px;font-family:"Poppins",sans-serif;font-size:13px;font-weight:400;line-height:1.58;color:#9b9ba1;max-width:34ch}',
+  '.hrh-ng-cta{display:flex;align-items:center;justify-content:center;width:100%;height:48px;padding:0 20px;border:0;border-radius:0;background:#ffffff;color:#09090b;text-decoration:none;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;transition:background-color .18s ease,color .18s ease,transform .18s ease;cursor:pointer}',
+  '.hrh-ng-cta:hover{background:#e4e4e7}',
+  '.hrh-ng-cta:active{transform:scale(.99)}',
+  '.hrh-ng-cta:focus-visible{outline:2px solid #ffffff;outline-offset:3px}',
+  '.hrh-ng-ig{margin-top:14px;display:inline-flex;align-items:center;gap:6px;width:fit-content;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.04em;color:#85858b;text-decoration:none;transition:color .16s ease}',
+  '.hrh-ng-ig:hover{color:#ffffff}',
+
+  /* Right 6-room asymmetric hairline mosaic */
+  '.hrh-ng-mosaic{position:relative;display:grid;grid-template-columns:30.5% minmax(0,1fr);gap:1px;background:rgba(255,255,255,.11);height:100%;min-height:0;min-width:0;overflow:hidden}',
+  '.hrh-ng-right{display:grid;grid-template-rows:54% minmax(0,1fr);gap:1px;background:rgba(255,255,255,.11);min-height:0;min-width:0;height:100%}',
+  '.hrh-ng-row-top{display:grid;grid-template-columns:1.18fr 1.18fr 0.92fr;gap:1px;background:rgba(255,255,255,.11);min-height:0;min-width:0}',
+  '.hrh-ng-row-bot{display:grid;grid-template-columns:1.09fr 1fr;gap:1px;background:rgba(255,255,255,.11);min-height:0;min-width:0}',
+
+  /* Individual sharp-cornered full-bleed exhibition room */
+  '.hrh-card.hrh-room{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:#111114;color:#ffffff;text-align:left;font:inherit;overflow:hidden;cursor:pointer;pointer-events:inherit;transition:filter .25s ease}',
+  '.hrh-card.hrh-room:focus-visible{outline:2px solid #ffffff;outline-offset:-2px;z-index:4}',
+  '.hrh-room-media{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#0e0e11}',
+  '.hrh-room-media img,.hrh-room-media video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1),filter .4s ease;filter:brightness(.9)}',
+  '.hrh-room:hover .hrh-room-media img,.hrh-room:hover .hrh-room-media video,.hrh-room[data-focused=true] .hrh-room-media img,.hrh-room[data-focused=true] .hrh-room-media video{transform:scale(1.035);filter:brightness(1)}',
+  '.hrh-room::after{content:"";position:absolute;inset:0;border:1px solid transparent;pointer-events:none;z-index:3;transition:border-color .2s ease}',
+  '.hrh-room[data-focused=true]::after{border-color:rgba(255,255,255,.88)}',
+  '.hrh-room:hover::after{border-color:rgba(255,255,255,.42)}',
+
+  /* Subtle dark gradient only on bottom-left corner to ground plaque smoothly */
+  '.hrh-room-shade{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(to top,rgba(8,8,10,.68) 0%,rgba(8,8,10,.12) 28%,transparent 52%)}',
+
+  /* Sharp bottom-left museum plaque (Amber Hall / The Red Room style) */
+  '.hrh-room-plaque{position:absolute;left:0;bottom:0;z-index:2;max-width:calc(100% - 12px);padding:12px 18px 12px 16px;background:rgba(9,9,11,.94);border-top:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08);transition:background-color .2s ease}',
+  '.hrh-room:hover .hrh-room-plaque,.hrh-room[data-focused=true] .hrh-room-plaque{background:#09090b}',
+  '.hrh-room-title{display:block;font-family:"Poppins",sans-serif;font-size:clamp(13.5px,1.1vw,16.5px);font-weight:700;line-height:1.18;letter-spacing:-0.015em;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.hrh-room-sub{display:block;margin-top:3px;font-family:"Poppins",sans-serif;font-size:11.5px;font-weight:400;line-height:1.25;color:#a1a1a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+
+  /* Sharp video indicator top-right (zero pill clutter) */
+  '.hrh-video-badge{position:absolute;top:12px;right:12px;z-index:2;padding:4px 8px;border-radius:0;background:rgba(9,9,11,.88);border:1px solid rgba(255,255,255,.22);color:#ffffff;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}',
+
+  /* Floating circular < and > arrows (exact placement of Night Gallery reference, clear of Ruang label) */
+  '.hrh-ng-arrow{position:absolute;top:clamp(190px,34%,320px);transform:translateY(-50%);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(9,9,11,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ffffff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease}',
+  '.hrh-ng-arrow:hover{background:#ffffff;border-color:#ffffff;color:#09090b}',
+  '.hrh-ng-arrow:focus-visible{outline:2px solid #ffffff;outline-offset:3px}',
+  '.hrh-ng-arrow-prev{left:clamp(24px,2.8vw,38px)}',
+  '.hrh-ng-arrow-next{right:20px}',
+
+  /* Sharp architectural Lightbox */
+  '.hrh-lightbox{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,9,11,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}',
+  '.hrh-lightbox-inner{position:relative;max-width:min(92vw,720px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;border-radius:0;border:1px solid rgba(255,255,255,.16);background:#0d0d10}',
+  '.hrh-lightbox-img{max-width:100%;max-height:66vh;width:auto;height:auto;border-radius:0;border:1px solid rgba(255,255,255,.08);background:#09090b;object-fit:contain}',
+  '.hrh-lightbox-meta{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:0 2px}',
+  '.hrh-lightbox-title{font-family:"Poppins",sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#ffffff}',
   '.hrh-lightbox-desc{margin:4px 0 0;font-family:"Poppins",sans-serif;font-size:13px;line-height:1.5;color:#a1a1a6}',
-  '.hrh-lightbox-cat{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;letter-spacing:.01em;color:#85858b}',
+  '.hrh-lightbox-cat{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#85858b;font-variant-numeric:tabular-nums}',
   '.hrh-lightbox-nav{display:flex;align-items:center;gap:8px;flex-shrink:0}',
-  '.hrh-lightbox-btn{width:36px;height:36px;border-radius:8px;border:1px solid rgba(237,237,237,.12);background:#232325;color:#ededed;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s ease,border-color .16s ease}',
-  '.hrh-lightbox-btn:hover{background:#ededed;color:#141415;border-color:#ededed}',
-  '.hrh-lightbox-close{position:fixed;top:20px;right:24px;width:40px;height:40px;border-radius:8px;border:1px solid rgba(237,237,237,.16);background:#19191b;color:#ededed;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
-  '.hrh-lightbox-close:hover{background:#232325}',
+  '.hrh-lightbox-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:transparent;color:#ffffff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s ease,color .16s ease,border-color .16s ease}',
+  '.hrh-lightbox-btn:hover{background:#ffffff;color:#09090b;border-color:#ffffff}',
+  '.hrh-lightbox-close{position:fixed;top:20px;right:24px;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.24);background:rgba(9,9,11,.8);color:#ffffff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .16s ease,color .16s ease}',
+  '.hrh-lightbox-close:hover{background:#ffffff;color:#09090b}',
+
   '@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}',
   '@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
   '@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:80px}.hrh-foot{left:24px;right:24px;bottom:24px;flex-direction:column;align-items:flex-start;gap:12px}.hrh-grid-head{left:16px;right:16px;top:16px}.hrh-grid-title{font-size:12px;gap:8px}.hrh-grid-ig{display:none}.hrh-card{padding:8px;border-radius:12px}.hrh-card-img{border-radius:6px}.hrh-video-badge{top:6px;right:6px;font-size:10px;padding:2px 6px}.hrh-cap{padding:6px 2px 2px;gap:2px}.hrh-cap-title{font-size:12px;line-height:1.2}.hrh-cap-idx{font-size:11px}.hrh-lightbox-desc{font-size:12px}}',
-  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-img img,.hrh-card-img video{transition:none}}',
+
+  /* Tablet tweak (720-1023px) */
+  '@media (max-width:1023px) and (min-width:720px){.hrh-gallery{grid-template-columns:270px minmax(0,1fr);padding-top:88px}.hrh-gallery::before{top:88px}.hrh-ng-mosaic{grid-template-columns:34% minmax(0,1fr)}.hrh-ng-row-top{grid-template-columns:1fr 1fr 1fr}.hrh-room-plaque{padding:9px 12px}.hrh-room-title{font-size:12.5px}.hrh-room-sub{font-size:10.5px}}',
+
+  /* Mobile (<720px): clean vertical Night Gallery (header + 2×3 sharp rooms) */
+  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:80px}.hrh-foot{left:24px;right:24px;bottom:24px;flex-direction:column;align-items:flex-start;gap:12px}.hrh-gallery{display:flex;flex-direction:column;padding-top:58px;border-top:0}.hrh-gallery::before{top:58px}.hrh-ng-side{padding:14px 16px 12px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1);justify-content:flex-start}.hrh-ng-eyebrow{margin-bottom:6px;font-size:10px}.hrh-ng-title{font-size:24px;line-height:1.08;margin-bottom:8px}.hrh-ng-title-light,.hrh-ng-title-bold{display:inline}.hrh-ng-title-light::after,.hrh-ng-title-bold::after{content:" "}.hrh-ng-desc{display:none}.hrh-ng-cta{height:38px;font-size:10.5px;letter-spacing:.14em}.hrh-ng-ig{display:none}.hrh-ng-mosaic{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;padding-bottom:42px;background:#09090b}.hrh-ng-right,.hrh-ng-row-top,.hrh-ng-row-bot{display:contents}.hrh-room-plaque{padding:7px 9px;max-width:100%}.hrh-room-title{font-size:11.5px}.hrh-room-sub{font-size:9.5px;margin-top:1px}.hrh-video-badge{top:6px;right:6px;font-size:9px;padding:2px 5px}.hrh-ng-arrow{display:none}.hrh-lightbox-desc{font-size:12px}}',
+
+  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-room-media img,.hrh-room-media video{transition:none}}',
 ].join('\n')
 
 const px = (v: number) => v.toFixed(2) + 'px'
@@ -308,8 +358,7 @@ export default function HelixRibbonHero({
   const portRef = React.useRef<HTMLDivElement | null>(null)
   const countRef = React.useRef<HTMLDivElement | null>(null)
   const footRef = React.useRef<HTMLDivElement | null>(null)
-  const gridRef = React.useRef<HTMLDivElement | null>(null)
-  const gridHeadRef = React.useRef<HTMLDivElement | null>(null)
+  const galleryRef = React.useRef<HTMLDivElement | null>(null)
   const eyebrowRef = React.useRef<HTMLDivElement | null>(null)
 
   const ribbon = React.useMemo(() => {
@@ -326,6 +375,7 @@ export default function HelixRibbonHero({
   const [ready, setReady] = React.useState(false)
   const [reduced, setReduced] = React.useState(false)
   const [lightboxIdx, setLightboxIdx] = React.useState<number | null>(null)
+  const [focusedIdx, setFocusedIdx] = React.useState<number>(0)
 
   React.useEffect(() => {
     setReduced(prefersReduced())
@@ -335,6 +385,8 @@ export default function HelixRibbonHero({
     const t = window.setTimeout(go, 1800)
     if (fonts) {
       Promise.all([
+        fonts.load('300 40px Poppins'),
+        fonts.load('700 18px Poppins'),
         fonts.load('800 100px Poppins'),
         fonts.load("500 12px 'IBM Plex Mono'"),
       ])
@@ -378,8 +430,7 @@ export default function HelixRibbonHero({
     const port = portRef.current
     const countEl = countRef.current
     const foot = footRef.current
-    const grid = gridRef.current
-    const gridHead = gridHeadRef.current
+    const gallery = galleryRef.current
     const eyebrowEl = eyebrowRef.current
     if (
       !ready ||
@@ -392,13 +443,12 @@ export default function HelixRibbonHero({
       !l2 ||
       !countEl ||
       !foot ||
-      !grid
+      !gallery
     ) {
       return
     }
 
     const slices = Array.from(screw.children) as HTMLDivElement[]
-    const cards = Array.from(grid.children) as HTMLElement[]
     const n = ribbon.length
     const S = HELIX.slices
 
@@ -414,16 +464,6 @@ export default function HelixRibbonHero({
       zHead: 0,
       l1x: 0,
       l2x: 0,
-      cols: 3,
-      slot: [] as { x: number; y: number; w: number; h: number; imgW: number; imgH: number; row: number; col: number; colsInRow: number }[],
-      tw: 0,
-      th: 0,
-      pad: 8,
-      gridH: 0,
-      top: 0,
-      bottomGap: 24,
-      g: 0,
-      cardAspect: 0.84,
     }
 
     const layout = () => {
@@ -433,10 +473,6 @@ export default function HelixRibbonHero({
       L.W = W
       L.H = H
       const mobile = W < 720
-      const g = mobile ? 14 : Math.max(24, Math.min(44, Math.round(W * 0.03)))
-      L.g = g
-      const pad = mobile ? 5 : 10
-      L.pad = pad
 
       // 3D helix sized cleanly for vertical design posters (0.8 aspect)
       const U = Math.max(Math.min(W, H * 1.5), H * 0.6)
@@ -529,103 +565,6 @@ export default function HelixRibbonHero({
         countEl.style.left = px(W / 2 + left)
         countEl.style.top = px(H / 2 + baseline2 - ch * 0.65)
       }
-
-      // Full-bleed orientation-matched closing grid: 4+2 balanced bento on desktop, 2×3 on mobile
-      const navEl = stage.querySelector('.hrh-nav') as HTMLElement | null
-      const cardPad = mobile ? 5 : 8
-      L.pad = cardPad
-      const gx = mobile ? 10 : 16
-      const gy = mobile ? 10 : 16
-      const capRow = mobile ? 36 : 42
-
-      if (!mobile && tiles.length === 6) {
-        L.top = navEl ? navEl.offsetHeight + 18 : 112
-        L.bottomGap = 24
-        const availH = Math.max(360, H - L.top - L.bottomGap)
-        const containerW = Math.min(1160, W - 56)
-        const startX = (W - containerW) / 2
-        const rowImgH = Math.max(
-          150,
-          Math.min(312, Math.floor((availH - gy - (cardPad * 2 + capRow) * 2) / 2))
-        )
-        const cardH = rowImgH + cardPad * 2
-
-        const buildRow = (indices: number[], rowIdx: number, yPos: number) => {
-          const weights = indices.map((idx) => tiles[idx].aspectWeight ?? 1)
-          const sumW = weights.reduce((a, b) => a + b, 0)
-          const availImgW = containerW - (indices.length - 1) * gx - indices.length * cardPad * 2
-          let cursorX = startX
-          indices.forEach((tileIdx, colIdx) => {
-            const imgW =
-              colIdx === indices.length - 1
-                ? Math.max(80, startX + containerW - cursorX - cardPad * 2)
-                : Math.max(80, Math.round((availImgW * weights[colIdx]) / sumW))
-            const w = imgW + cardPad * 2
-            L.slot[tileIdx] = {
-              x: cursorX,
-              y: yPos,
-              w,
-              h: cardH,
-              imgW,
-              imgH: rowImgH,
-              row: rowIdx,
-              col: colIdx,
-              colsInRow: indices.length,
-            }
-            cursorX += w + gx
-          })
-        }
-
-        L.slot = new Array(tiles.length)
-        buildRow([0, 1, 2, 3], 0, 0)
-        buildRow([4, 5], 1, cardH + capRow + gy)
-        L.cols = 4
-        L.tw = L.slot[0].w
-        L.th = cardH
-        L.gridH = 2 * (cardH + capRow) + gy
-      } else {
-        const cols = mobile ? 2 : 3
-        const rows = Math.ceil(tiles.length / cols)
-        L.top = navEl ? navEl.offsetHeight + (mobile ? 12 : 18) : mobile ? 52 : 112
-        L.bottomGap = mobile ? (H < 700 ? 78 : 88) : Math.max(24, Math.round(g * 0.85))
-        const availH = Math.max(240, H - L.top - L.bottomGap)
-        const containerW = mobile ? W - 24 : Math.min(1160, W - 56)
-        const cardAspect = mobile ? 0.84 : 1.05
-        L.cardAspect = cardAspect
-        const maxTwByWidth = (containerW - (cols - 1) * gx) / cols
-        const maxCardHByHeight = (availH - (rows - 1) * gy) / rows
-        const maxImgWByHeight =
-          (maxCardHByHeight - cardPad * 2 - capRow) * cardAspect + cardPad * 2
-
-        L.cols = cols
-        L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 230 : 380)
-        const imgW = Math.max(80, L.tw - cardPad * 2)
-        const imgH = imgW / cardAspect
-        L.th = imgH + cardPad * 2
-        L.gridH = rows * (L.th + capRow) + (rows - 1) * gy
-
-        const gridWidth = cols * L.tw + (cols - 1) * gx
-        const startX = (W - gridWidth) / 2
-        L.slot = tiles.map((_, i) => ({
-          x: startX + (i % cols) * (L.tw + gx),
-          y: Math.floor(i / cols) * (L.th + capRow + gy),
-          w: L.tw,
-          h: L.th,
-          imgW,
-          imgH,
-          row: Math.floor(i / cols),
-          col: i % cols,
-          colsInRow: cols,
-        }))
-      }
-
-      cards.forEach((c, i) => {
-        const slot = L.slot[i]
-        const img = c.firstElementChild as HTMLElement
-        img.style.width = px(slot.imgW)
-        img.style.height = px(slot.imgH)
-        c.style.width = px(slot.w)
-      })
       draw(true)
     }
 
@@ -713,83 +652,15 @@ export default function HelixRibbonHero({
         }
       }
 
-      // Closing grid header fade-in
-      const headT = calm
+      // Closing Night Art Gallery reveal
+      const gT = calm
         ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1])
-        : easeOut(seg(p, PHASE.grid[0] + 0.04, PHASE.grid[1] + 0.08))
-      if (gridHead) {
-        gridHead.style.opacity = String(headT)
-        gridHead.style.transform = 'translateY(' + px((1 - headT) * 12) + ')'
-        gridHead.setAttribute('data-active', headT > 0.7 ? 'true' : 'false')
-      }
-
-      // Grid
-      const scrollY = gridScroll(p)
-      const avail = H - L.top - L.bottomGap
-      const landY =
-        L.top + Math.max(0, (avail - L.gridH) / 2) + (W < 720 ? 0 : 18)
-      const endY =
-        L.gridH <= avail ? L.top + (avail - L.gridH) / 2 : H - L.bottomGap - L.gridH
-      const baseY = landY + (endY - landY) * scrollY
-      const baseImgW = Math.max(80, L.tw - L.pad * 2)
-      const baseImgH = L.th - L.pad * 2
-      for (let i = 0; i < cards.length; i++) {
-        const el = cards[i]
-        const slot = L.slot[i]
-        const t = calm
-          ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1])
-          : gridCard(p, i)
-        if (t <= 0) {
-          el.style.opacity = '0'
-          el.removeAttribute('data-clickable')
-          continue
-        }
-        el.setAttribute('data-clickable', t > 0.78 ? 'true' : 'false')
-        const img = el.firstElementChild as HTMLElement
-        const cap = el.lastElementChild as HTMLElement
-        if (calm) {
-          el.style.opacity = String(t)
-          el.style.width = px(slot.w)
-          el.style.transform =
-            'translate(' + px(slot.x) + ',' + px(baseY + slot.y) + ')'
-          img.style.width = px(slot.imgW)
-          img.style.height = px(slot.imgH)
-          cap.style.opacity = '1'
-          continue
-        }
-        const k = 1 - t
-        const grow = 1 + 0.35 * k
-        const w = slot.w * grow
-        const h = slot.h * grow
-        const imgW = Math.max(80, slot.imgW * grow)
-        const imgH = Math.max(80, slot.imgH * grow)
-        const sx = slot.x - (w - slot.w) / 2
-        const sy = baseY + slot.y
-        let fromX = sx
-        let fromY = sy
-        if (slot.row > 0) fromY = H + h * 0.1
-        else if (slot.col === 0) fromX = -w * 1.05
-        else if (slot.col === slot.colsInRow - 1) fromX = W + w * 0.05
-        else fromY = -h * 1.05
-        const x = sx + (fromX - sx) * k
-        const y = sy + (fromY - sy) * k
-        img.style.width = px(imgW)
-        img.style.height = px(imgH)
-        el.style.width = px(w)
-        el.style.opacity = String(Math.min(1, t * 3))
-        img.style.filter = k > 0.01 ? 'blur(' + (k * 7).toFixed(2) + 'px)' : ''
-        el.style.transform =
-          'translate(' +
-          px(x) +
-          ',' +
-          px(y) +
-          ') perspective(' +
-          px(L.persp) +
-          ') rotateX(' +
-          (k * 16).toFixed(2) +
-          'deg)'
-        cap.style.opacity = String(seg(t, 0.8, 1))
-      }
+        : easeOut(seg(p, PHASE.grid[0], PHASE.grid[1] + 0.06))
+      gallery.style.opacity = String(gT)
+      gallery.style.transform = calm
+        ? 'none'
+        : 'translateY(' + px((1 - gT) * 28) + ')'
+      gallery.setAttribute('data-active', gT > 0.72 ? 'true' : 'false')
     }
 
     const target = () => {
@@ -892,6 +763,76 @@ export default function HelixRibbonHero({
   const restWords = greeting.slice(firstWord.length)
   const lightboxItem =
     lightboxIdx !== null ? tiles[lightboxIdx] ?? null : null
+  const activeRoom = tiles[focusedIdx] ?? tiles[0]
+
+  const stepFocus = (delta: number) => {
+    if (tiles.length === 0) return
+    setFocusedIdx((prev) => (prev + delta + tiles.length) % tiles.length)
+  }
+
+  const renderRoom = (pr: HelixProject | undefined, i: number) => {
+    if (!pr) return null
+    const isFocused = focusedIdx === i
+    return (
+      <button
+        key={i}
+        type="button"
+        className="hrh-card hrh-room"
+        data-focused={isFocused ? 'true' : 'false'}
+        onMouseEnter={() => setFocusedIdx(i)}
+        onFocus={() => setFocusedIdx(i)}
+        onClick={() => {
+          setFocusedIdx(i)
+          setLightboxIdx(i)
+        }}
+        aria-label={`Lihat ruang ${pr.title}`}
+      >
+        <div className="hrh-room-media">
+          {pr.videoSrc ? (
+            <video
+              src={pr.videoSrc}
+              poster={pr.src}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="metadata"
+              draggable={false}
+              aria-label={pr.title}
+              style={{ objectPosition: pr.objectPosition ?? '50% 50%' }}
+            />
+          ) : (
+            <img
+              src={pr.src}
+              alt={pr.title}
+              width={760}
+              height={991}
+              style={{
+                maxWidth: 'none',
+                objectPosition: pr.objectPosition ?? '50% 50%',
+              }}
+              loading="lazy"
+              decoding="async"
+              draggable={false}
+            />
+          )}
+        </div>
+        <div className="hrh-room-shade" aria-hidden="true" />
+        {pr.videoSrc && (
+          <span className="hrh-video-badge" aria-hidden="true">
+            Video
+          </span>
+        )}
+        <div className="hrh-room-plaque">
+          <span className="hrh-room-title">{pr.title}</span>
+          <span className="hrh-room-sub">
+            {pr.category ? `${pr.category} · ` : ''}
+            {String(i + 1).padStart(2, '0')}
+          </span>
+        </div>
+      </button>
+    )
+  }
 
   return (
     <div
@@ -985,76 +926,90 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
-        <div ref={gridHeadRef} className="hrh-grid-head">
-          <div className="hrh-grid-title">
-            <strong>Karya pilihan</strong>
-            <span>— Klik kartu untuk detail</span>
-          </div>
-          {note && (
-            <a
-              href={note.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hrh-grid-ig"
-            >
-              Selengkapnya {note.linkLabel} ↗
-            </a>
-          )}
-        </div>
+        {/* NIGHT ART GALLERY CLOSING SECTION */}
+        <div
+          ref={galleryRef}
+          className="hrh-gallery"
+          data-active="false"
+          aria-label="Galeri enam ruang karya Immszkyy"
+        >
+          <button
+            type="button"
+            className="hrh-ng-arrow hrh-ng-arrow-prev"
+            onClick={() => stepFocus(-1)}
+            aria-label="Ruang sebelumnya"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            className="hrh-ng-arrow hrh-ng-arrow-next"
+            onClick={() => stepFocus(1)}
+            aria-label="Ruang berikutnya"
+          >
+            ›
+          </button>
 
-        <div ref={gridRef} className="hrh-grid">
-          {tiles.map((pr, i) => (
-            <button
-              key={i}
-              type="button"
-              className="hrh-card"
-              onClick={() => setLightboxIdx(i)}
-              aria-label={`Lihat detail ${pr.title}`}
-            >
-              <div className="hrh-card-img">
-                {pr.videoSrc ? (
-                  <>
-                    <video
-                      src={pr.videoSrc}
-                      poster={pr.src}
-                      autoPlay
-                      muted
-                      loop
-                      playsInline
-                      preload="metadata"
-                      draggable={false}
-                      aria-label={pr.title}
-                      style={{ objectPosition: pr.objectPosition ?? '50% 50%' }}
-                    />
-                    <span className="hrh-video-badge" aria-hidden="true">
-                      Video
-                    </span>
-                  </>
-                ) : (
-                  <img
-                    src={pr.src}
-                    alt={pr.title}
-                    width={760}
-                    height={991}
-                    style={{
-                      maxWidth: 'none',
-                      objectPosition: pr.objectPosition ?? '50% 50%',
-                    }}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                  />
-                )}
+          {/* Left Editorial Column */}
+          <aside className="hrh-ng-side">
+            <div className="hrh-ng-eyebrow">
+              <span>
+                Ruang {String(focusedIdx + 1).padStart(2, '0')}/
+                {String(tiles.length).padStart(2, '0')}
+              </span>
+              {activeRoom && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(focusedIdx)}
+                >
+                  Buka detail
+                </button>
+              )}
+            </div>
+
+            <h3 className="hrh-ng-title">
+              <span className="hrh-ng-title-light">Enam ruang,</span>
+              <span className="hrh-ng-title-bold">satu malam</span>
+              <span className="hrh-ng-title-bold">panjang</span>
+            </h3>
+
+            <p className="hrh-ng-desc">
+              Dari kedai kopi, baris kode, sesi foto &amp; jalur gunung, hingga
+              video cinematik dan satu kejutan di ruang terakhir.
+            </p>
+
+            <a href="#kontak" className="hrh-ng-cta">
+              Mulai proyek
+            </a>
+
+            {note && (
+              <a
+                href={note.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hrh-ng-ig"
+              >
+                Selengkapnya {note.linkLabel} ↗
+              </a>
+            )}
+          </aside>
+
+          {/* Right 6-Room Asymmetric Mosaic */}
+          <div className="hrh-ng-mosaic">
+            {renderRoom(tiles[0], 0)}
+
+            <div className="hrh-ng-right">
+              <div className="hrh-ng-row-top">
+                {renderRoom(tiles[1], 1)}
+                {renderRoom(tiles[2], 2)}
+                {renderRoom(tiles[3], 3)}
               </div>
-              <div className="hrh-cap" style={{ opacity: 0 }}>
-                <span className="hrh-cap-title">{pr.title}</span>
-                <span className="hrh-cap-idx">
-                  {pr.category ? `${pr.category} · ` : ''}
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+              <div className="hrh-ng-row-bot">
+                {renderRoom(tiles[4], 4)}
+                {renderRoom(tiles[5], 5)}
               </div>
-            </button>
-          ))}
+            </div>
+          </div>
         </div>
 
         <div ref={footRef} className="hrh-foot">
@@ -1096,7 +1051,7 @@ export default function HelixRibbonHero({
         <hr className="hrh-divider" />
       </div>
 
-      {lightboxItem && lightboxIdx !== null && (
+      {lightboxItem && lightboxIdx !== null && typeof document !== 'undefined' && createPortal(
         <div
           className="hrh-lightbox"
           data-lenis-prevent
@@ -1175,7 +1130,8 @@ export default function HelixRibbonHero({
               </div>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
