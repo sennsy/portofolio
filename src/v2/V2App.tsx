@@ -13,8 +13,8 @@ import {
   User,
 } from 'lucide-react';
 import {
+  FEATURED,
   HERO_CATEGORY_CARDS,
-  HERO_GREETING,
   STATUS_TEXT,
   V2_ASSETS,
   V2_BRAND,
@@ -63,6 +63,7 @@ export function V2App() {
   const [copied, setCopied] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [introActive, setIntroActive] = useState<boolean>(() => shouldPlayV2Intro());
+  const [navScrolled, setNavScrolled] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const introOpenRef = useRef(introActive);
@@ -213,7 +214,7 @@ export function V2App() {
       });
 
       gsap.to('.v2-portrait-frame', {
-        y: -28,
+        y: -26,
         ease: 'none',
         scrollTrigger: {
           trigger: '.v2-hero',
@@ -222,6 +223,52 @@ export function V2App() {
           scrub: 0.6,
         },
       });
+
+      // Onda-inspired fanned showcase deck scroll choreography
+      const deckCards = gsap.utils.toArray<HTMLElement>('.v2-deck-card');
+      if (deckCards.length) {
+        const restingRot = [-8, -2.6, 3.2, 8.6];
+        const restingY = [26, 0, 14, 34];
+        const endRot = [-1.5, 0.8, -0.8, 1.5];
+
+        deckCards.forEach((card, i) => {
+          gsap.fromTo(
+            card,
+            {
+              rotate: restingRot[i % restingRot.length],
+              y: restingY[i % restingY.length],
+            },
+            {
+              rotate: endRot[i % endRot.length],
+              y: -12 + (i % 2) * 14,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '.v2-deck-section',
+                start: 'top 92%',
+                end: 'bottom 25%',
+                scrub: 0.7,
+              },
+            }
+          );
+        });
+      }
+
+      gsap.fromTo(
+        '.v2-statement-line',
+        { opacity: 0.32, y: 24 },
+        {
+          opacity: 1,
+          y: 0,
+          stagger: 0.08,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '.v2-statement-section',
+            start: 'top 86%',
+            end: 'top 42%',
+            scrub: 0.5,
+          },
+        }
+      );
     }, rootRef);
 
     syncLenisLock();
@@ -275,6 +322,15 @@ export function V2App() {
   }, []);
 
   useEffect(() => {
+    const onScroll = () => {
+      setNavScrolled(window.scrollY > 28);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       if (copiedTimerRef.current) window.clearTimeout(copiedTimerRef.current);
@@ -322,50 +378,54 @@ export function V2App() {
       <V2FloatingCursors introActive={introActive} filterKey={activeFilter} />
       <V2IntroCanvas onIntroChange={handleIntroChange} />
 
-      {/* Desktop Top Floating Pill Navbar */}
-      <nav className="v2-nav-desktop" aria-label="Navigasi utama">
-        <a
-          href="#top"
-          className="v2-nav-brand"
-          onClick={(e) => handleNavClick(e, '#top')}
-        >
-          <img
-            src={V2_ASSETS.logoNavbar}
-            alt="Logo Immszkyy"
-            width={30}
-            height={30}
-            className="v2-nav-logo"
-          />
-          <span className="v2-nav-brand-text">{V2_BRAND.name}</span>
-        </a>
+      {/* Desktop Onda x Framer Slim Full-Width Header */}
+      <nav
+        className={`v2-nav-desktop${navScrolled ? ' is-scrolled' : ''}`}
+        aria-label="Navigasi utama"
+      >
+        <div className="v2-nav-inner">
+          <a
+            href="#top"
+            className="v2-nav-brand"
+            onClick={(e) => handleNavClick(e, '#top')}
+          >
+            <img
+              src={V2_ASSETS.logoNavbar}
+              alt="Logo Immszkyy"
+              width={28}
+              height={28}
+              className="v2-nav-logo"
+            />
+            <span className="v2-nav-brand-text">
+              {V2_BRAND.name}
+              <span className="v2-brand-dot" aria-hidden="true">.</span>
+            </span>
+          </a>
 
-        <span className="v2-nav-divider" aria-hidden="true" />
+          <ul className="v2-nav-links">
+            {V2_NAV_ITEMS.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  onClick={(e) => handleNavClick(e, item.href)}
+                  className={`v2-nav-link${activeNav === item.id ? ' is-active' : ''}`}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
 
-        <ul className="v2-nav-links">
-          {V2_NAV_ITEMS.map((item) => (
-            <li key={item.id}>
-              <a
-                href={item.href}
-                onClick={(e) => handleNavClick(e, item.href)}
-                className={`v2-nav-link${activeNav === item.id ? ' is-active' : ''}`}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <span className="v2-nav-divider" aria-hidden="true" />
-
-        <a
-          href={V2_CONTACT.whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="v2-nav-cta"
-        >
-          <span>Order Now</span>
-          <ArrowUpRight size={14} strokeWidth={2.2} aria-hidden="true" />
-        </a>
+          <a
+            href={V2_CONTACT.whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="v2-nav-cta"
+          >
+            <span className="v2-cta-dot" aria-hidden="true" />
+            <span>Order Desain</span>
+          </a>
+        </div>
       </nav>
 
       {/* Mobile Slim Top Header */}
@@ -396,8 +456,9 @@ export function V2App() {
       </header>
 
       <main id="v2-main">
-        {/* Noir Hero */}
+        {/* Onda x Framer Editorial Hero */}
         <section className="v2-hero" aria-label="Beranda Immszkyy">
+          <div className="v2-hero-aura" aria-hidden="true" />
           <div className="v2-wordmark-wrap" aria-hidden="true">
             <span className="v2-wordmark">{V2_BRAND.wordmark}</span>
           </div>
@@ -413,8 +474,10 @@ export function V2App() {
                   <span className="v2-role-label">{V2_BRAND.roles}</span>
                 </div>
 
-                <p className="v2-greeting">{HERO_GREETING}</p>
-                <h1 className="v2-hero-block-name">{V2_BRAND.displayBlock}</h1>
+                <h1 className="v2-hero-display">
+                  {V2_BRAND.name}
+                  <span className="v2-brand-dot" aria-hidden="true">.</span>
+                </h1>
 
                 <p className="v2-hero-headline">
                   {V2_BRAND.headlineLines.map((line) => (
@@ -433,7 +496,7 @@ export function V2App() {
                     className="v2-btn v2-btn-primary"
                   >
                     <span>Lihat Karya</span>
-                    <ArrowDownRight size={15} strokeWidth={2.2} aria-hidden="true" />
+                    <ArrowDownRight size={16} strokeWidth={2.2} aria-hidden="true" />
                   </a>
                   <a
                     href={V2_CONTACT.whatsappHref}
@@ -441,19 +504,14 @@ export function V2App() {
                     rel="noopener noreferrer"
                     className="v2-btn v2-btn-outline"
                   >
-                    <span>Order Desain</span>
-                    <ArrowUpRight size={15} strokeWidth={2} aria-hidden="true" />
+                    <span>Mulai Diskusi</span>
+                    <ArrowUpRight size={16} strokeWidth={2} aria-hidden="true" />
                   </a>
                 </div>
               </div>
 
               <div className="v2-hero-media">
                 <figure className="v2-portrait-frame">
-                  <span className="v2-corner v2-corner-tl" aria-hidden="true" />
-                  <span className="v2-corner v2-corner-tr" aria-hidden="true" />
-                  <span className="v2-corner v2-corner-bl" aria-hidden="true" />
-                  <span className="v2-corner v2-corner-br" aria-hidden="true" />
-
                   <div className="v2-portrait-inner">
                     <img
                       src={V2_ASSETS.portrait.src}
@@ -463,12 +521,14 @@ export function V2App() {
                       className="v2-portrait-img"
                       fetchPriority="high"
                     />
+                    <div className="v2-portrait-scrim" aria-hidden="true" />
                   </div>
                   <figcaption className="v2-portrait-meta">
-                    <span>{V2_BRAND.name}</span>
-                    <span>
-                      {V2_ASSETS.portrait.width} × {V2_ASSETS.portrait.height} PX
+                    <span className="v2-portrait-name">
+                      <span className="v2-portrait-dot" aria-hidden="true" />
+                      {V2_BRAND.name} Studio
                     </span>
+                    <span>2026</span>
                   </figcaption>
                 </figure>
               </div>
@@ -476,9 +536,67 @@ export function V2App() {
           </div>
         </section>
 
-        {/* 3 Numbered Category Cards */}
-        <section className="v2-cat-strip v2-reveal" aria-label="Kategori karya">
+        {/* Onda Signature Fanned Showcase Deck (GSAP ScrollTrigger Scrub) */}
+        <section className="v2-deck-section" aria-label="Sorotan karya pilihan">
           <div className="v2-shell">
+            <div className="v2-deck-header">
+              <h2 className="v2-deck-title">
+                Bukan sekadar rapi<span className="v2-brand-dot">.</span>
+              </h2>
+              <p className="v2-deck-sub">
+                Poster produk, feed Instagram, grafis clothing, sampai banner promosi dirancang tajam agar langsung menonjol di layar audiens.
+              </p>
+            </div>
+          </div>
+
+          <div className="v2-deck-stage">
+            <div className="v2-deck-row">
+              {FEATURED.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="v2-deck-card"
+                  onClick={() => handleCategoryJump(item.category)}
+                  aria-label={`Lihat kategori ${item.category}: ${item.title}`}
+                >
+                  <img
+                    src={item.src}
+                    alt={item.title}
+                    width={item.width}
+                    height={item.height}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className="v2-deck-img"
+                  />
+                  <div className="v2-deck-scrim" aria-hidden="true" />
+                  <div className="v2-deck-content">
+                    <span className="v2-deck-pill">
+                      {String(idx + 1).padStart(2, '0')} &middot; {item.category}
+                    </span>
+                    <span className="v2-deck-card-title">{item.title}</span>
+                    <span className="v2-deck-card-desc">
+                      Klik untuk lihat semua karya {item.tag.toLowerCase()}.
+                    </span>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Framer-inspired Statement + 3 Numbered Category Cards */}
+        <section className="v2-statement-section v2-cat-strip" aria-label="Kategori karya">
+          <div className="v2-shell">
+            <div className="v2-statement-wrap">
+              <p className="v2-statement-line">
+                Visual yang berkarakter membangun kepercayaan lebih cepat.
+              </p>
+              <p className="v2-statement-sub v2-statement-line">
+                Mulai dari Rp20.000 dengan estimasi 1–2 hari kerja dan revisi fleksibel sampai hasilnya pas.
+              </p>
+            </div>
+
             <div className="v2-cat-grid">
               {HERO_CATEGORY_CARDS.map((card) => (
                 <button
@@ -491,7 +609,12 @@ export function V2App() {
                     <span className="v2-cat-index">{card.index}</span>
                     <span className="v2-cat-name">{card.label}</span>
                   </div>
-                  <span className="v2-cat-count">{card.countText}</span>
+                  <div className="v2-cat-right">
+                    <span className="v2-cat-count">{card.countText}</span>
+                    <span className="v2-cat-arrow" aria-hidden="true">
+                      <ArrowUpRight size={16} strokeWidth={2} />
+                    </span>
+                  </div>
                 </button>
               ))}
             </div>
@@ -513,7 +636,13 @@ export function V2App() {
       <footer className="v2-footer">
         <div className="v2-shell">
           <div className="v2-footer-inner">
-            <p className="v2-footer-copy">{V2_BRAND.copyright}</p>
+            <div className="v2-footer-brand">
+              <span className="v2-footer-wordmark">
+                {V2_BRAND.name}
+                <span className="v2-brand-dot" aria-hidden="true">.</span>
+              </span>
+              <p className="v2-footer-copy">{V2_BRAND.copyright}</p>
+            </div>
             <button
               type="button"
               className="v2-footer-top"
