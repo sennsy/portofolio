@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Immszkyy — Unslop Story</title>
+<meta name="unslop-steps" content="Spacing, Color and glow, Type and copy, Details">
+<meta name="unslop-frame" content="0 0 1440">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@400;500;600;800&display=swap">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 1440px;
+    min-height: 900px;
+    background-color: #121215;
+    color: #ffffff;
+    font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+    overflow: hidden;
+  }
+
+  .stage {
+    position: relative;
+    width: 1440px;
+    height: 900px;
+    background-color: #121215;
+    overflow: hidden;
+  }
+
+  /* Ambient radial glow blobs (real Step 0 style.css body::before + .aurora) */
+  .aurora-wash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 24%, transparent 52%),
+      radial-gradient(circle at 82% 32%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 26%, transparent 55%),
+      radial-gradient(circle at 46% 78%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 28%, transparent 58%);
+    opacity: 1;
+  }
+
+  .aurora-beam {
+    position: absolute;
+    width: 360px;
+    height: 540px;
+    top: 168px;
+    left: 20%;
+    border-radius: 360px;
+    transform: rotate(18deg);
+    background: linear-gradient(to right, transparent 0%, rgba(255, 255, 255, 0.22) 25%, rgba(255, 255, 255, 0.65) 50%, rgba(205, 205, 205, 0.24) 75%, transparent 100%);
+    opacity: 0.08;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Top floating pill navbar (Step 0 matches live tubelight-navbar.tsx) */
+  .nav-wrap {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+  }
+
+  .nav-pill {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 28px;
+    background-color: #202023;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    overflow: visible;
+  }
+
+  .nav-gloss {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(145deg, rgba(64, 64, 68, 0.72), rgba(16, 16, 18, 0.55));
+    pointer-events: none;
+    opacity: 1;
+  }
+
+  .nav-logo {
+    position: relative;
+    z-index: 1;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .nav-logo img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    border-radius: 5px;
+  }
+
+  .nav-sep {
+    position: relative;
+    z-index: 1;
+    width: 1px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .nav-tabs {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 20px;
+    border-radius: 19px;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: rgba(255, 255, 255, 0.65);
+    white-space: nowrap;
+  }
+
+  .nav-tab.is-active {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+  }
+
+  .nav-lamp {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    border-radius: 2px;
+    background: #ffffff;
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.95), 0 4px 20px rgba(255, 255, 255, 0.55);
+    opacity: 1;
+    pointer-events: none;
+  }
+
+  .nav-cta {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 20px;
+    border-radius: 18px;
+    background-color: #ffffff;
+    color: #111111;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* Giant IMMS [Z] ZKYY Wordmark */
+  .wordmark {
+    position: absolute;
+    inset: 0 72px auto 72px;
+    top: 148px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .wm-text {
+    font-family: 'Poppins', sans-serif;
+    font-size: 161px;
+    font-weight: 800;
+    line-height: 0.86;
+    letter-spacing: -0.04em;
+    color: rgba(12, 12, 14, 0.34);
+    -webkit-text-stroke: 2px rgba(255, 255, 255, 0.84);
+  }
+
+  .wm-z {
+    width: 142px;
+    height: 142px;
+    object-fit: contain;
+    margin: 0 2px;
+    transform: translateY(2px);
+  }
+
+  /* Cut-out portrait centerpiece */
+  .portrait-wrap {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    transform: translateX(-50%);
+    height: 760px;
+    width: 507px;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .portrait-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom center;
+    display: block;
+  }
+
+  /* Left editorial column */
+  .left-col {
+    position: absolute;
+    left: 72px;
+    bottom: 24px;
+    width: 360px;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .intro-block {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .roles {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #a8a8a8;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+
+  .headline {
+    font-family: 'Poppins', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: #ffffff;
+  }
+
+  .desc {
+    font-size: 12.5px;
+    font-weight: 400;
+    line-height: 1.52;
+    color: #bdbdbd;
+    max-width: 34ch;
+  }
+
+  /* 3D Folio control + card */
+  .folio-meta {
+    display: flex;
+    width: 316px;
+    height: 32px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+
+  .folio-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #a8a8a8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .folio-btns {
+    display: flex;
+    gap: 6px;
+  }
+
+  .folio-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background-color: rgba(255, 255, 255, 0.04);
+    color: #ffffff;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .folio-card {
+    position: relative;
+    width: 316px;
+    height: 214px;
+    padding: 14px 14px 14px 16px;
+    border-radius: 20px;
+    background-color: #202022;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: 0 22px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.11);
+    display: flex;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .card-gloss {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(145deg, rgba(72, 72, 76, 0.65) 0%, rgba(28, 28, 30, 0.45) 48%, rgba(12, 12, 14, 0.85) 100%);
+    pointer-events: none;
+    opacity: 1;
+  }
+
+  .folio-thumb {
+    position: relative;
+    z-index: 1;
+    width: 128px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background-color: #101012;
+  }
+
+  .folio-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 50%;
+    display: block;
+  }
+
+  .folio-info {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+
+  .folio-ed {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #a8a8a8;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .folio-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    margin-top: 4px;
+  }
+
+  .folio-title {
+    font-family: 'Poppins', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+
+  .folio-open {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 8px;
+    text-align: right;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #d4d4d4;
+  }
+
+  /* Right editorial column (Step 0 matches real measured 270.5px shrink width!) */
+  .right-col {
+    position: absolute;
+    right: 72px;
+    bottom: 24px;
+    width: 316px;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 20px;
+  }
+
+  .letter-card {
+    position: relative;
+    width: 271px;
+    padding: 20px;
+    border-radius: 24px;
+    background-color: #202022;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 24px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+  }
+
+  .letter-head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    margin-bottom: 12px;
+  }
+
+  .letter-date {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #9d9d9d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .letter-heading {
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: #ffffff;
+    margin-top: 4px;
+  }
+
+  .letter-stamp-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .letter-stamp {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    padding: 2px 6px;
+    border-radius: 0px;
+  }
+
+  .letter-postmark {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    color: #9d9d9d;
+    margin-top: 4px;
+  }
+
+  .letter-body {
+    position: relative;
+    z-index: 1;
+    min-height: 112px;
+    font-size: 13.5px;
+    line-height: 1.68;
+    color: #e0e0e0;
+  }
+
+  .letter-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    margin-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .letter-sign {
+    font-size: 12px;
+    font-weight: 500;
+    color: #ffffff;
+  }
+
+  .letter-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9d9d9d;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .letter-seal {
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .letter-seal img {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
+
+  .right-social {
+    width: 316px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .social-links {
+    display: flex;
+    gap: 12px;
+  }
+
+  .social-link {
+    font-size: 12px;
+    font-weight: 500;
+    color: #d8d8d8;
+  }
+
+  .social-cta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  /* =========================================================
+     STEP 1: SPACING (4px grid + flush 316px right card width)
+     ========================================================= */
+  html.s1 .left-col { gap: 16px; }
+  html.s1 .intro-block { gap: 8px; }
+  html.s1 .folio-meta { margin-top: 0; }
+  html.s1 .folio-btns { gap: 8px; }
+  html.s1 .folio-btn { width: 32px; height: 32px; }
+  html.s1 .folio-card { height: 216px; padding: 8px; gap: 12px; }
+  html.s1 .folio-thumb { width: 132px; }
+  html.s1 .folio-info { padding: 8px 8px 8px 0; }
+  html.s1 .right-col { gap: 16px; }
+  html.s1 .letter-card { width: 316px; padding: 16px; }
+  html.s1 .right-social { padding-top: 12px; }
+  html.s1 .social-links { gap: 16px; }
+  html.s1 .nav-tab { height: 36px; padding: 0 16px; }
+  html.s1 .nav-cta { padding: 0 16px; }
+
+  /* =========================================================
+     STEP 2: COLOR AND GLOW (graphite ramp + zero aurora/lamp glow)
+     ========================================================= */
+  html.s2, html.s2 body, html.s2 .stage { background-color: #141415; }
+  html.s2 .aurora-wash, html.s2 .aurora-beam, html.s2 .nav-gloss, html.s2 .card-gloss, html.s2 .nav-lamp { opacity: 0; }
+  html.s2 .nav-pill {
+    background-color: #19191b;
+    border-color: rgba(237, 237, 237, 0.1);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  html.s2 .nav-tab { color: #a1a1a6; }
+  html.s2 .nav-tab.is-active {
+    background-color: #232325;
+    border-color: rgba(237, 237, 237, 0.1);
+    color: #ededed;
+  }
+  html.s2 .nav-cta { background-color: #ededed; color: #141415; }
+  html.s2 .roles, html.s2 .folio-ed, html.s2 .letter-date, html.s2 .letter-postmark, html.s2 .letter-counter { color: #85858b; }
+  html.s2 .desc, html.s2 .folio-count, html.s2 .folio-sub, html.s2 .folio-open, html.s2 .letter-body, html.s2 .social-link { color: #a1a1a6; }
+  html.s2 .headline, html.s2 .folio-title, html.s2 .letter-heading, html.s2 .letter-sign, html.s2 .social-cta { color: #ededed; }
+  html.s2 .folio-card, html.s2 .letter-card {
+    background-color: #19191b;
+    border-color: rgba(237, 237, 237, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+  html.s2 .folio-thumb { background-color: #0f0f10; border-color: rgba(237, 237, 237, 0.08); }
+  html.s2 .folio-btn { background-color: #232325; border-color: rgba(237, 237, 237, 0.1); color: #ededed; }
+  html.s2 .letter-stamp {
+    background-color: #232325;
+    border-color: rgba(237, 237, 237, 0.14);
+    color: #a1a1a6;
+  }
+  html.s2 .letter-seal { background-color: #232325; border-color: rgba(237, 237, 237, 0.1); }
+
+  /* =========================================================
+     STEP 3: TYPE AND COPY (weight 500, sentence case, zero shout)
+     ========================================================= */
+  html.s3 .roles {
+    font-size: 12px;
+    letter-spacing: 0.01em;
+    text-transform: none;
+  }
+  html.s3 .headline {
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  html.s3 .desc { font-size: 13px; line-height: 1.55; }
+  html.s3 .nav-tab { font-size: 14px; letter-spacing: 0; }
+  html.s3 .nav-cta { font-size: 13px; font-weight: 500; letter-spacing: 0; }
+  html.s3 .folio-count, html.s3 .folio-ed, html.s3 .folio-sub, html.s3 .folio-open,
+  html.s3 .letter-date, html.s3 .letter-stamp, html.s3 .letter-postmark, html.s3 .letter-counter, html.s3 .social-cta {
+    text-transform: none;
+    letter-spacing: 0.01em;
+    font-size: 12px;
+  }
+  html.s3 .letter-stamp, html.s3 .letter-postmark { font-size: 11px; }
+  html.s3 .folio-title { font-size: 16px; font-weight: 500; letter-spacing: 0; }
+  html.s3 .letter-heading { font-size: 14px; font-weight: 500; letter-spacing: 0; }
+  html.s3 .letter-body { font-size: 13px; line-height: 1.6; }
+  html.s3 .social-link { font-size: 13px; font-weight: 400; }
+
+  /* =========================================================
+     STEP 4: DETAILS (exact nested radii: 16px outer / 8px inner)
+     ========================================================= */
+  html.s4 .folio-card { border-radius: 16px; }
+  html.s4 .folio-thumb { border-radius: 8px; }
+  html.s4 .letter-card { border-radius: 16px; }
+  html.s4 .folio-btn { border-radius: 8px; }
+  html.s4 .letter-seal { border-radius: 8px; }
+  html.s4 .letter-stamp { border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <div class="aurora-wash"></div>
+    <div class="aurora-beam" data-slop="Aurora glow"></div>
+
+    <!-- Top Floating Pill Navbar -->
+    <div class="nav-wrap">
+      <div class="nav-pill">
+        <div class="nav-gloss"></div>
+        <div class="nav-logo"><img src="./assets/Logo-navbar.webp" alt=""></div>
+        <span class="nav-sep"></span>
+        <div class="nav-tabs">
+          <span class="nav-tab is-active">
+            Home
+            <span class="nav-lamp" data-slop="Lamp glow"></span>
+          </span>
+          <span class="nav-tab">Portofolio</span>
+          <span class="nav-tab">Tentang</span>
+          <span class="nav-tab">Kontak</span>
+        </div>
+        <span class="nav-sep"></span>
+        <span class="nav-cta">Order Now ↗</span>
+      </div>
+    </div>
+
+    <!-- Giant Wordmark -->
+    <div class="wordmark" aria-hidden="true">
+      <span class="wm-text">IMMS</span>
+      <img class="wm-z" src="./assets/intro-logo.webp" alt="Z">
+      <span class="wm-text">KYY</span>
+    </div>
+
+    <!-- Center Portrait -->
+    <div class="portrait-wrap">
+      <img src="./assets/hero-portrait.webp" alt="Immszkyy">
+    </div>
+
+    <!-- Left Editorial Column -->
+    <div class="left-col">
+      <div class="intro-block">
+        <div class="roles" data-gap="left">CapCut &amp; Alight · VS Code · Videografi &amp; Fotografi</div>
+        <h2 class="headline" data-gap="left" data-slop="800 weight">Ngoding, ngopi,<br>motret, hingga<br><span class="swap" data-at="3"><span class="from">videografi cinematik.</span><span class="to">videografi cinematik</span></span></h2>
+        <p class="desc" data-gap="left">Dari mengelola D' Alay Café, menulis kode di VS Code, memotret prewedding &amp; jalur gunung, menyunting video cinematik, hingga siap jadi pahlawan hati.</p>
+      </div>
+
+      <div class="folio-meta" data-gap="left">
+        <span class="folio-count"><span class="swap" data-at="3"><span class="from">LAYANAN · 01/06</span><span class="to">Layanan · 01/06</span></span></span>
+        <div class="folio-btns">
+          <span class="folio-btn">←</span>
+          <span class="folio-btn">→</span>
+        </div>
+      </div>
+
+      <div class="folio-card" data-gap="left" data-radius>
+        <div class="card-gloss"></div>
+        <div class="folio-thumb" data-radius>
+          <img src="./assets/d-alay-cafe.jpg" alt="D' Alay Café">
+        </div>
+        <div class="folio-info">
+          <div>
+            <div class="folio-ed">Ed. 01</div>
+            <div class="folio-sub">Bisnis kopi</div>
+          </div>
+          <div class="folio-title">D' Alay Café</div>
+          <div class="folio-open"><span class="swap" data-at="3"><span class="from">BUKA ↗</span><span class="to">Buka ↗</span></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Editorial Column -->
+    <div class="right-col">
+      <div class="letter-card" data-radius data-slop="Misaligned width">
+        <div class="card-gloss"></div>
+        <div class="letter-head">
+          <div>
+            <div class="letter-date"><span class="swap" data-at="3"><span class="from">CATATAN KARYA — 01</span><span class="to">Catatan 01</span></span></div>
+            <div class="letter-heading"><span class="swap" data-at="3"><span class="from">Halo Pengunjung,</span><span class="to">Catatan studio</span></span></div>
+          </div>
+          <div class="letter-stamp-wrap">
+            <span class="letter-stamp"><span class="swap" data-at="3"><span class="from">MULTI TALENT</span><span class="to">Multi-disiplin</span></span></span>
+            <span class="letter-postmark">Immszkyy</span>
+          </div>
+        </div>
+        <div class="letter-body">Bukan cuma soal ngoding di VS Code, tapi juga turun langsung mengelola bisnis kopi D' Alay Café dan berkarya lewat lensa.</div>
+        <div class="letter-foot">
+          <div>
+            <div class="letter-sign">— Immszkyy</div>
+            <div class="letter-counter">Profil 01/03</div>
+          </div>
+          <div class="letter-seal" data-radius>
+            <img src="./assets/Logo-navbar.webp" alt="">
+          </div>
+        </div>
+      </div>
+
+      <div class="right-social">
+        <div class="social-links">
+          <span class="social-link">Instagram ↗</span>
+          <span class="social-link">WhatsApp ↗</span>
+        </div>
+        <span class="social-cta">Karya →</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

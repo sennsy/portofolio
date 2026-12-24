@@ -167,8 +167,8 @@ const DEFAULT_PORTRAIT = {
   height: 1099,
 }
 const DEFAULT_INTRO = {
-  roles: ['CAPCUT & ALIGHT', 'VS CODE', 'VIDEOGRAPHER & PHOTOGRAPHER'],
-  headline: ['Ngoding, ngopi,', 'motret, hingga', 'videografi cinematik.'],
+  roles: ['CapCut & Alight', 'VS Code', 'Videografi & Fotografi'],
+  headline: ['Ngoding, ngopi,', 'motret, hingga', 'videografi cinematik'],
   description:
     "Dari mengelola D' Alay Café, menulis kode di VS Code, memotret prewedding & jalur gunung, menyunting video cinematik, hingga siap jadi pahlawan hati.",
 }
@@ -272,28 +272,28 @@ const DEFAULT_BOOK_CARD = {
   ctaLabel: 'Lihat Portofolio',
 }
 const DEFAULT_LETTER = {
-  heading: 'Halo Pengunjung,',
-  stamp: 'MULTI TALENT',
-  postmark: 'IMMSZKYY',
+  heading: 'Catatan studio',
+  stamp: 'Multi-disiplin',
+  postmark: 'Immszkyy',
   seal: 'IZ',
   sealLogoSrc: './assets/Logo-navbar.webp',
-  sealing: 'Siap berkarya',
+  sealing: 'Menulis catatan',
   counterLabel: 'Profil',
   notes: [
     {
-      date: 'CATATAN KARYA — 01',
+      date: 'Catatan 01',
       body: "Bukan cuma soal ngoding di VS Code, tapi juga turun langsung mengelola bisnis kopi D' Alay Café dan berkarya lewat lensa.",
       signoff: '— Immszkyy',
     },
     {
-      date: 'CATATAN KARYA — 02',
-      body: 'Dari sesi foto prewedding, mendaki gunung, hingga editing video cinematik di CapCut & Alight Motion—semua digarap totalitas.',
-      signoff: '— Visual, Kode & Lapangan',
+      date: 'Catatan 02',
+      body: 'Dari sesi foto prewedding, mendaki gunung, hingga editing video cinematik di CapCut & Alight Motion.',
+      signoff: '— Visual, kode & lapangan',
     },
     {
-      date: 'CATATAN KARYA — 03',
-      body: 'Soal hati yang pernah terluka pun sudah tamat—sekarang siap jadi pahlawan hati paling tulus dan setia. Yuk diskusi atau ngopi!',
-      signoff: '— Fast Response WA & IG',
+      date: 'Catatan 03',
+      body: 'Soal hati yang pernah terluka pun sudah selesai — sekarang siap hadir sebagai pahlawan hati yang tulus.',
+      signoff: '— Respons cepat WA & IG',
     },
   ],
 }
@@ -785,37 +785,24 @@ const BLOCK_CSS = `
 [data-slot="elias"] .ea-book-face-front {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: linear-gradient(145deg, #3b3b3b 0%, #242424 46%, #141414 100%);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 22px 46px rgba(0, 0, 0, 0.56),
-    inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 [data-slot="elias"] .ea-book-face-back {
   transform: rotateY(180deg);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: linear-gradient(145deg, #272727, #161616);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #161618;
+  border: 1px solid rgba(237, 237, 237, 0.08);
 }
 
-/* Subtle ruled lines on dark-glass Studio Brief card */
+/* Calm graphite Studio Brief card */
 [data-slot="elias"] .ea-letter-paper {
-  background-image:
-    linear-gradient(145deg, rgba(58, 58, 58, 0.74), rgba(24, 24, 24, 0.92)),
-    linear-gradient(
-      to bottom,
-      transparent calc(100% - 1px),
-      rgba(255, 255, 255, 0.045) 100%
-    );
-  background-size: 100% 100%, 100% 28px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 24px 54px rgba(0, 0, 0, 0.48),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 @keyframes eaCaretBlink {
@@ -1119,17 +1106,17 @@ function HardcoverBookCarousel({
     >
       {/* Top quiet metadata bar aligned to folio width */}
       <div className="flex w-full max-w-[316px] items-center justify-between gap-3">
-        <span className="ea-mono text-[11px] tracking-[0.09em] uppercase text-[#a8a8a8]">
-          LAYANAN · {folioStr}/{totalStr}
+        <span className="ea-mono text-[12px] tabular-nums tracking-[0.01em] text-[#a1a1a6]">
+          Layanan · {folioStr}/{totalStr}
         </span>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             aria-label="Layanan sebelumnya"
             onClick={() => handleStep(-1)}
             onMouseEnter={() => setLabel('PREV')}
             onMouseLeave={() => setLabel(null)}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[12px] text-white transition-colors hover:border-white hover:bg-white hover:text-[#111111]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#ededed]/10 bg-[#232325] text-[13px] text-[#ededed] transition-colors hover:border-[#ededed]/30 hover:bg-[#ededed] hover:text-[#141415]"
           >
             ←
           </button>
@@ -1139,7 +1126,7 @@ function HardcoverBookCarousel({
             onClick={() => handleStep(1)}
             onMouseEnter={() => setLabel('NEXT')}
             onMouseLeave={() => setLabel(null)}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[12px] text-white transition-colors hover:border-white hover:bg-white hover:text-[#111111]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-[#ededed]/10 bg-[#232325] text-[13px] text-[#ededed] transition-colors hover:border-[#ededed]/30 hover:bg-[#ededed] hover:text-[#141415]"
           >
             →
           </button>
@@ -1148,28 +1135,28 @@ function HardcoverBookCarousel({
 
       {/* 3D Interactive Dark Studio Folio */}
       <div className="ea-book-scene w-full max-w-[316px]">
-        <div className="ea-book-body relative h-[214px] w-full rounded-[20px]">
+        <div className="ea-book-body relative h-[216px] w-full rounded-[16px]">
           {/* Inside Right Page (revealed when front cover swings open) */}
-          <div className="ea-glass-card absolute inset-0 flex flex-col justify-between rounded-[20px] p-4 text-white">
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between ea-mono text-[10px] tracking-[0.08em] text-[#a0a0a0] uppercase">
+          <div className="absolute inset-0 flex flex-col justify-between rounded-[16px] border border-[#ededed]/10 bg-[#19191b] p-4 text-[#ededed] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between ea-mono text-[12px] tabular-nums text-[#85858b]">
                 <span>{current.year}</span>
                 <span>{current.subtitle}</span>
               </div>
-              <h3 className="ea-display text-[16px] font-bold leading-tight tracking-[-0.02em] text-white">
+              <h3 className="ea-display text-[16px] font-medium leading-tight tracking-normal text-[#ededed]">
                 {current.title}
               </h3>
-              <p className="text-[11.5px] leading-[1.45] text-[#c8c8c8]">
+              <p className="text-[12px] leading-[1.5] text-[#a1a1a6]">
                 {current.excerpt}
               </p>
               {current.detail && (
-                <p className="ea-mono text-[10px] leading-[1.35] text-white/80 pt-0.5">
+                <p className="ea-mono text-[12px] leading-[1.35] text-[#ededed]/80 pt-1">
                   {current.detail}
                 </p>
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2">
+            <div className="flex items-center justify-between gap-2 border-t border-[#ededed]/10 pt-2">
               <a
                 href={current.href ?? bookCard.href ?? '#portfolio'}
                 onClick={(e) => {
@@ -1178,7 +1165,7 @@ function HardcoverBookCarousel({
                 }}
                 onMouseEnter={() => setLabel('VIEW')}
                 onMouseLeave={() => setLabel(null)}
-                className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-white transition-opacity hover:opacity-80"
+                className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#ededed] transition-opacity hover:opacity-80"
               >
                 <span>{bookCard.ctaLabel ?? 'Lihat Portofolio'}</span>
                 <ArrowUpRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -1188,7 +1175,7 @@ function HardcoverBookCarousel({
                 onClick={handleToggleBook}
                 onMouseEnter={() => setLabel('NEXT')}
                 onMouseLeave={() => setLabel(null)}
-                className="ea-mono text-[10.5px] uppercase tracking-[0.06em] text-[#a8a8a8] underline-offset-4 hover:text-white hover:underline"
+                className="ea-mono text-[12px] text-[#a1a1a6] underline-offset-4 hover:text-[#ededed] hover:underline"
               >
                 Tutup →
               </button>
@@ -1208,99 +1195,87 @@ function HardcoverBookCarousel({
                 : `${bookCard.open ?? 'Buka preview'}: ${current.title}`
             }
             data-open={isOpen ? 'true' : 'false'}
-            className="ea-book-cover absolute inset-0 z-10 h-full w-full rounded-[20px] text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-white"
+            className="ea-book-cover absolute inset-0 z-10 h-full w-full rounded-[16px] text-left focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#ededed]"
           >
             {/* Front face — adaptive full-bleed layout per photo orientation (zero blur bars) */}
             {current.frameLayout === 'wide' ? (
-              <div className="ea-book-face-front absolute inset-0 flex flex-col justify-between gap-2 overflow-hidden rounded-[20px] p-2.5 pl-3.5 text-white">
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/55 via-white/10 to-transparent"
-                />
-
+              <div className="ea-book-face-front absolute inset-0 flex flex-col justify-between gap-2 overflow-hidden rounded-[16px] p-2 text-[#ededed]">
                 {current.image && (
-                  <div className="relative z-10 h-[142px] w-full shrink-0 overflow-hidden rounded-[12px] border border-white/12 bg-[#101012]">
+                  <div className="relative z-10 h-[144px] w-full shrink-0 overflow-hidden rounded-[8px] border border-[#ededed]/10 bg-[#0f0f10]">
                     <img
                       src={current.image}
                       alt={current.title}
-                      width={290}
-                      height={142}
+                      width={300}
+                      height={144}
                       loading="eager"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       style={{ objectPosition: current.objectPosition ?? '50% 50%' }}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                     />
                   </div>
                 )}
 
-                <div className="relative z-10 flex min-w-0 items-end justify-between gap-2 px-1 pb-0.5">
+                <div className="relative z-10 flex min-w-0 items-end justify-between gap-2 px-2 pb-1">
                   <div className="flex min-w-0 flex-col gap-0.5">
-                    <span className="ea-mono text-[9.5px] tracking-[0.1em] uppercase text-[#a8a8a8]">
+                    <span className="ea-mono text-[12px] tabular-nums text-[#85858b]">
                       {current.year} · {current.subtitle}
                     </span>
-                    <span className="ea-display text-[16.5px] font-bold leading-tight tracking-[-0.02em] text-white">
+                    <span className="ea-display text-[16px] font-medium leading-tight tracking-normal text-[#ededed]">
                       {current.title}
                     </span>
                   </div>
-                  <span className="ea-mono shrink-0 text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4] whitespace-nowrap">
+                  <span className="ea-mono shrink-0 text-[12px] text-[#a1a1a6] whitespace-nowrap">
                     Buka ↗
                   </span>
                 </div>
               </div>
             ) : (
               <div
-                className={`ea-book-face-front absolute inset-0 flex items-stretch overflow-hidden rounded-[20px] text-white ${
-                  current.frameLayout === 'square'
-                    ? 'gap-2.5 p-3 pl-3.5'
-                    : 'gap-3 p-3.5 pl-4'
+                className={`ea-book-face-front absolute inset-0 flex items-stretch overflow-hidden rounded-[16px] p-2 text-[#ededed] ${
+                  current.frameLayout === 'square' ? 'gap-3' : 'gap-3'
                 }`}
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-y-0 left-0 w-3 bg-gradient-to-r from-black/55 via-white/10 to-transparent"
-                />
-
                 {current.image && (
                   <div
-                    className={`relative z-10 shrink-0 self-stretch overflow-hidden rounded-[12px] border border-white/12 bg-[#101012] ${
-                      current.frameLayout === 'square' ? 'w-[178px]' : 'w-[128px]'
+                    className={`relative z-10 shrink-0 self-stretch overflow-hidden rounded-[8px] border border-[#ededed]/10 bg-[#0f0f10] ${
+                      current.frameLayout === 'square' ? 'w-[176px]' : 'w-[132px]'
                     }`}
                   >
                     <img
                       src={current.image}
                       alt={current.title}
-                      width={current.frameLayout === 'square' ? 178 : 128}
-                      height={190}
+                      width={current.frameLayout === 'square' ? 176 : 132}
+                      height={200}
                       loading="eager"
                       decoding="async"
                       referrerPolicy="no-referrer"
                       style={{ objectPosition: current.objectPosition ?? '50% 50%' }}
-                      className="h-full w-full object-cover transition-transform duration-500 hover:scale-[1.03]"
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
                     />
                   </div>
                 )}
 
-                <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between py-0.5">
+                <div className="relative z-10 flex min-w-0 flex-1 flex-col justify-between py-2 pr-2">
                   <div className="flex flex-col gap-1">
-                    <span className="ea-mono text-[10px] tracking-[0.1em] uppercase text-[#a8a8a8]">
+                    <span className="ea-mono text-[12px] tabular-nums text-[#85858b]">
                       {current.year}
                     </span>
-                    <span className="ea-mono text-[9px] leading-[1.3] tracking-[0.06em] uppercase text-white/85">
+                    <span className="ea-mono text-[12px] leading-[1.3] text-[#a1a1a6]">
                       {current.subtitle}
                     </span>
                   </div>
 
                   <span
-                    className={`ea-display font-bold leading-[1.15] tracking-[-0.02em] text-white ${
-                      current.frameLayout === 'square' ? 'text-[15px]' : 'text-[17px]'
+                    className={`ea-display font-medium leading-[1.2] tracking-normal text-[#ededed] ${
+                      current.frameLayout === 'square' ? 'text-[14px]' : 'text-[16px]'
                     }`}
                   >
                     {current.title}
                   </span>
 
-                  <div className="flex items-center justify-end border-t border-white/10 pt-2">
-                    <span className="ea-mono text-[10px] uppercase tracking-[0.08em] text-[#d4d4d4] whitespace-nowrap">
+                  <div className="flex items-center justify-end border-t border-[#ededed]/10 pt-2">
+                    <span className="ea-mono text-[12px] text-[#a1a1a6] whitespace-nowrap">
                       Buka ↗
                     </span>
                   </div>
@@ -1309,11 +1284,11 @@ function HardcoverBookCarousel({
             )}
 
             {/* Inner cover back face */}
-            <div className="ea-book-face-back absolute inset-0 flex flex-col justify-between rounded-[20px] p-4 text-white shadow-inner">
-              <span className="ea-mono text-[10px] uppercase tracking-[0.1em] text-[#9d9d9d]">
-                STUDIO FOLIO · IMMSZKYY
+            <div className="ea-book-face-back absolute inset-0 flex flex-col justify-between rounded-[16px] p-4 text-[#ededed]">
+              <span className="ea-mono text-[12px] text-[#85858b]">
+                Studio folio · Immszkyy
               </span>
-              <span className="ea-display text-3xl font-extrabold tracking-[-0.04em] text-white/12">
+              <span className="ea-display text-3xl font-medium tracking-[-0.02em] text-[#ededed]/15 tabular-nums">
                 {folioStr}
               </span>
             </div>
@@ -1327,10 +1302,10 @@ function HardcoverBookCarousel({
         onClick={handleToggleBook}
         onMouseEnter={() => setLabel(isOpen ? 'NEXT' : 'OPEN')}
         onMouseLeave={() => setLabel(null)}
-        className="w-fit text-left ea-mono text-[11px] text-[#9d9d9d] transition-colors hover:text-white"
+        className="w-fit text-left ea-mono text-[12px] text-[#85858b] transition-colors hover:text-[#ededed]"
       >
         {isOpen
-          ? bookCard.close ?? 'Tutup & lihat layanan berikutnya'
+          ? bookCard.close ?? 'Tutup & lihat karya berikutnya'
           : bookCard.open ?? 'Klik kartu untuk buka preview'}
       </button>
     </m.div>
@@ -1406,54 +1381,54 @@ function StudioLetterPad({
       initial={{ opacity: 0, y: 22 }}
       animate={started ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
       transition={{ duration: 0.62, delay: prefersReduced ? 0 : 0.08, ease: EASE_OUT_EXPO }}
-      className="ea-letter-paper relative w-full max-w-[316px] rounded-[24px] p-5 text-white transition-transform duration-300 hover:-translate-y-0.5"
+      className="ea-letter-paper relative w-full rounded-[16px] p-4 text-[#ededed] transition-transform duration-200 hover:-translate-y-0.5"
     >
-      {/* Top letterhead + monochrome stamp */}
-      <div className="mb-3 flex items-start justify-between gap-3 border-b border-white/10 pb-3">
+      {/* Top letterhead + quiet stamp */}
+      <div className="mb-3 flex items-start justify-between gap-3 border-b border-[#ededed]/10 pb-3">
         <div>
-          <p className="ea-mono text-[10px] tracking-[0.09em] uppercase text-[#9d9d9d]">
+          <p className="ea-mono text-[12px] tabular-nums text-[#85858b]">
             {activeNote.date}
           </p>
-          <p className="mt-1 text-[14.5px] font-semibold tracking-[-0.01em] text-white">
+          <p className="mt-1 text-[14px] font-medium tracking-normal text-[#ededed]">
             {letter.heading}
           </p>
         </div>
 
         <div className="flex flex-col items-end shrink-0">
-          <span className="ea-mono border border-white/30 px-1.5 py-0.5 text-[9px] font-medium tracking-[0.1em] uppercase text-white">
+          <span className="ea-mono rounded-[4px] border border-[#ededed]/15 bg-[#232325] px-2 py-0.5 text-[11px] font-normal text-[#a1a1a6]">
             {letter.stamp}
           </span>
-          <span className="mt-1 ea-mono text-[9.5px] tracking-[0.08em] text-[#9d9d9d]">
+          <span className="mt-1 ea-mono text-[11px] text-[#85858b]">
             {letter.postmark}
           </span>
         </div>
       </div>
 
       {/* Self-writing body */}
-      <div className="min-h-[112px] text-[13.5px] leading-[1.68] text-[#e0e0e0]">
+      <div className="min-h-[104px] text-[13px] leading-[1.6] text-[#a1a1a6]">
         <span>{visibleBody}</span>
         {!isComplete && (
           <span
             aria-hidden="true"
-            className="ea-caret ml-0.5 inline-block h-[14px] w-[1.5px] translate-y-[2px] bg-white"
+            className="ea-caret ml-0.5 inline-block h-[14px] w-[1.5px] translate-y-[2px] bg-[#ededed]"
           />
         )}
       </div>
 
       {/* Footer signature + Immszkyy monochrome emblem */}
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-white/10 pt-3">
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#ededed]/10 pt-3">
         <div className="min-w-0">
-          <p className="truncate text-[12px] font-medium text-white">
+          <p className="truncate text-[13px] font-medium text-[#ededed]">
             {isComplete ? activeNote.signoff : letter.sealing}
           </p>
-          <p className="ea-mono text-[10px] tracking-[0.06em] uppercase text-[#9d9d9d]">
+          <p className="ea-mono text-[12px] tabular-nums text-[#85858b]">
             {letter.counterLabel} {counterStr}
           </p>
         </div>
 
         <div
           aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-white/[0.06]"
+          className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[8px] border border-[#ededed]/10 bg-[#232325]"
         >
           {letter.sealLogoSrc ? (
             <img
@@ -1466,7 +1441,7 @@ function StudioLetterPad({
               className="h-5 w-5 object-contain"
             />
           ) : (
-            <span className="ea-display text-[11px] font-extrabold text-white">
+            <span className="ea-display text-[12px] font-medium text-[#ededed]">
               {letter.seal}
             </span>
           )}
@@ -2041,14 +2016,14 @@ export function Elias({
             {/* Desktop & Tablet Split Editorial Columns (hidden on mobile <768px for clean airy composition) */}
             <div className="relative z-30 mt-5 hidden md:grid w-full grid-cols-1 items-end gap-8 lg:mt-auto lg:grid-cols-[minmax(280px,360px)_1fr_minmax(280px,330px)] lg:gap-6">
               {/* Left Column: Intro Copy + 3D Dark Folio Showcase */}
-              <div data-build-slot="left-col" className="flex flex-col gap-3.5 lg:gap-3.5">
+              <div data-build-slot="left-col" className="flex flex-col gap-4">
                 <div className="space-y-2">
                   {/* Quiet unboxed roles metadata */}
                   <m.div
                     initial={{ opacity: 0, y: 12 }}
                     animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
                     transition={{ ...revealTransition, delay: prefersReduced || useStagedBuild ? 0 : 0.22 }}
-                    className="flex flex-wrap items-center gap-2 ea-mono text-[11px] tracking-[0.09em] uppercase text-[#a8a8a8]"
+                    className="flex flex-wrap items-center gap-2 ea-mono text-[12px] tracking-[0.01em] text-[#85858b]"
                   >
                     {intro.roles.map((role, idx) => (
                       <Fragment key={role}>
@@ -2059,7 +2034,7 @@ export function Elias({
                   </m.div>
 
                   {/* Masked Headline */}
-                  <h2 className="ea-display text-[clamp(1.38rem,1.95vw,2rem)] font-extrabold leading-[1.06] tracking-[-0.03em] text-white [text-wrap:balance]">
+                  <h2 className="ea-display text-[clamp(1.5rem,2vw,2rem)] font-medium leading-[1.15] tracking-[-0.02em] text-[#ededed] [text-wrap:balance]">
                     {intro.headline.map((line, idx) => (
                       <span key={line} className="block overflow-hidden">
                         <m.span
@@ -2088,7 +2063,7 @@ export function Elias({
                     initial={{ opacity: 0, y: 14 }}
                     animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
                     transition={{ ...revealTransition, delay: prefersReduced ? 0 : useStagedBuild ? 0.12 : 0.38 }}
-                    className="max-w-[34ch] text-[12.5px] leading-[1.52] text-[#bdbdbd] xl:text-[13.5px]"
+                    className="max-w-[34ch] text-[13px] leading-[1.55] text-[#a1a1a6] xl:text-[14px]"
                   >
                     {intro.description}
                   </m.p>
@@ -2107,9 +2082,9 @@ export function Elias({
               {/* Center Spacer Column (occupied by cut-out portrait on desktop) */}
               <div className="hidden lg:block" aria-hidden="true" />
 
-              {/* Right Column: Dark-Glass Studio Brief + Social Links */}
-              <div data-build-slot="right-col" className="flex flex-col items-start gap-5 lg:items-end">
-                <div className="hidden lg:block">
+              {/* Right Column: Graphite Studio Brief + Social Links */}
+              <div data-build-slot="right-col" className="flex flex-col items-start gap-4 lg:items-end">
+                <div className="hidden w-full max-w-[316px] lg:block">
                   <StudioLetterPad letter={letter} started={columnsReady} />
                 </div>
 
@@ -2118,9 +2093,9 @@ export function Elias({
                   initial={{ opacity: 0, y: 14 }}
                   animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
                   transition={{ ...revealTransition, delay: prefersReduced ? 0 : useStagedBuild ? 0.16 : 0.56 }}
-                  className="flex w-full max-w-[316px] items-center justify-between gap-2 border-t border-white/10 pt-3.5"
+                  className="flex w-full max-w-[316px] items-center justify-between gap-2 border-t border-[#ededed]/10 pt-3"
                 >
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-4">
                     {socialLinks.map((link) => (
                       <a
                         key={link.label}
@@ -2129,10 +2104,10 @@ export function Elias({
                         rel="noopener noreferrer"
                         onMouseEnter={() => setCursorLabel('OPEN')}
                         onMouseLeave={() => setCursorLabel(null)}
-                        className="inline-flex items-center gap-0.5 text-[12px] font-medium text-[#d8d8d8] transition-colors hover:text-white whitespace-nowrap"
+                        className="inline-flex items-center gap-1 text-[13px] font-normal text-[#a1a1a6] transition-colors hover:text-[#ededed] whitespace-nowrap"
                       >
                         <span>{link.label}</span>
-                        <ArrowUpRightIcon className="h-3 w-3 opacity-60" aria-hidden="true" />
+                        <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
                       </a>
                     ))}
                   </div>
@@ -2144,10 +2119,10 @@ export function Elias({
                     }}
                     onMouseEnter={() => setCursorLabel('SCROLL')}
                     onMouseLeave={() => setCursorLabel(null)}
-                    className="inline-flex items-center gap-1 ea-mono text-[10.5px] uppercase tracking-[0.08em] text-white hover:opacity-80 whitespace-nowrap shrink-0"
+                    className="inline-flex items-center gap-1 ea-mono text-[12px] text-[#ededed] hover:opacity-80 whitespace-nowrap shrink-0"
                   >
                     <span>Karya</span>
-                    <ArrowRightIcon className="h-3 w-3" aria-hidden="true" />
+                    <ArrowRightIcon className="h-3.5 w-3.5" aria-hidden="true" />
                   </a>
                 </m.div>
               </div>

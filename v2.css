@@ -50,12 +50,11 @@ html.lenis body {
 .v2-label {
     display: block;
     font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--muted, #9d9d9d);
-    margin-bottom: 28px;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: var(--muted, #85858b);
+    margin-bottom: 24px;
 }
 
 .v2-word {
@@ -281,10 +280,11 @@ html.lenis body {
 
 .v2-skill-badge-idx {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.68rem;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    color: rgba(255, 255, 255, 0.34);
+    font-size: 12px;
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: #85858b;
 }
 
 .v2-skill-icon {
@@ -351,12 +351,12 @@ html.lenis body {
 
 .v2-skill-badge-label {
     font-family: 'Poppins', sans-serif;
-    font-size: 0.94rem;
+    font-size: 15px;
     font-weight: 500;
-    letter-spacing: -0.01em;
-    color: rgba(244, 244, 245, 0.94);
+    letter-spacing: 0;
+    color: #ededed;
     text-align: left;
-    line-height: 1.2;
+    line-height: 1.25;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -364,11 +364,10 @@ html.lenis body {
 
 .v2-skill-badge-level {
     font-family: 'IBM Plex Mono', monospace;
-    font-size: 0.65rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.42);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+    color: #85858b;
     white-space: nowrap;
 }
 

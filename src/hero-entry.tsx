@@ -95,8 +95,8 @@ function ImmszkyyHeroApp() {
         height: 1099,
       }}
       intro={{
-        roles: ['CAPCUT & ALIGHT', 'VS CODE', 'VIDEOGRAPHER & PHOTOGRAPHER'],
-        headline: ['Ngoding, ngopi,', 'motret, hingga', 'videografi cinematik.'],
+        roles: ['CapCut & Alight', 'VS Code', 'Videografi & Fotografi'],
+        headline: ['Ngoding, ngopi,', 'motret, hingga', 'videografi cinematik'],
         description:
           "Dari mengelola D' Alay Café, menulis kode di VS Code, memotret prewedding & jalur gunung, menyunting video cinematik, hingga siap jadi pahlawan hati.",
       }}
@@ -200,28 +200,28 @@ function ImmszkyyHeroApp() {
         ctaLabel: 'Lihat Portofolio',
       }}
       letter={{
-        heading: 'Halo Pengunjung,',
-        stamp: 'MULTI TALENT',
-        postmark: 'IMMSZKYY',
+        heading: 'Catatan studio',
+        stamp: 'Multi-disiplin',
+        postmark: 'Immszkyy',
         seal: 'IZ',
         sealLogoSrc: './assets/Logo-navbar.webp',
-        sealing: 'Siap berkarya',
+        sealing: 'Menulis catatan',
         counterLabel: 'Profil',
         notes: [
           {
-            date: 'CATATAN KARYA — 01',
+            date: 'Catatan 01',
             body: "Bukan cuma soal ngoding di VS Code, tapi juga turun langsung mengelola bisnis kopi D' Alay Café dan berkarya lewat lensa.",
             signoff: '— Immszkyy',
           },
           {
-            date: 'CATATAN KARYA — 02',
-            body: 'Dari sesi foto prewedding, mendaki gunung, hingga editing video cinematik di CapCut & Alight Motion—semua digarap totalitas.',
-            signoff: '— Visual, Kode & Lapangan',
+            date: 'Catatan 02',
+            body: 'Dari sesi foto prewedding, mendaki gunung, hingga editing video cinematik di CapCut & Alight Motion.',
+            signoff: '— Visual, kode & lapangan',
           },
           {
-            date: 'CATATAN KARYA — 03',
-            body: 'Soal hati yang pernah terluka pun sudah tamat—sekarang siap jadi pahlawan hati paling tulus dan setia. Yuk diskusi atau ngopi!',
-            signoff: '— Fast Response WA & IG',
+            date: 'Catatan 03',
+            body: 'Soal hati yang pernah terluka pun sudah selesai — sekarang siap hadir sebagai pahlawan hati yang tulus.',
+            signoff: '— Respons cepat WA & IG',
           },
         ],
       }}
@@ -323,7 +323,7 @@ if (helixPortfolioEl) {
         screens={2.6}
         greeting="PORTOFOLIO"
         name="KARYA."
-        count="( 06 KARYA PILIHAN )"
+        count="06 karya pilihan"
         bio="Bisnis kopi D' Alay Café, coding VS Code, fotografi prewedding, pendakian gunung, video cinematik, hingga kepahlawanan hati."
         note={{
           prefix: 'Koleksi lengkap tersedia di Instagram',

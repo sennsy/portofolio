@@ -256,10 +256,10 @@ export function NavBar({
           className={cn(
             'relative flex items-center gap-2 rounded-full',
             'px-2.5 py-2',
-            'bg-[linear-gradient(145deg,rgba(48,48,50,0.88),rgba(17,17,19,0.92))]',
-            'border border-white/15',
-            'shadow-[0_18px_46px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.12)]',
-            'backdrop-blur-xl'
+            'bg-[#19191b]/95',
+            'border border-[#ededed]/10',
+            'shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]',
+            'backdrop-blur-md'
           )}
         >
           {brand && (
@@ -312,11 +312,11 @@ export function NavBar({
                   onClick={(e) => handleNavigate(e, item.url, item.name)}
                   className={cn(
                     'relative flex flex-row items-center justify-center cursor-pointer',
-                    'rounded-full px-5 py-2.5 min-h-[38px]',
-                    'text-[13.5px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap shrink-0',
-                    'transition-colors duration-200 select-none',
-                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
-                    isActive ? 'text-white' : 'text-white/65 hover:text-white'
+                    'rounded-full px-4 py-2 min-h-[36px]',
+                    'text-[14px] leading-none font-medium tracking-normal whitespace-nowrap shrink-0',
+                    'transition-colors duration-150 select-none',
+                    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ededed]',
+                    isActive ? 'text-[#ededed]' : 'text-[#a1a1a6] hover:text-[#ededed]'
                   )}
                 >
                   <span className="relative z-10 pointer-events-none">{item.name}</span>
@@ -324,21 +324,18 @@ export function NavBar({
                   {isActive && (
                     <motion.div
                       layoutId="tubelight-lamp"
-                      className="pointer-events-none absolute inset-0 rounded-full bg-white/12 border border-white/18 z-0"
+                      className="pointer-events-none absolute inset-0 rounded-full bg-white/12 border border-white/18 z-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
                       initial={false}
                       transition={
                         prefersReduced
                           ? { duration: 0.15 }
-                          : { type: 'spring', stiffness: 320, damping: 30 }
+                          : { type: 'spring', stiffness: 360, damping: 32 }
                       }
                     >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -top-[8px] left-1/2 -translate-x-1/2 w-10 h-[3px] bg-white rounded-full shadow-[0_0_12px_rgba(255,255,255,0.95)]"
-                      >
-                        <div className="absolute w-14 h-6 bg-white/25 rounded-full blur-md -top-2 -left-2" />
-                        <div className="absolute w-10 h-5 bg-white/30 rounded-full blur-md -top-1 left-0" />
-                        <div className="absolute w-6 h-3.5 bg-white/45 rounded-full blur-sm top-0 left-2" />
+                      <div className="pointer-events-none absolute -top-[9px] left-1/2 -translate-x-1/2 w-10 h-[3px] rounded-full bg-white shadow-[0_0_14px_rgba(255,255,255,0.95),0_4px_20px_rgba(255,255,255,0.55)]">
+                        <div className="absolute -top-2 -left-2 w-14 h-6 rounded-full bg-white/25 blur-md" />
+                        <div className="absolute -top-1 left-0 w-10 h-5 rounded-full bg-white/30 blur-sm" />
+                        <div className="absolute top-0 left-2 w-6 h-4 rounded-full bg-white/40 blur-[6px]" />
                       </div>
                     </motion.div>
                   )}
@@ -349,15 +346,15 @@ export function NavBar({
 
           {cta && (
             <>
-              <span aria-hidden="true" className="block h-5 w-px bg-white/14 shrink-0" />
+              <span aria-hidden="true" className="block h-5 w-px bg-[#ededed]/10 shrink-0" />
               <a
                 href={cta.href}
                 onClick={(e) => handleNavigate(e, cta.href, items[items.length - 1]?.name)}
                 className={cn(
                   'inline-flex items-center justify-center gap-1.5 rounded-full shrink-0 whitespace-nowrap cursor-pointer',
-                  'bg-white text-[#111111] h-9 px-5 text-[13px] font-semibold leading-none tracking-[-0.01em]',
-                  'transition-all duration-200 hover:scale-[1.03] hover:bg-[#ededed] active:scale-[0.98]',
-                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+                  'bg-[#ededed] text-[#141415] h-9 px-4 text-[13px] font-medium leading-none tracking-normal',
+                  'transition-colors duration-150 hover:bg-white active:scale-[0.98]',
+                  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ededed]'
                 )}
               >
                 <span className="pointer-events-none">{cta.label}</span>
@@ -412,15 +409,15 @@ export function NavBar({
                 width={28}
                 height={28}
                 decoding="async"
-                className="h-7 w-7 object-contain shrink-0 pointer-events-none drop-shadow-[0_0_10px_rgba(255,255,255,0.22)]"
+                className="h-7 w-7 object-contain shrink-0 pointer-events-none"
               />
             )}
             <span className="flex flex-col leading-none">
-              <span className="text-[13.5px] font-extrabold tracking-[-0.02em] text-white uppercase">
-                {brand?.name ?? 'IMMSZKYY'}
+              <span className="text-[14px] font-medium tracking-normal text-[#ededed]">
+                {brand?.name ?? 'Immszkyy'}
               </span>
-              <span className="mt-[3px] font-['IBM_Plex_Mono',monospace] text-[8.5px] tracking-[0.2em] text-white/65 uppercase">
-                {brand?.subtitle ?? 'VISUAL STUDIO'}
+              <span className="mt-[3px] font-['IBM_Plex_Mono',monospace] text-[10px] tracking-[0.02em] text-[#85858b]">
+                Visual studio
               </span>
             </span>
           </a>

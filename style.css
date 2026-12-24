@@ -70,27 +70,27 @@ body{
 
     min-height:100vh;
 
-    color:#fff;
+    color:#ededed;
 
-    background-color:#121215;
+    background-color:#141415;
 
 }
 
 
 
 :root{
-    --dark1:#262626;
-    --dark2:#1f1f1f;
-    --dark3:#171717;
+    --dark1:#232325;
+    --dark2:#19191b;
+    --dark3:#0f0f10;
 
-    --bg:#080808;
-    --bg2:#141414;
-    --card:#1a1a1a;
-    --card2:#232323;
+    --bg:#0f0f10;
+    --bg2:#141415;
+    --card:#19191b;
+    --card2:#232325;
 
-    --white:#ffffff;
-    --silver:#d8d8d8;
-    --muted:#9d9d9d;
+    --white:#ededed;
+    --silver:#a1a1a6;
+    --muted:#85858b;
 }
 
 /* ========================= */
@@ -100,69 +100,24 @@ body{
 
 
 body::before{
-
     content:"";
-
     position:fixed;
-
-    inset:-15%;
-
+    inset:0;
     pointer-events:none;
-
     z-index:-3;
-
     background:
-
-    radial-gradient(
-        circle at 18% 28%,
-        rgba(255,255,255,.11) 0%,
-        rgba(255,255,255,.04) 24%,
-        transparent 52%
-    ),
-
-    radial-gradient(
-        circle at 82% 32%,
-        rgba(255,255,255,.09) 0%,
-        rgba(255,255,255,.03) 26%,
-        transparent 55%
-    ),
-
-    radial-gradient(
-        circle at 46% 78%,
-        rgba(255,255,255,.06) 0%,
-        rgba(255,255,255,.02) 28%,
-        transparent 58%
-    );
-
-    animation:bgGlow 18s ease-in-out infinite alternate;
-    will-change:transform;
-
+        radial-gradient(circle at 18% 28%, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.04) 24%, transparent 52%),
+        radial-gradient(circle at 82% 32%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0.03) 26%, transparent 55%),
+        radial-gradient(circle at 46% 78%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.02) 28%, transparent 58%);
 }
 
 body::after{
-
     content:"";
-
     position:fixed;
-
     inset:0;
-
     pointer-events:none;
-
     z-index:-1;
-
-    background:
-
-    radial-gradient(
-
-        circle,
-
-        transparent 45%,
-
-        rgba(0,0,0,.12) 100%
-
-    );
-
+    background:radial-gradient(circle at 50% 0%, rgba(255,255,255,0.04) 0%, transparent 55%);
 }
 
 
