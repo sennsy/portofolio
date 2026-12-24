@@ -1,4 +1,8 @@
 import gsap from 'gsap'
+import {
+  createNoiseDissolveController,
+  type NoiseDissolveController,
+} from './v4-noise-dissolve'
 
 /**
  * Single master intensity knob for all v4 BRUTAL motion effects:
@@ -299,6 +303,7 @@ export function createVelocityFxController(isMobile: boolean): VelocityFxControl
 /* -------------------------------------------------------------------------- */
 
 export type ScrollStyle =
+  | 'noise-dissolve'
   | 'slide-snappy'
   | 'horizontal-curtain'
   | 'iris-zoom'
@@ -328,6 +333,13 @@ const easeSharpBlade = (t: number): number =>
   t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2
 
 export const SCROLL_STYLES: Record<ScrollStyle, ScrollStyleConfig> = {
+  'noise-dissolve': {
+    id: 'noise-dissolve',
+    label: 'NOISE TEAR',
+    duration: 0.78,
+    cooldownMs: 140,
+    easing: easePower3InOut,
+  },
   'slide-snappy': {
     id: 'slide-snappy',
     label: 'SNAP SLIDE',
@@ -365,14 +377,14 @@ const STYLE_CYCLE: ScrollStyle[] = [
   'diagonal-blade',
 ]
 
-// Distinct signature style per forward transition so every scroll step feels new
+// Distinct signature style per forward transition; Home <-> Portofolio uses monochrome noise dissolve
 const PAIR_STYLE_MAP: Record<string, ScrollStyle> = {
-  'hero->portfolio': 'slide-snappy',
+  'hero->portfolio': 'noise-dissolve',
   'portfolio->tentang': 'horizontal-curtain',
   'tentang->penutup': 'iris-zoom',
   'penutup->tentang': 'diagonal-blade',
   'tentang->portfolio': 'iris-zoom',
-  'portfolio->hero': 'horizontal-curtain',
+  'portfolio->hero': 'noise-dissolve',
 }
 
 export function pickNextScrollStyle(
@@ -386,8 +398,8 @@ export function pickNextScrollStyle(
     const prevIdx = lastStyle ? STYLE_CYCLE.indexOf(lastStyle) : -1
     candidate = STYLE_CYCLE[(prevIdx + 1) % STYLE_CYCLE.length]
   }
-  // Never repeat the exact same scroll style consecutively
-  if (candidate === lastStyle) {
+  // Never repeat the exact same scroll style consecutively (except hero<->portfolio signature tear)
+  if (candidate !== 'noise-dissolve' && candidate === lastStyle) {
     const idx = STYLE_CYCLE.indexOf(candidate)
     candidate = STYLE_CYCLE[(idx + 1) % STYLE_CYCLE.length]
   }
@@ -410,6 +422,17 @@ export function applySectionEnterVisual(
 ): void {
   const fullInset = 'inset(0% 0% 0% 0% round 0px)'
   const fullPoly = 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)'
+
+  if (style === 'noise-dissolve') {
+    // WebGL noise overlay carries the tear; give the incoming stage only a subtle depth settle
+    tl.fromTo(
+      visualTarget,
+      { scale: 1 + 0.025 * scale },
+      { scale: 1, duration: isMobile ? 0.52 : 0.68, ease: 'power3.out' },
+      0.12
+    ).set(veil, { opacity: 0 }, 0)
+    return
+  }
 
   if (style === 'horizontal-curtain') {
     const startClip =
@@ -531,6 +554,15 @@ export function applySectionLeaveVisual(
   scale: number,
   isMobile: boolean
 ): void {
+  if (style === 'noise-dissolve') {
+    tl.to(
+      visualTarget,
+      { scale: 1 - 0.02 * scale, duration: 0.36, ease: 'power2.in' },
+      0
+    ).set(veil, { opacity: 0 }, 0)
+    return
+  }
+
   if (style === 'horizontal-curtain') {
     tl.to(
       visualTarget,
@@ -645,6 +677,7 @@ export function createPageTransitionEngine(
   const scale = getBrutalScale(isMobile)
   const activeTimelines: gsap.core.Timeline[] = []
   let lastStyle: ScrollStyle | null = null
+  let noiseDissolve: NoiseDissolveController | null = null
 
   const track = (tl: gsap.core.Timeline) => {
     activeTimelines.push(tl)
@@ -766,6 +799,13 @@ export function createPageTransitionEngine(
     const style = forcedStyle ?? pickNextScrollStyle(fromId, toId, lastStyle)
     lastStyle = style
 
+    if (style === 'noise-dissolve' && fromId && fromId !== toId) {
+      if (!noiseDissolve) {
+        noiseDissolve = createNoiseDissolveController({ isMobile })
+      }
+      noiseDissolve.play(direction)
+    }
+
     if (fromId && fromId !== toId) {
       const fromEl = getSection(fromId)
       if (fromEl) {
@@ -788,6 +828,8 @@ export function createPageTransitionEngine(
   const destroy = () => {
     for (const tl of activeTimelines) tl.kill()
     activeTimelines.length = 0
+    noiseDissolve?.destroy()
+    noiseDissolve = null
     document.querySelectorAll<HTMLElement>('.v4-dim-veil').forEach((v) => v.remove())
     document
       .querySelectorAll<HTMLElement>('#hero, #portfolio, #portfolio .hrh-stage, #tentang, #penutup')

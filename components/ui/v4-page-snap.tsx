@@ -22,6 +22,10 @@ import {
   getEffectiveReducedMotion,
 } from './v4-debug-overlay'
 import { createMobileFx, type MobileFxController } from './v4m-mobile-fx'
+import {
+  createNoiseDissolveController,
+  type NoiseDissolveController,
+} from './v4-noise-dissolve'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -203,6 +207,17 @@ export function V4PageSnap() {
 
       // Tahap 3: Mobile enter/leave + ambient FX (skipped when reduced motion active)
       let mobileFx: MobileFxController | null = null
+      let mobileNoise: NoiseDissolveController | null = null
+      const triggerMobileHeroPortfolioTear = (fromIdx: number, toIdx: number) => {
+        if (reduced || isIntroLocked()) return
+        const isPair =
+          (fromIdx === 0 && toIdx === 1) || (fromIdx === 1 && toIdx === 0)
+        if (!isPair) return
+        if (!mobileNoise) {
+          mobileNoise = createNoiseDissolveController({ isMobile: true })
+        }
+        mobileNoise.play(toIdx > fromIdx ? 1 : -1)
+      }
       const ensureMobileFx = () => {
         if (!reduced && scroller && !mobileFx && !isIntroLocked()) {
           mobileFx = createMobileFx(scroller)
@@ -243,6 +258,7 @@ export function V4PageSnap() {
 
         const changed = emitPageChange(targetIdx)
         if (changed !== -1) {
+          triggerMobileHeroPortfolioTear(changed, targetIdx)
           setMobileState((prev) => ({ ...prev, idx: targetIdx }))
         }
         return true
@@ -262,6 +278,7 @@ export function V4PageSnap() {
               if (idx < 0) continue
               const changed = emitPageChange(idx)
               if (changed !== -1) {
+                triggerMobileHeroPortfolioTear(changed, idx)
                 setMobileState((prev) => ({ ...prev, idx }))
               }
             }
@@ -287,6 +304,8 @@ export function V4PageSnap() {
         window.clearTimeout(safetyTimer)
         mobileFx?.destroy()
         mobileFx = null
+        mobileNoise?.destroy()
+        mobileNoise = null
         navRo?.disconnect()
         io?.disconnect()
         window.removeEventListener('resize', measureNav)

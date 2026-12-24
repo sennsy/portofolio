@@ -230,42 +230,43 @@ export function SpidermanPortraitReveal({
   return (
     <div
       ref={rootRef}
-      style={maskBottomStyle}
-      className={`relative isolate h-full w-full drop-shadow-[0_0_48px_rgba(255,255,255,0.14)] ${className}`}
+      className={`relative isolate h-full w-full drop-shadow-[0_0_42px_rgba(255,255,255,0.14)] ${className}`}
     >
-      {/* z-0: Base original portrait — cleanly masked out inside the spotlight circle */}
-      <div ref={baseLayerRef} className="relative z-0 h-full w-full">
-        <img
-          src={src}
-          alt={alt}
-          width={width}
-          height={height}
-          loading="eager"
-          decoding="async"
-          fetchPriority="high"
-          referrerPolicy="no-referrer"
-          className="block h-full w-full select-none object-contain object-bottom"
-        />
-      </div>
+      <div style={maskBottomStyle} className="relative h-full w-full">
+        {/* z-0: Base original portrait — cleanly masked out inside the spotlight circle */}
+        <div ref={baseLayerRef} className="relative z-0 h-full w-full">
+          <img
+            src={src}
+            alt={alt}
+            width={width}
+            height={height}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            referrerPolicy="no-referrer"
+            className="block h-full w-full select-none object-contain object-bottom"
+          />
+        </div>
 
-      {/* z-10: Reveal portrait — clipped to the exact same circle above the base */}
-      <div
-        ref={revealLayerRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-hidden"
-      >
-        <img
-          src={spidermanSrc}
-          alt=""
-          width={1024}
-          height={1536}
-          decoding="async"
-          style={{
-            transform: 'translate(0.5%, -3.2%) scale(1.07)',
-            transformOrigin: '50% 35%',
-          }}
-          className="block h-full w-full select-none object-contain object-bottom"
-        />
+        {/* z-10: Reveal portrait — clipped to the exact same circle above the base */}
+        <div
+          ref={revealLayerRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full overflow-hidden"
+        >
+          <img
+            src={spidermanSrc}
+            alt=""
+            width={1024}
+            height={1536}
+            decoding="async"
+            style={{
+              transform: 'translate(0.5%, -3.2%) scale(1.07)',
+              transformOrigin: '50% 35%',
+            }}
+            className="block h-full w-full select-none object-contain object-bottom"
+          />
+        </div>
       </div>
     </div>
   )
