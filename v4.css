@@ -155,11 +155,14 @@ html.v4-snap-enabled #tentang .v2-about-text {
 }
 
 html.v4-snap-enabled #tentang .v2-skill-frame {
-    padding: clamp(14px, 2.2svh, 28px) clamp(18px, 2.6vw, 34px);
+    padding: 0;
+    width: 100%;
+    max-width: 390px;
 }
 
-html.v4-snap-enabled #tentang .v2-skill-img {
-    max-width: clamp(140px, min(28vw, 32svh), 290px);
+html.v4-snap-enabled #tentang .v2-skill-img,
+html.v4-snap-enabled #tentang .v2-skill-grid {
+    max-width: none;
     height: auto;
 }
 
@@ -1193,11 +1196,13 @@ html.v4m-active #tentang .v2-about-text {
 }
 
 html.v4m-active #tentang .v2-skill-frame {
-    padding: clamp(12px, 2svh, 20px) clamp(16px, 4vw, 24px) !important;
+    padding: 0 !important;
+    max-width: 100% !important;
 }
 
-html.v4m-active #tentang .v2-skill-img {
-    max-width: clamp(140px, 42vw, 210px) !important;
+html.v4m-active #tentang .v2-skill-img,
+html.v4m-active #tentang .v2-skill-grid {
+    max-width: none !important;
     height: auto;
 }
 

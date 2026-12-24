@@ -279,9 +279,9 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
   karyaLayer.className = 'v4m-karya-float-layer'
   karyaLayer.setAttribute('aria-hidden', 'true')
   const karyaFloats = [
-    makeFloatImg('v4m-kf-1', './assets/poster2.webp', -9, 1),
-    makeFloatImg('v4m-kf-2', './assets/Feed-1.webp', 8, 2),
-    makeFloatImg('v4m-kf-3', './assets/clothing1.webp', -6, 3),
+    makeFloatImg('v4m-kf-1', '/assets/aistudio/1798121411459_fbc5ceaf.jpg', -9, 1),
+    makeFloatImg('v4m-kf-2', '/assets/aistudio/1798119049538__1__e746cab5.jpg', 8, 2),
+    makeFloatImg('v4m-kf-3', '/assets/aistudio/1798118953114_4d733fef.png', -6, 3),
   ]
   if (portfolio) {
     karyaFloats.forEach((f) => karyaLayer.appendChild(f.outer))
@@ -377,8 +377,8 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
   const tentangPin = tentang?.querySelector<HTMLElement>('.v2-about-pin') ?? null
   let tentangMq: { el: HTMLElement; tween: gsap.core.Tween } | null = null
   const tentangFloats = [
-    makeFloatImg('v4m-tf-1', './assets/poster-produk1.webp', 8, 4),
-    makeFloatImg('v4m-tf-2', './assets/poster2.webp', -10, 5),
+    makeFloatImg('v4m-tf-1', '/assets/aistudio/1798119656501_df0f42d0.png', 8, 4),
+    makeFloatImg('v4m-tf-2', './assets/agustusan-thumb.jpg', -10, 5),
   ]
   const tentangFloatLayer = document.createElement('div')
   tentangFloatLayer.className = 'v4m-tentang-float-layer'
@@ -387,7 +387,7 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
   if (tentangPin) {
     tentangMq = makeMarquee(
       'v4m-tentang-marquee',
-      ['IMMSZKYY', 'DESIGN', 'LOGO', 'BANNER', 'POSTER'],
+      ['IMMSZKYY', 'COFFEE', 'CODING', 'PREWEDDING', 'CINEMA'],
       'right'
     )
     tentangPin.insertBefore(tentangMq.el, tentangPin.firstChild)
@@ -552,8 +552,8 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
   const penutup = document.getElementById('penutup')
   const kontakSection = penutup?.querySelector<HTMLElement>('#kontak') ?? null
   const kontakFloats = [
-    makeFloatImg('v4m-cf-1', './assets/poster-produk2.webp', -8, 6),
-    makeFloatImg('v4m-cf-2', './assets/clothing2.webp', 9, 7),
+    makeFloatImg('v4m-cf-1', '/assets/aistudio/1798121248392_924f9e32.png', -8, 6),
+    makeFloatImg('v4m-cf-2', '/assets/aistudio/1798119049538__1__e746cab5.jpg', 9, 7),
   ]
   const kontakFloatLayer = document.createElement('div')
   kontakFloatLayer.className = 'v4m-kontak-float-layer'

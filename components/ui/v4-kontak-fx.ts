@@ -24,7 +24,7 @@ interface ContactFloatSpec {
 const CONTACT_FLOATS: ContactFloatSpec[] = [
   {
     cls: 'v4-cf-1',
-    src: './assets/poster-produk2.webp',
+    src: '/assets/aistudio/1798121248392_924f9e32.png',
     speed: 0.7,
     baseOpacity: 0.16,
     baseRot: -7,
@@ -32,7 +32,7 @@ const CONTACT_FLOATS: ContactFloatSpec[] = [
   },
   {
     cls: 'v4-cf-2',
-    src: './assets/Feed-2.webp',
+    src: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
     speed: 1.15,
     baseOpacity: 0.2,
     baseRot: 9,
@@ -40,7 +40,7 @@ const CONTACT_FLOATS: ContactFloatSpec[] = [
   },
   {
     cls: 'v4-cf-3',
-    src: './assets/clothing2.webp',
+    src: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
     speed: 1.35,
     baseOpacity: 0.2,
     baseRot: -5,
@@ -48,7 +48,7 @@ const CONTACT_FLOATS: ContactFloatSpec[] = [
   },
   {
     cls: 'v4-cf-4',
-    src: './assets/banner.webp',
+    src: './assets/agustusan-thumb.jpg',
     speed: 0.65,
     baseOpacity: 0.14,
     baseRot: 6,

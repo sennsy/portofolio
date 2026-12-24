@@ -95,94 +95,120 @@ function ImmszkyyHeroApp() {
         height: 1099,
       }}
       intro={{
-        roles: ['DESAINER GRAFIS', 'VISUAL CREATOR'],
-        headline: ['Desain visual', 'modern & kreatif', 'untuk brand Anda.'],
+        roles: ['CAPCUT & ALIGHT', 'VS CODE', 'VIDEOGRAPHER & PHOTOGRAPHER'],
+        headline: ['Ngoding, ngopi,', 'motret, hingga', 'videografi cinematik.'],
         description:
-          'Pengalaman lebih dari 2 tahun mendesain visual modern, kreatif, dan berorientasi hasil bagi brand, bisnis, serta content creator.',
+          "Dari mengelola D' Alay Café, menulis kode di VS Code, memotret prewedding & jalur gunung, menyunting video cinematik, hingga siap jadi pahlawan hati.",
       }}
       books={[
         {
-          title: 'Poster Produk',
-          subtitle: 'Commercial Visual',
+          title: "D' Alay Café",
+          subtitle: 'Bisnis Kopi',
           year: 'ED. 01',
           excerpt:
-            'Komposisi visual tajam untuk menonjolkan produk, promo, dan kampanye jualan agar langsung menarik perhatian audiens.',
-          detail: 'Mulai Rp20.000 · Estimasi 1–2 hari',
+            "Bisnis kedai kopi D' Alay Café — meracik Fine Robusta Temanggung dengan konsep ikonik 'Satu sruputan, menghapus seluruh harapan.'",
+          detail: "D'Gemati Coffee · F&B Brand Owner",
           coverBg: '#1d1d1d',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: './assets/poster-produk1.webp',
+          image: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
           href: '#portfolio',
         },
         {
-          title: 'Feed Instagram',
-          subtitle: 'Social Media Grid',
+          title: 'Coding & VS Code',
+          subtitle: 'Web & Development',
           year: 'ED. 02',
           excerpt:
-            'Tampilan feed dan carousel konsisten dengan hirarki tipografi rapi supaya identitas akun tampil lebih kredibel.',
-          detail: 'Revisi cepat · Format siap upload',
-          coverBg: '#222222',
-          coverFg: '#ffffff',
-          accent: '#d8d8d8',
-          image: './assets/Feed-1.webp',
-          href: '#portfolio',
-        },
-        {
-          title: 'Clothing & Merch',
-          subtitle: 'Apparel Graphic',
-          year: 'ED. 03',
-          excerpt:
-            'Artwork grafis berkarakter untuk kaos, hoodie, dan merchandise brand lokal dengan detail siap cetak resolusi tinggi.',
-          detail: 'High-res print ready · Original layout',
+            'Merangkai baris demi baris kode di VS Code menjadi website interaktif yang hidup—ditemani semangkuk mi hangat tiap debugging.',
+          detail: 'VS Code · Frontend & Interaksi',
           coverBg: '#1a1a1a',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: './assets/clothing1.webp',
+          image: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
           href: '#portfolio',
         },
         {
-          title: 'Thumbnail & Banner',
-          subtitle: 'Creator Visuals',
-          year: 'ED. 04',
+          title: 'Foto Prewedding',
+          subtitle: 'Wedding Capture',
+          year: 'ED. 03',
           excerpt:
-            'Visual kontras tinggi yang mudah terbaca di layar kecil untuk mendongkrak CTR konten YouTube, stream, dan channel.',
-          detail: 'Click-worthy · Fast turnaround',
+            'Mengarahkan komposisi elegan, simetri latar bunga, dan pencahayaan hangat agar setiap momen prewedding terasa penuh cerita.',
+          detail: 'Photography · Pose & Lighting',
           coverBg: '#202020',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: './assets/thumbnail1.webp',
+          image: '/assets/aistudio/1798118953114_4d733fef.png',
+          href: '#portfolio',
+        },
+        {
+          title: 'Gunung Merbabu',
+          subtitle: 'Pendakian +1.520',
+          year: 'ED. 04',
+          excerpt:
+            'Menapaki Jalur Pendakian Suwanting Gunung Merbabu—ketangguhan fisik di alam bebas sekaligus kepekaan membidik momen petualangan.',
+          detail: 'TNGM Suwanting · Outdoor & Trail',
+          coverBg: '#1c1c1c',
+          coverFg: '#ffffff',
+          accent: '#d8d8d8',
+          image: '/assets/aistudio/1798119656501_df0f42d0.png',
+          href: '#portfolio',
+        },
+        {
+          title: 'Video Cinematik',
+          subtitle: 'Videografi & Edit',
+          year: 'ED. 05',
+          excerpt:
+            'Video sinematografi berirama tajam dengan pergerakan kamera mulus, color grading, serta pacing emosional via CapCut & Alight Motion.',
+          detail: '1920×1080 Cinematik · Lihat Video',
+          coverBg: '#191919',
+          coverFg: '#ffffff',
+          accent: '#d8d8d8',
+          image: './assets/agustusan-thumb.jpg',
+          href: '#portfolio',
+        },
+        {
+          title: 'Pahlawan Hati',
+          subtitle: 'Agak Alay Bucin',
+          year: 'ED. 06',
+          excerpt:
+            'Tak perlu terbang pakai kostum biru superhero untuk membuktikan kesetiaan—cukup selalu hadir menjaga hati biar tak terluka lagi.',
+          detail: 'Kepahlawanan Hati · Setia Tanpa Jeda',
+          coverBg: '#222222',
+          coverFg: '#ffffff',
+          accent: '#d8d8d8',
+          image: '/assets/aistudio/1798121248392_924f9e32.png',
           href: '#portfolio',
         },
       ]}
       bookCard={{
         href: '#portfolio',
         open: 'Klik kartu untuk buka preview',
-        close: 'Tutup & lihat layanan berikutnya',
+        close: 'Tutup & lihat karya berikutnya',
         folio: '01',
         ctaLabel: 'Lihat Portofolio',
       }}
       letter={{
-        heading: 'Halo Klien,',
-        stamp: 'OPEN ORDER',
+        heading: 'Halo Pengunjung,',
+        stamp: 'MULTI TALENT',
         postmark: 'IMMSZKYY',
         seal: 'IZ',
         sealLogoSrc: './assets/Logo-navbar.webp',
-        sealing: 'Siap dikerjakan',
-        counterLabel: 'Brief',
+        sealing: 'Siap berkarya',
+        counterLabel: 'Profil',
         notes: [
           {
-            date: 'CATATAN STUDIO — 01',
-            body: 'Setiap desain dimulai dari tujuan brand Anda. Kirim referensi singkat, saya bantu wujudkan visual yang tajam dan berkelas.',
+            date: 'CATATAN KARYA — 01',
+            body: "Bukan cuma soal ngoding di VS Code, tapi juga turun langsung mengelola bisnis kopi D' Alay Café dan berkarya lewat lensa.",
             signoff: '— Immszkyy',
           },
           {
-            date: 'CATATAN STUDIO — 02',
-            body: 'Mulai dari Rp20.000 per desain, estimasi pengerjaan 1–2 hari kerja dengan revisi fleksibel sampai hasilnya pas di hati.',
-            signoff: '— Paket Basic s/d Premium',
+            date: 'CATATAN KARYA — 02',
+            body: 'Dari sesi foto prewedding, mendaki jalur Merbabu, hingga editing video cinematik di CapCut & Alight Motion—semua digarap totalitas.',
+            signoff: '— Visual, Kode & Lapangan',
           },
           {
-            date: 'CATATAN STUDIO — 03',
-            body: 'Butuh poster produk, feed Instagram, grafis clothing, atau thumbnail? Klik Order Now untuk langsung mulai diskusi brief.',
+            date: 'CATATAN KARYA — 03',
+            body: 'Soal hati yang pernah terluka pun sudah tamat—sekarang siap jadi pahlawan hati paling tulus dan setia. Yuk diskusi atau ngopi!',
             signoff: '— Fast Response WA & IG',
           },
         ],
@@ -284,9 +310,9 @@ if (helixPortfolioEl) {
       <HelixRibbonHero
         screens={2.6}
         greeting="PORTOFOLIO"
-        name="DESAIN."
-        count="( 12 KARYA PILIHAN )"
-        bio="Kumpulan karya desain poster produk, feed Instagram, grafis clothing, thumbnail, dan banner untuk brand serta creator."
+        name="KARYA."
+        count="( 06 KARYA PILIHAN )"
+        bio="Bisnis kopi D' Alay Café, kepahlawanan hati, coding VS Code, fotografi prewedding, pendakian Gunung Merbabu, dan video cinematik."
         note={{
           prefix: 'Koleksi lengkap tersedia di Instagram',
           linkLabel: '@immszkyy',

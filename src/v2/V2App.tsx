@@ -544,7 +544,7 @@ export function V2App() {
                 Bukan sekadar rapi<span className="v2-brand-dot">.</span>
               </h2>
               <p className="v2-deck-sub">
-                Poster produk, feed Instagram, grafis clothing, sampai banner promosi dirancang tajam agar langsung menonjol di layar audiens.
+                Mulai dari kedai kopi D&apos; Alay Café, kode VS Code, foto prewedding &amp; pendakian Merbabu, video cinematik, hingga kepahlawanan hati.
               </p>
             </div>
           </div>
@@ -559,16 +559,31 @@ export function V2App() {
                   onClick={() => handleCategoryJump(item.category)}
                   aria-label={`Lihat kategori ${item.category}: ${item.title}`}
                 >
-                  <img
-                    src={item.src}
-                    alt={item.title}
-                    width={item.width}
-                    height={item.height}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    className="v2-deck-img"
-                  />
+                  {item.videoSrc ? (
+                    <video
+                      src={item.videoSrc}
+                      poster={item.src}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      draggable={false}
+                      className="v2-deck-img"
+                      aria-label={item.title}
+                    />
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt={item.title}
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      className="v2-deck-img"
+                    />
+                  )}
                   <div className="v2-deck-scrim" aria-hidden="true" />
                   <div className="v2-deck-content">
                     <span className="v2-deck-pill">

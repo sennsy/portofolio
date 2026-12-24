@@ -101,12 +101,13 @@ function detectContext(target: EventTarget | null): V6DetectedContext {
   const el = target instanceof Element ? target : document.body
 
   // 1. Artwork context (Helix cards, lightbox, 3D helix slices, Hero 3D folio preview)
-  const hrhLightboxImg = el.closest('.hrh-lightbox-img') as HTMLImageElement | null
+  const hrhLightboxImg = el.closest('.hrh-lightbox-img') as HTMLElement | null
   if (hrhLightboxImg) {
     const lightboxTitle = document
       .querySelector<HTMLElement>('.hrh-lightbox-title')
       ?.textContent?.trim()
-    const title = lightboxTitle || hrhLightboxImg.alt.trim() || 'karya ini'
+    const altAttr = hrhLightboxImg.getAttribute('alt')?.trim()
+    const title = lightboxTitle || altAttr || 'karya ini'
     return {
       kind: 'artwork',
       contextLabel: `KARYA · ${title}`,

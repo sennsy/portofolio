@@ -51,26 +51,35 @@ export function V2AboutContact({ copied, onCopyEmail }: V2AboutContactProps) {
               <p className="v2-about-statement">{V2_BRAND.aboutText}</p>
 
               <figure className="v2-skill-frame">
-                <img
-                  src={V2_ASSETS.skill.src}
-                  alt={V2_ASSETS.skill.alt}
-                  width={V2_ASSETS.skill.width}
-                  height={V2_ASSETS.skill.height}
-                  loading="lazy"
-                  decoding="async"
-                  className="v2-skill-img"
-                />
+                <div
+                  className="v2-skill-grid v2-skill-img"
+                  role="list"
+                  aria-label={V2_ASSETS.skill.alt}
+                >
+                  {V2_SKILLS.map((skill) => (
+                    <div key={skill.id} className="v2-skill-badge" role="listitem" title={skill.name}>
+                      <span className={`v2-skill-icon v2-skill-icon--${skill.id}`} aria-hidden="true">
+                        <img
+                          src={skill.iconSrc}
+                          alt=""
+                          className={`v2-skill-badge-photo ${skill.cover ? 'v2-skill-badge-photo--cover' : ''}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                      <span className="v2-skill-badge-label">{skill.shortLabel}</span>
+                    </div>
+                  ))}
+                </div>
                 <figcaption className="v2-skill-caption">
                   <span>{V2_BRAND.name}</span>
-                  <span>
-                    {V2_ASSETS.skill.width} × {V2_ASSETS.skill.height} PX
-                  </span>
+                  <span>{V2_SKILLS.length} KEAHLIAN</span>
                 </figcaption>
               </figure>
             </div>
 
             <div className="v2-about-right">
-              <ul className="v2-skill-list" aria-label="Daftar keahlian software">
+              <ul className="v2-skill-list" aria-label="Daftar keahlian">
                 {V2_SKILLS.map((skill) => (
                   <li key={skill.index} className="v2-skill-row">
                     <span className="v2-skill-index">{skill.index}</span>

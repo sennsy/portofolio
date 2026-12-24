@@ -5,13 +5,13 @@ export const STATUS_TEXT = "Terima order";
 export const V2_BRAND = {
   name: 'IMMSZKYY',
   displayBlock: 'IMMSZKYY.',
-  roles: 'DESAINER GRAFIS · VISUAL CREATOR',
+  roles: 'CAPCUT & ALIGHT · VS CODE · VIDEOGRAPHER & PHOTOGRAPHER',
   wordmark: 'PORTFOLIO',
-  headlineLines: ['Desain visual', 'modern & kreatif', 'untuk brand Anda.'],
+  headlineLines: ['Ngoding, ngopi,', 'motret, hingga', 'videografi cinematik.'],
   description:
-    'Pengalaman lebih dari 2 tahun mendesain visual modern, kreatif, dan berorientasi hasil bagi brand, bisnis, serta content creator.',
+    "Dari mengelola D' Alay Café, menulis kode di VS Code, memotret prewedding & jalur gunung, menyunting video cinematik, hingga siap jadi pahlawan hati.",
   aboutText:
-    'Saya ahli dalam Photoshop, mahir CapCut, dan familiar VS Code — menghasilkan konten visual profesional.',
+    'Saya mahir CapCut, jago Alight Motion, familiar VS Code, aktif sebagai videographer & photographer, dan spesialis hati yang terluka.',
   contactLead: 'Ceritakan kebutuhanmu, saya balas dengan penawaran.',
   copyright: '© 2026 Immszkyy. All Rights Reserved.',
 } as const;
@@ -40,7 +40,7 @@ export const V2_ASSETS = {
   },
   skill: {
     src: '/assets/skill.webp',
-    alt: 'Software yang dikuasai Immszkyy: CapCut, Visual Studio Code, dan Adobe Photoshop',
+    alt: 'Keahlian Immszkyy: CapCut, Alight Motion, VS Code, Videographer & Photographer, dan Hati yang Terluka',
     width: 340,
     height: 167,
   },
@@ -54,42 +54,93 @@ export const V2_SECTION_LABELS = {
 } as const;
 
 export type V2WorkCategoryId =
-  | 'Produk'
-  | 'Poster'
-  | 'Clothing'
-  | 'Thumbnail'
-  | 'Banner';
+  | 'Bisnis Kopi'
+  | 'Pahlawan Hati'
+  | 'VS Code'
+  | 'Fotografi'
+  | 'Pendakian'
+  | 'Videografi';
 
 export interface V2WorkItem {
   id: string;
   src: string;
+  videoSrc?: string;
   title: string;
   category: V2WorkCategoryId;
   tag: string;
+  description: string;
   width: number;
   height: number;
 }
 
 export const WORKS_DATA: V2WorkItem[] = [
-  { id: 'produk-01', src: '/assets/poster-produk1.webp', title: 'Poster Produk 01', category: 'Produk', tag: 'Produk', width: 760, height: 991 },
-  { id: 'produk-02', src: '/assets/poster-produk2.webp', title: 'Poster Produk 02', category: 'Produk', tag: 'Produk', width: 760, height: 991 },
-  { id: 'produk-03', src: '/assets/poster-produk3.webp', title: 'Poster Produk 03', category: 'Produk', tag: 'Produk', width: 760, height: 991 },
-  { id: 'feed-01', src: '/assets/Feed-1.webp', title: 'Feed Instagram 01', category: 'Produk', tag: 'Feed', width: 760, height: 991 },
-  { id: 'feed-02', src: '/assets/Feed-2.webp', title: 'Feed Instagram 02', category: 'Produk', tag: 'Feed', width: 760, height: 991 },
-  { id: 'feed-03', src: '/assets/Feed-3.webp', title: 'Feed Instagram 03', category: 'Produk', tag: 'Feed', width: 760, height: 991 },
-  { id: 'campaign-01', src: '/assets/dibikinin 1.webp', title: 'Social Campaign 01', category: 'Produk', tag: 'Campaign', width: 760, height: 991 },
-  { id: 'campaign-02', src: '/assets/dibikinin 2.webp', title: 'Social Campaign 02', category: 'Produk', tag: 'Campaign', width: 760, height: 991 },
-  { id: 'poster-01', src: '/assets/poster1.webp', title: 'Poster Visual 01', category: 'Poster', tag: 'Poster', width: 667, height: 870 },
-  { id: 'poster-02', src: '/assets/poster2.webp', title: 'Poster Visual 02', category: 'Poster', tag: 'Poster', width: 760, height: 991 },
-  { id: 'poster-03', src: '/assets/poster3.webp', title: 'Poster Visual 03', category: 'Poster', tag: 'Poster', width: 760, height: 991 },
-  { id: 'poster-04', src: '/assets/posteralek.webp', title: 'Poster Event', category: 'Poster', tag: 'Poster', width: 760, height: 991 },
-  { id: 'poster-05', src: '/assets/feed ig.webp', title: 'Feed Visual Poster', category: 'Poster', tag: 'Feed', width: 760, height: 991 },
-  { id: 'clothing-01', src: '/assets/clothing1.webp', title: 'Clothing Merch 01', category: 'Clothing', tag: 'Clothing', width: 760, height: 991 },
-  { id: 'clothing-02', src: '/assets/clothing2.webp', title: 'Apparel Graphic 02', category: 'Clothing', tag: 'Clothing', width: 760, height: 991 },
-  { id: 'clothing-03', src: '/assets/clothing3.webp', title: 'Apparel Graphic 03', category: 'Clothing', tag: 'Clothing', width: 760, height: 991 },
-  { id: 'thumb-01', src: '/assets/thumbnail1.webp', title: 'YouTube Thumbnail 01', category: 'Thumbnail', tag: 'Thumbnail', width: 760, height: 991 },
-  { id: 'thumb-02', src: '/assets/thumbnail2.webp', title: 'YouTube Thumbnail 02', category: 'Thumbnail', tag: 'Thumbnail', width: 760, height: 991 },
-  { id: 'banner-01', src: '/assets/banner.webp', title: 'Banner Promosi', category: 'Banner', tag: 'Banner', width: 760, height: 991 },
+  {
+    id: 'cafe-dalay',
+    src: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
+    title: "D' Alay Café",
+    category: 'Bisnis Kopi',
+    tag: 'Coffee Business',
+    description:
+      "Bisnis kedai kopi milik sendiri, D' Alay Café — racikan Fine Robusta Temanggung dengan identitas kemasan bertagline ikonik 'Satu sruputan, menghapus seluruh harapan.'",
+    width: 896,
+    height: 1600,
+  },
+  {
+    id: 'coding-vscode',
+    src: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
+    title: 'Coding & VS Code',
+    category: 'VS Code',
+    tag: 'Web Dev',
+    description:
+      'Merangkai baris demi baris kode di VS Code hingga menjadi web hidup dan responsif—ditemani semangkuk mi hangat tiap debugging malam.',
+    width: 1200,
+    height: 1600,
+  },
+  {
+    id: 'foto-prewedding',
+    src: '/assets/aistudio/1798118953114_4d733fef.png',
+    title: 'Foto Prewedding',
+    category: 'Fotografi',
+    tag: 'Prewedding',
+    description:
+      'Kemampuan mengarahkan pose, komposisi latar bunga, serta pencahayaan hangat untuk mengabadikan momen prewedding yang manis dan berkelas.',
+    width: 1200,
+    height: 1600,
+  },
+  {
+    id: 'gunung-merbabu',
+    src: '/assets/aistudio/1798119656501_df0f42d0.png',
+    title: 'Gunung Merbabu +1.520',
+    category: 'Pendakian',
+    tag: 'Outdoor',
+    description:
+      'Menaklukkan Jalur Pendakian Suwanting Gunung Merbabu—membuktikan ketangguhan pendakian sekaligus ketajaman membidik momen di alam terbuka.',
+    width: 900,
+    height: 1600,
+  },
+  {
+    id: 'video-cinematik',
+    src: '/assets/agustusan-thumb.jpg',
+    videoSrc: '/assets/aistudio/AGUSTUSAN_2026__2__bfcfc2f5.mp4',
+    title: 'Video Cinematik',
+    category: 'Videografi',
+    tag: 'Cinematik',
+    description:
+      'Hasil karya videographer profesional—pergerakan kamera halus, color grading cinematik, serta pacing dinamis dari CapCut & Alight Motion.',
+    width: 1920,
+    height: 1080,
+  },
+  {
+    id: 'pahlawan-hati',
+    src: '/assets/aistudio/1798121248392_924f9e32.png',
+    title: 'Pahlawan Hati',
+    category: 'Pahlawan Hati',
+    tag: 'Agak Alay Bucin',
+    description:
+      'Meskipun tak benar-benar terbang mengenakan kostum biru superhero, pemilik web ini siap jadi pahlawan hati paling setia—agak alay dan bucin sedikit tidak masalah, yang penting tulus menjaga.',
+    width: 1200,
+    height: 1080,
+  },
 ];
 
 export type V2FilterId = 'Semua' | V2WorkCategoryId;
@@ -100,18 +151,19 @@ export const WORKS_CATEGORIES: {
   count: number;
 }[] = [
   { id: 'Semua', label: 'Semua', count: WORKS_DATA.length },
-  { id: 'Produk', label: 'Produk & Feed', count: WORKS_DATA.filter((w) => w.category === 'Produk').length },
-  { id: 'Poster', label: 'Poster', count: WORKS_DATA.filter((w) => w.category === 'Poster').length },
-  { id: 'Clothing', label: 'Clothing', count: WORKS_DATA.filter((w) => w.category === 'Clothing').length },
-  { id: 'Thumbnail', label: 'Thumbnail', count: WORKS_DATA.filter((w) => w.category === 'Thumbnail').length },
-  { id: 'Banner', label: 'Banner', count: WORKS_DATA.filter((w) => w.category === 'Banner').length },
+  { id: 'Bisnis Kopi', label: 'Bisnis Kopi', count: WORKS_DATA.filter((w) => w.category === 'Bisnis Kopi').length },
+  { id: 'VS Code', label: 'VS Code', count: WORKS_DATA.filter((w) => w.category === 'VS Code').length },
+  { id: 'Fotografi', label: 'Prewedding', count: WORKS_DATA.filter((w) => w.category === 'Fotografi').length },
+  { id: 'Pendakian', label: 'Pendakian', count: WORKS_DATA.filter((w) => w.category === 'Pendakian').length },
+  { id: 'Videografi', label: 'Video Cinematik', count: WORKS_DATA.filter((w) => w.category === 'Videografi').length },
+  { id: 'Pahlawan Hati', label: 'Pahlawan Hati', count: WORKS_DATA.filter((w) => w.category === 'Pahlawan Hati').length },
 ];
 
 export const FEATURED: V2WorkItem[] = [
-  WORKS_DATA.find((w) => w.id === 'poster-01')!,
-  WORKS_DATA.find((w) => w.id === 'produk-01')!,
-  WORKS_DATA.find((w) => w.id === 'clothing-01')!,
-  WORKS_DATA.find((w) => w.id === 'banner-01')!,
+  WORKS_DATA.find((w) => w.id === 'cafe-dalay')!,
+  WORKS_DATA.find((w) => w.id === 'coding-vscode')!,
+  WORKS_DATA.find((w) => w.id === 'video-cinematik')!,
+  WORKS_DATA.find((w) => w.id === 'pahlawan-hati')!,
 ];
 
 export const LOGO_BRAND_ASSETS = [
@@ -121,9 +173,51 @@ export const LOGO_BRAND_ASSETS = [
 ] as const;
 
 export const V2_SKILLS = [
-  { index: '01', name: 'Photoshop', level: 'Ahli' },
-  { index: '02', name: 'CapCut', level: 'Mahir' },
-  { index: '03', name: 'VS Code', level: 'Familiar' },
+  {
+    id: 'capcut',
+    index: '01',
+    name: 'CapCut',
+    shortLabel: 'CapCut',
+    level: 'Mahir',
+    iconSrc: '/assets/aistudio/images_06db9ab2.png',
+    cover: false,
+  },
+  {
+    id: 'alight',
+    index: '02',
+    name: 'Alight Motion',
+    shortLabel: 'Alight Motion',
+    level: 'Jago',
+    iconSrc: '/assets/aistudio/images_b0795f41.png',
+    cover: true,
+  },
+  {
+    id: 'vscode',
+    index: '03',
+    name: 'VS Code',
+    shortLabel: 'VS Code',
+    level: 'Familiar',
+    iconSrc: '/assets/aistudio/images_c61d3944.jpg',
+    cover: false,
+  },
+  {
+    id: 'camera',
+    index: '04',
+    name: 'Videographer & Photographer',
+    shortLabel: 'Video & Foto',
+    level: 'Kreatif',
+    iconSrc: '/assets/aistudio/image_c9f8c96c.png',
+    cover: true,
+  },
+  {
+    id: 'heart',
+    index: '05',
+    name: 'Hati yang Terluka',
+    shortLabel: 'Hati Terluka',
+    level: 'Spesialis',
+    iconSrc: '/assets/aistudio/image_153d0d92.png',
+    cover: false,
+  },
 ] as const;
 
 export interface V2HeroCardItem {
@@ -138,27 +232,27 @@ export interface V2HeroCardItem {
 export const HERO_CATEGORY_CARDS: V2HeroCardItem[] = [
   {
     index: '01',
-    label: 'LOGO',
-    countText: `${LOGO_BRAND_ASSETS.length} aset brand`,
+    label: "D' ALAY CAFÉ",
+    countText: `${WORKS_DATA.filter((w) => w.category === 'Bisnis Kopi').length} bisnis kopi`,
     href: '#karya',
-    filterTarget: 'Semua',
-    note: 'Aset identitas brand internal',
+    filterTarget: 'Bisnis Kopi',
+    note: 'Bisnis kedai kopi & racikan',
   },
   {
     index: '02',
-    label: 'BANNER',
-    countText: `${WORKS_DATA.filter((w) => w.category === 'Banner').length} karya`,
+    label: 'VS CODE & FOTO',
+    countText: `${WORKS_DATA.filter((w) => w.category === 'VS Code' || w.category === 'Fotografi' || w.category === 'Pendakian').length} karya`,
     href: '#karya',
-    filterTarget: 'Banner',
-    note: 'Diambil dari arsip karya',
+    filterTarget: 'Semua',
+    note: 'Coding, prewedding & Merbabu',
   },
   {
     index: '03',
-    label: 'POSTER',
-    countText: `${WORKS_DATA.filter((w) => w.category === 'Poster').length} karya`,
+    label: 'VIDEO CINEMATIK',
+    countText: `${WORKS_DATA.filter((w) => w.category === 'Videografi').length} video`,
     href: '#karya',
-    filterTarget: 'Poster',
-    note: 'Diambil dari arsip karya',
+    filterTarget: 'Videografi',
+    note: 'Videografi & editing CapCut',
   },
 ];
 

@@ -196,17 +196,33 @@ export function V2WorksSection({
                 aria-label={`Lihat detail ${item.title}`}
               >
                 <div className="v2-work-media">
-                  <img
-                    src={item.src}
-                    alt={`${item.title} — ${item.category}`}
-                    width={item.width}
-                    height={item.height}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    className="v2-work-img"
-                  />
+                  {item.videoSrc ? (
+                    <video
+                      src={item.videoSrc}
+                      poster={item.src}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="v2-work-img"
+                      aria-label={`${item.title} — ${item.category}`}
+                    />
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt={`${item.title} — ${item.category}`}
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="v2-work-img"
+                    />
+                  )}
                   <span className="v2-work-open-badge" aria-hidden="true">
                     <ArrowUpRight size={14} strokeWidth={2.2} />
                   </span>
@@ -280,17 +296,33 @@ export function V2WorksSection({
                 aria-label={`Buka pratinjau ${item.title}`}
               >
                 <div className="v2-work-media">
-                  <img
-                    src={item.src}
-                    alt={`${item.title} — ${item.category}`}
-                    width={item.width}
-                    height={item.height}
-                    loading="lazy"
-                    decoding="async"
-                    draggable={false}
-                    onContextMenu={(e) => e.preventDefault()}
-                    className="v2-work-img"
-                  />
+                  {item.videoSrc ? (
+                    <video
+                      src={item.videoSrc}
+                      poster={item.src}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="v2-work-img"
+                      aria-label={`${item.title} — ${item.category}`}
+                    />
+                  ) : (
+                    <img
+                      src={item.src}
+                      alt={`${item.title} — ${item.category}`}
+                      width={item.width}
+                      height={item.height}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="v2-work-img"
+                    />
+                  )}
                   <span className="v2-work-open-badge" aria-hidden="true">
                     <ArrowUpRight size={14} strokeWidth={2.2} />
                   </span>
@@ -354,15 +386,26 @@ export function V2WorksSection({
                 </button>
               )}
 
-              <img
-                src={activeItem.src}
-                alt={`${activeItem.title} — ${activeItem.category}`}
-                width={activeItem.width}
-                height={activeItem.height}
-                draggable={false}
-                onContextMenu={(e) => e.preventDefault()}
-                className="v2-lightbox-img"
-              />
+              {activeItem.videoSrc ? (
+                <video
+                  src={activeItem.videoSrc}
+                  poster={activeItem.src}
+                  controls
+                  autoPlay
+                  playsInline
+                  className="v2-lightbox-img"
+                />
+              ) : (
+                <img
+                  src={activeItem.src}
+                  alt={`${activeItem.title} — ${activeItem.category}`}
+                  width={activeItem.width}
+                  height={activeItem.height}
+                  draggable={false}
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="v2-lightbox-img"
+                />
+              )}
 
               {lightbox.items.length > 1 && (
                 <button
@@ -380,7 +423,7 @@ export function V2WorksSection({
               <div>
                 <h3 className="v2-lightbox-title">{activeItem.title}</h3>
                 <p className="v2-lightbox-dims">
-                  {activeItem.width} × {activeItem.height} PX · {activeItem.tag}
+                  {activeItem.description || `${activeItem.width} × ${activeItem.height} PX · ${activeItem.tag}`}
                 </p>
               </div>
               <a

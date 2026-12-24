@@ -10,12 +10,16 @@ import * as React from 'react'
  */
 
 export type HelixProject = {
-  /** Artwork image path */
+  /** Artwork still image / video poster path */
   src: string
+  /** Optional video source for videography showcase */
+  videoSrc?: string
   /** Caption under the card in the closing grid */
   title: string
   /** Optional category tag shown next to index */
   category?: string
+  /** Short story / context displayed inside lightbox */
+  description?: string
 }
 
 export interface HelixRibbonHeroProps {
@@ -53,18 +57,49 @@ export interface HelixRibbonHeroProps {
 }
 
 const DEFAULT_PROJECTS: HelixProject[] = [
-  { src: './assets/poster-produk1.webp', title: 'Poster Produk 01', category: 'Produk' },
-  { src: './assets/Feed-1.webp', title: 'Feed Instagram 01', category: 'Produk' },
-  { src: './assets/clothing1.webp', title: 'Clothing Merch 01', category: 'Clothing' },
-  { src: './assets/poster1.webp', title: 'Poster Visual 01', category: 'Poster' },
-  { src: './assets/thumbnail1.webp', title: 'YouTube Thumbnail', category: 'Thumbnail' },
-  { src: './assets/banner.webp', title: 'Banner Promosi', category: 'Banner' },
-  { src: './assets/poster-produk2.webp', title: 'Poster Produk 02', category: 'Produk' },
-  { src: './assets/Feed-2.webp', title: 'Feed Instagram 02', category: 'Produk' },
-  { src: './assets/clothing2.webp', title: 'Apparel Graphic 02', category: 'Clothing' },
-  { src: './assets/poster2.webp', title: 'Poster Visual 02', category: 'Poster' },
-  { src: './assets/posteralek.webp', title: 'Poster Event', category: 'Poster' },
-  { src: './assets/dibikinin 1.webp', title: 'Social Campaign', category: 'Produk' },
+  {
+    src: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
+    title: "D' Alay Café",
+    category: 'Bisnis Kopi',
+    description:
+      "Owner dan konseptor bisnis kedai kopi D' Alay Café — memadukan pahit nikmat kopi Fine Robusta Temanggung dengan branding jenaka 'Satu sruputan, menghapus seluruh harapan.'",
+  },
+  {
+    src: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
+    title: 'Coding & VS Code',
+    category: 'VS Code',
+    description:
+      'Merangkai baris demi baris kode di VS Code hingga website terasa hidup dan interaktif—ditemani semangkuk mi hangat setiap malam debugging.',
+  },
+  {
+    src: '/assets/aistudio/1798118953114_4d733fef.png',
+    title: 'Foto Prewedding',
+    category: 'Fotografi',
+    description:
+      'Mengarahkan pose, simetri ruang, dan pencahayaan hangat dalam sesi foto prewedding agar setiap frame merangkum cerita cinta yang elegan.',
+  },
+  {
+    src: '/assets/aistudio/1798119656501_df0f42d0.png',
+    title: 'Gunung Merbabu +1.520',
+    category: 'Pendakian',
+    description:
+      'Menapakkan kaki di Jalur Pendakian Suwanting, Taman Nasional Gunung Merbabu—bukti ketangguhan di alam bebas sekaligus kepekaan membidik momen petualangan.',
+  },
+  {
+    src: './assets/agustusan-thumb.jpg',
+    videoSrc: '/assets/aistudio/AGUSTUSAN_2026__2__bfcfc2f5.mp4',
+    title: 'Video Cinematik',
+    category: 'Videografi',
+    description:
+      'Karya sinematografi dan penyuntingan video berirama tajam—menggabungkan komposisi kamera, color grading, dan pacing emosional lewat CapCut & Alight Motion.',
+  },
+  {
+    src: '/assets/aistudio/1798121248392_924f9e32.png',
+    title: 'Pahlawan Hati',
+    category: 'Pahlawan Hati',
+    description:
+      'Walau tak benar-benar terbang memakai kostum biru superhero di dunia nyata, pemiliknya siap pasang badan menjadi pahlawan hati paling setia—agak alay dan bucin sedikit tak masalah, asal tulus menjaga perasaan.',
+  },
 ]
 
 const DEFAULT_LINKS = [
@@ -165,8 +200,8 @@ const CSS = [
   '.hrh-nav a:hover{opacity:.7}',
   '.hrh-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.7em;white-space:nowrap}',
   '.hrh-links span{opacity:.75}',
-  '.hrh-eyebrow{position:absolute;left:max(24px,calc(50% - 540px));top:clamp(92px,10.5vh,112px);z-index:4;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9d9d9d}',
-  '.hrh-foot{position:absolute;left:max(24px,calc(50% - 540px));right:max(24px,calc(50% - 540px));bottom:clamp(22px,4vh,38px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}',
+  '.hrh-eyebrow{position:absolute;left:max(28px,calc(50% - 660px));top:clamp(92px,10.5vh,112px);z-index:4;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9d9d9d}',
+  '.hrh-foot{position:absolute;left:max(28px,calc(50% - 660px));right:max(28px,calc(50% - 660px));bottom:clamp(22px,4vh,38px);z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px}',
   '.hrh-foot-left{display:flex;flex-direction:column;gap:8px;max-width:34em}',
   '.hrh-bio{margin:0;font-size:clamp(13px,1.08vw,16px);font-weight:400;line-height:1.5;letter-spacing:-0.01em;color:#d8d8d8}',
   '.hrh-note{margin:0;font-size:13px;font-weight:400;line-height:1.4;color:#9d9d9d}',
@@ -174,7 +209,7 @@ const CSS = [
   '.hrh-note a:hover{border-color:#ffffff;opacity:.85}',
   '.hrh-hint{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;line-height:1;white-space:nowrap;color:#9d9d9d}',
   '.hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;line-height:1;white-space:nowrap;color:#9d9d9d}',
-  '.hrh-grid-head{position:absolute;left:max(24px,calc(50% - 540px));right:max(24px,calc(50% - 540px));top:clamp(88px,9.5vh,104px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;opacity:0}',
+  '.hrh-grid-head{position:absolute;left:max(28px,calc(50% - 660px));right:max(28px,calc(50% - 660px));top:clamp(74px,8.6vh,94px);z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;pointer-events:none;opacity:0}',
   '.hrh-grid-head[data-active=true]{pointer-events:auto}',
   '.hrh-grid-title{display:flex;align-items:center;gap:12px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#9d9d9d}',
   '.hrh-grid-title strong{color:#ffffff;font-weight:600}',
@@ -185,19 +220,22 @@ const CSS = [
   '.hrh-card[data-clickable=true]{pointer-events:auto;cursor:pointer}',
   '.hrh-card[data-clickable=true]:hover{border-color:rgba(255,255,255,.26);box-shadow:0 26px 56px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.14)}',
   '.hrh-card:focus-visible{outline:2px solid var(--hrh-fg);outline-offset:4px}',
-  '.hrh-card-img{position:relative;overflow:hidden;background:#161618;border-radius:10px;border:1px solid rgba(255,255,255,.07)}',
-  '.hrh-card-img img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;transition:transform .45s cubic-bezier(.16,1,.3,1)}',
-  '.hrh-card[data-clickable=true]:hover .hrh-card-img img{transform:scale(1.04)}',
-  '.hrh-cap{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:10px 2px 2px;line-height:1.15}',
-  '.hrh-cap-title{font-family:"Poppins",sans-serif;font-size:12.5px;font-weight:600;letter-spacing:-0.01em;color:#f4f4f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.hrh-cap-idx{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:#9d9d9d;white-space:nowrap}',
+  '.hrh-card-img{position:relative;overflow:hidden;background:#101012;border-radius:10px;border:1px solid rgba(255,255,255,.07)}',
+  '.hrh-card-bg{position:absolute;inset:-14px;background-size:cover;background-position:center;filter:blur(18px) brightness(.42) saturate(1.15);transform:scale(1.08);pointer-events:none;z-index:0}',
+  '.hrh-card-img img,.hrh-card-img video{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:contain;transition:transform .45s cubic-bezier(.16,1,.3,1)}',
+  '.hrh-card[data-clickable=true]:hover .hrh-card-img img,.hrh-card[data-clickable=true]:hover .hrh-card-img video{transform:scale(1.03)}',
+  '.hrh-video-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 7px;border-radius:6px;background:rgba(12,12,14,.78);border:1px solid rgba(255,255,255,.22);color:#fff;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;pointer-events:none;backdrop-filter:blur(6px)}',
+  '.hrh-cap{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:10px 4px 2px;line-height:1.18}',
+  '.hrh-cap-title{font-family:"Poppins",sans-serif;font-size:14px;font-weight:600;letter-spacing:-0.015em;color:#f4f4f5;width:100%}',
+  '.hrh-cap-idx{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9d9d9d;white-space:nowrap}',
   '.hrh-lightbox{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(10,10,12,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}',
-  '.hrh-lightbox-inner{position:relative;max-width:min(90vw,540px);max-height:88vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(36,36,40,.84),rgba(16,16,18,.96));box-shadow:0 32px 90px rgba(0,0,0,.78)}',
-  '.hrh-lightbox-img{max-width:100%;max-height:70vh;width:auto;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1)}',
-  '.hrh-lightbox-meta{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px}',
+  '.hrh-lightbox-inner{position:relative;max-width:min(90vw,580px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px;border-radius:20px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(145deg,rgba(36,36,40,.84),rgba(16,16,18,.96));box-shadow:0 32px 90px rgba(0,0,0,.78)}',
+  '.hrh-lightbox-img{max-width:100%;max-height:62vh;width:auto;height:auto;border-radius:12px;border:1px solid rgba(255,255,255,.1);background:#0c0c0e;object-fit:contain}',
+  '.hrh-lightbox-meta{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:0 4px}',
   '.hrh-lightbox-title{font-family:"Poppins",sans-serif;font-size:15px;font-weight:600;color:#ffffff}',
+  '.hrh-lightbox-desc{margin:5px 0 0;font-family:"Poppins",sans-serif;font-size:12px;line-height:1.55;color:#cfcfcf}',
   '.hrh-lightbox-cat{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#9d9d9d}',
-  '.hrh-lightbox-nav{display:flex;align-items:center;gap:8px}',
+  '.hrh-lightbox-nav{display:flex;align-items:center;gap:8px;flex-shrink:0}',
   '.hrh-lightbox-btn{width:36px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#ffffff;font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s ease,border-color .2s ease}',
   '.hrh-lightbox-btn:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}',
   '.hrh-lightbox-close{position:fixed;top:20px;right:24px;width:44px;height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(20,20,24,.85);color:#fff;font-size:24px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}',
@@ -205,8 +243,8 @@ const CSS = [
   '@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}',
   '@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
   '@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
-  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:82px}.hrh-foot{left:24px;right:24px;bottom:22px;flex-direction:column;align-items:flex-start;gap:10px}.hrh-grid-head{left:14px;right:14px;top:20px}.hrh-grid-title{font-size:.7rem;gap:8px}.hrh-grid-ig{display:none}.hrh-card{padding:5px;border-radius:12px}.hrh-card-img{border-radius:8px}.hrh-cap{padding:5px 2px 1px}.hrh-cap-title{font-size:11px}.hrh-cap-idx{font-size:9px}}',
-  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-img img{transition:none}}',
+  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:82px}.hrh-foot{left:24px;right:24px;bottom:22px;flex-direction:column;align-items:flex-start;gap:10px}.hrh-grid-head{left:14px;right:14px;top:18px}.hrh-grid-title{font-size:.7rem;gap:8px}.hrh-grid-ig{display:none}.hrh-card{padding:6px;border-radius:12px}.hrh-card-img{border-radius:8px}.hrh-video-badge{top:5px;right:5px;font-size:8px;padding:2px 5px}.hrh-cap{padding:6px 2px 2px;gap:2px}.hrh-cap-title{font-size:11px;line-height:1.15}.hrh-cap-idx{font-size:8.5px}.hrh-lightbox-desc{font-size:11.5px}}',
+  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-img img,.hrh-card-img video{transition:none}}',
 ].join('\n')
 
 const px = (v: number) => v.toFixed(2) + 'px'
@@ -223,7 +261,7 @@ export default function HelixRibbonHero({
   height = '100svh',
   screens = 2.6,
   greeting = 'PORTOFOLIO',
-  name = 'DESAIN.',
+  name = 'KARYA.',
   portrait,
   portraitAlt = 'Logo Immszkyy',
   projects = DEFAULT_PROJECTS,
@@ -232,7 +270,7 @@ export default function HelixRibbonHero({
   cta = { label: 'Kontak', href: '#kontak' },
   showNav = false,
   count,
-  bio = 'Kumpulan karya desain poster produk, feed Instagram, grafis clothing, thumbnail, dan banner untuk brand serta creator.',
+  bio = "Karya lintas peran: bisnis D' Alay Café, kepahlawanan hati, coding VS Code, fotografi prewedding, pendakian Merbabu, dan video cinematik.",
   note = {
     prefix: 'Koleksi lengkap tersedia di Instagram',
     linkLabel: '@immszkyy',
@@ -259,9 +297,16 @@ export default function HelixRibbonHero({
   const gridHeadRef = React.useRef<HTMLDivElement | null>(null)
   const eyebrowRef = React.useRef<HTMLDivElement | null>(null)
 
-  const ribbon = React.useMemo(() => projects.slice(0, 12).reverse(), [projects])
+  const ribbon = React.useMemo(() => {
+    if (projects.length === 0) return []
+    const filled: HelixProject[] = []
+    while (filled.length < 12) {
+      filled.push(...projects)
+    }
+    return filled.slice(0, 12).reverse()
+  }, [projects])
   const tiles = React.useMemo(() => projects.slice(0, 6), [projects])
-  const resolvedCount = count ?? `( ${projects.length} KARYA PILIHAN )`
+  const resolvedCount = count ?? `( ${String(tiles.length).padStart(2, '0')} KARYA PILIHAN )`
 
   const [ready, setReady] = React.useState(false)
   const [reduced, setReduced] = React.useState(false)
@@ -290,22 +335,22 @@ export default function HelixRibbonHero({
   }, [])
 
   React.useEffect(() => {
-    if (lightboxIdx === null) return
+    if (lightboxIdx === null || tiles.length === 0) return
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setLightboxIdx(null)
       else if (e.key === 'ArrowRight') {
         setLightboxIdx((prev) =>
-          prev === null ? null : (prev + 1) % projects.length
+          prev === null ? null : (prev + 1) % tiles.length
         )
       } else if (e.key === 'ArrowLeft') {
         setLightboxIdx((prev) =>
-          prev === null ? null : (prev - 1 + projects.length) % projects.length
+          prev === null ? null : (prev - 1 + tiles.length) % tiles.length
         )
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [lightboxIdx, projects.length])
+  }, [lightboxIdx, tiles.length])
 
   React.useEffect(() => {
     const root = rootRef.current
@@ -363,6 +408,7 @@ export default function HelixRibbonHero({
       top: 0,
       bottomGap: 24,
       g: 0,
+      cardAspect: 1.32,
     }
 
     const layout = () => {
@@ -469,29 +515,30 @@ export default function HelixRibbonHero({
         countEl.style.top = px(H / 2 + baseline2 - ch * 0.65)
       }
 
-      // Closing dark-glass grid sized cleanly below header (larger 2-col cards on mobile, dock clearance at bottom)
+      // Closing dark-glass grid expanded across available viewport width so all 6 titles show fully without ellipsis
       const cols = mobile ? 2 : 3
-      const gx = mobile ? 10 : 24
-      const gy = mobile ? 10 : 24
+      const gx = mobile ? 10 : 22
+      const gy = mobile ? 10 : 20
       const navEl = stage.querySelector('.hrh-nav') as HTMLElement | null
       const rows = Math.ceil(tiles.length / cols)
-      const capRow = mobile ? 22 : 32
+      const capRow = mobile ? 36 : 46
       L.top = navEl
         ? navEl.offsetHeight + (mobile ? 12 : 18)
         : mobile
           ? 52
-          : 144
-      L.bottomGap = mobile ? (H < 700 ? 78 : 88) : g
+          : 124
+      L.bottomGap = mobile ? (H < 700 ? 78 : 88) : Math.max(24, Math.round(g * 0.85))
       const availH = Math.max(240, H - L.top - L.bottomGap)
-      const containerW = mobile ? W - 24 : Math.min(1080, W - 48)
-      const cardAspect = mobile ? 0.9 : 0.8
+      const containerW = mobile ? W - 24 : Math.min(1320, W - 56)
+      const cardAspect = mobile ? 0.92 : 1.32
+      L.cardAspect = cardAspect
       const maxTwByWidth = (containerW - (cols - 1) * gx) / cols
       const maxCardHByHeight = (availH - (rows - 1) * gy) / rows
       const maxImgWByHeight =
         (maxCardHByHeight - pad * 2 - capRow) * cardAspect + pad * 2
 
       L.cols = cols
-      L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 230 : 280)
+      L.tw = Math.min(maxTwByWidth, maxImgWByHeight, mobile ? 230 : 426)
       const imgW = Math.max(80, L.tw - pad * 2)
       const imgH = imgW / cardAspect
       L.th = imgH + pad * 2
@@ -545,6 +592,7 @@ export default function HelixRibbonHero({
 
       if (eyebrowEl) {
         eyebrowEl.style.opacity = String(1 - bioT)
+        eyebrowEl.style.visibility = bioT > 0.96 ? 'hidden' : 'visible'
       }
 
       const cT = calm ? 1 - out : seg(p, PHASE.split[0], PHASE.split[0] + 0.08)
@@ -643,7 +691,7 @@ export default function HelixRibbonHero({
         const w = L.tw * grow
         const h = L.th * grow
         const imgW = Math.max(80, w - L.pad * 2)
-        const imgH = imgW / 0.8
+        const imgH = imgW / L.cardAspect
         const row = Math.floor(i / L.cols)
         const col = i % L.cols
         const sx = slot.x - (w - L.tw) / 2
@@ -774,7 +822,7 @@ export default function HelixRibbonHero({
   const firstWord = greeting.split(' ')[0]
   const restWords = greeting.slice(firstWord.length)
   const lightboxItem =
-    lightboxIdx !== null ? projects[lightboxIdx] ?? null : null
+    lightboxIdx !== null ? tiles[lightboxIdx] ?? null : null
 
   return (
     <div
@@ -797,8 +845,10 @@ export default function HelixRibbonHero({
       </div>
 
       <div ref={stageRef} className="hrh-stage" style={{ height, width: '100%' }}>
-        <div ref={eyebrowRef} className="hrh-eyebrow hrh-fade">
-          Portofolio
+        <div ref={eyebrowRef} className="hrh-eyebrow">
+          <span className="hrh-fade" style={{ display: 'inline-block' }}>
+            Portofolio
+          </span>
         </div>
 
         <div ref={viewRef} className="hrh-view">
@@ -893,16 +943,40 @@ export default function HelixRibbonHero({
               aria-label={`Lihat detail ${pr.title}`}
             >
               <div className="hrh-card-img">
-                <img
-                  src={pr.src}
-                  alt={pr.title}
-                  width={760}
-                  height={991}
-                  style={{ maxWidth: 'none' }}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
+                <span
+                  className="hrh-card-bg"
+                  aria-hidden="true"
+                  style={{ backgroundImage: `url(${JSON.stringify(pr.src)})` }}
                 />
+                {pr.videoSrc ? (
+                  <>
+                    <video
+                      src={pr.videoSrc}
+                      poster={pr.src}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      preload="metadata"
+                      draggable={false}
+                      aria-label={pr.title}
+                    />
+                    <span className="hrh-video-badge" aria-hidden="true">
+                      ▶ VIDEO
+                    </span>
+                  </>
+                ) : (
+                  <img
+                    src={pr.src}
+                    alt={pr.title}
+                    width={760}
+                    height={991}
+                    style={{ maxWidth: 'none' }}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                )}
               </div>
               <div className="hrh-cap" style={{ opacity: 0 }}>
                 <span className="hrh-cap-title">{pr.title}</span>
@@ -975,21 +1049,35 @@ export default function HelixRibbonHero({
             className="hrh-lightbox-inner"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
-              src={lightboxItem.src}
-              alt={lightboxItem.title}
-              className="hrh-lightbox-img"
-              width={760}
-              height={991}
-            />
+            {lightboxItem.videoSrc ? (
+              <video
+                src={lightboxItem.videoSrc}
+                poster={lightboxItem.src}
+                controls
+                autoPlay
+                playsInline
+                className="hrh-lightbox-img"
+              />
+            ) : (
+              <img
+                src={lightboxItem.src}
+                alt={lightboxItem.title}
+                className="hrh-lightbox-img"
+                width={760}
+                height={991}
+              />
+            )}
             <div className="hrh-lightbox-meta">
               <div>
                 <div className="hrh-lightbox-cat">
-                  {lightboxItem.category ?? 'Desain'} ·{' '}
+                  {lightboxItem.category ?? 'Karya'} ·{' '}
                   {String(lightboxIdx + 1).padStart(2, '0')}/
-                  {String(projects.length).padStart(2, '0')}
+                  {String(tiles.length).padStart(2, '0')}
                 </div>
                 <div className="hrh-lightbox-title">{lightboxItem.title}</div>
+                {lightboxItem.description && (
+                  <p className="hrh-lightbox-desc">{lightboxItem.description}</p>
+                )}
               </div>
               <div className="hrh-lightbox-nav">
                 <button
@@ -997,8 +1085,8 @@ export default function HelixRibbonHero({
                   className="hrh-lightbox-btn"
                   aria-label="Karya sebelumnya"
                   onClick={() =>
-                    setLightboxIdx(
-                      (lightboxIdx - 1 + projects.length) % projects.length
+                    setLightboxIdx((prev) =>
+                      prev === null ? null : (prev - 1 + tiles.length) % tiles.length
                     )
                   }
                 >
@@ -1009,7 +1097,9 @@ export default function HelixRibbonHero({
                   className="hrh-lightbox-btn"
                   aria-label="Karya berikutnya"
                   onClick={() =>
-                    setLightboxIdx((lightboxIdx + 1) % projects.length)
+                    setLightboxIdx((prev) =>
+                      prev === null ? null : (prev + 1) % tiles.length
+                    )
                   }
                 >
                   ›
