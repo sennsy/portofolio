@@ -1788,6 +1788,7 @@ export function Elias({
 
               {/* Mobile-only concise single-line subtitle right beneath IMMSZKYY */}
               <m.p
+                data-build-slot="mobile-subtitle"
                 initial={{ opacity: 0, y: 8 }}
                 animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
                 transition={{
@@ -2058,6 +2059,7 @@ export function Elias({
             {/* Mobile-only (<768px) Dual Crossed Marquee Ribbons + Bottom Scroll Cue */}
             <m.div
               data-mobile-hero-footer
+              data-build-slot="mobile-ribbons"
               initial={{ opacity: 0, y: 14 }}
               animate={columnsReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
               transition={{

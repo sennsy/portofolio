@@ -10,8 +10,9 @@ import {
 } from 'motion/react'
 import {
   Check,
+  LayoutGrid,
   MessageSquare,
-  MousePointer2,
+  PanelTop,
   SlidersHorizontal,
   Sparkles,
   Type,
@@ -26,8 +27,23 @@ import {
 } from '@/components/ui/cursor'
 import type { ParticleAgentState } from '@/components/ui/particle-agent'
 
-type SlotKey = 'nav' | 'wordmark' | 'portrait' | 'left-col' | 'right-col'
-type MotionOptionId = 'idle' | 'thinking' | 'voice' | 'reveal'
+type SlotKey =
+  | 'nav'
+  | 'wordmark'
+  | 'portrait'
+  | 'left-col'
+  | 'right-col'
+  | 'mobile-subtitle'
+  | 'mobile-ribbons'
+
+type CollaboratorId =
+  | 'badutmu'
+  | 'penjahatmu'
+  | 'pelampiasanmu'
+  | 'immszkyy'
+  | 'wongtulus'
+
+type RoleIconKind = 'type' | 'layout' | 'nav' | 'zoom' | 'preset' | 'review'
 
 interface RectBox {
   left: number
@@ -37,92 +53,118 @@ interface RectBox {
 }
 
 interface CollaboratorConfig {
-  id: 'immszkyy' | 'nadia' | 'dika' | 'rafa' | 'klien'
+  id: CollaboratorId
   name: string
   role: string
+  icon: RoleIconKind
   color: string
   pointerClass: string
   bodyClass: string
-  mobileHidden?: boolean
 }
 
-const COLLABORATORS: CollaboratorConfig[] = [
-  {
-    id: 'nadia',
-    name: '@nadia.ui',
-    role: 'Type',
-    color: '#ffffff',
-    pointerClass: 'text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.3)]',
-    bodyClass:
-      'bg-[#0a0a0c]/95 text-white border border-white/35 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
-  },
-  {
-    id: 'immszkyy',
-    name: '@immszkyy',
-    role: 'Lead',
-    color: '#f5f5f5',
-    pointerClass: 'text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.35)]',
-    bodyClass:
-      'bg-white text-[#0a0a0c] border border-white/80 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
-  },
-  {
-    id: 'dika',
-    name: '@dika.fx',
-    role: 'Motion',
-    color: '#e5e5e5',
-    pointerClass: 'text-neutral-200 drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]',
-    bodyClass:
-      'bg-[#111114]/95 text-neutral-100 border border-white/30 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
-  },
-  {
-    id: 'rafa',
-    name: '@rafa.art',
-    role: 'Zoom',
-    color: '#d4d4d4',
-    pointerClass: 'text-neutral-300 drop-shadow-[0_2px_8px_rgba(255,255,255,0.22)]',
-    bodyClass:
-      'bg-[#121215]/95 text-neutral-100 border border-white/28 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
-    mobileHidden: true,
-  },
-  {
-    id: 'klien',
-    name: '@klien.id',
-    role: 'Review',
-    color: '#e5e5e5',
-    pointerClass: 'text-neutral-200 drop-shadow-[0_2px_8px_rgba(255,255,255,0.25)]',
-    bodyClass:
-      'bg-[#0e0e11]/95 text-neutral-100 border border-white/30 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
-    mobileHidden: true,
-  },
-]
+interface InspectorOption {
+  id: string
+  label: string
+  hint: string
+}
 
-const MOTION_OPTIONS: Array<{ id: MotionOptionId; label: string; hint: string }> = [
-  { id: 'idle', label: 'Idle', hint: 'Track cursor' },
-  { id: 'thinking', label: 'Thinking', hint: 'Orbital band' },
-  { id: 'voice', label: 'Voice', hint: 'Sound wave' },
-  { id: 'reveal', label: 'Morph Subjek', hint: 'Render foto' },
-]
-
-/**
- * Each waypoint has a smooth glide phase (t0 -> arrive) and an intentional
- * dwell/hover phase (arrive -> holdUntil) so cursors NEVER feel like they are
- * randomly rushing past targets.
- */
 interface Waypoint {
   t0: number
   arrive: number
   holdUntil: number
   x: number
   y: number
-  /** Arc offset perpendicular to the movement for natural human wrist curves */
   arc?: number
   message: string
   clickAt?: number
-  /** Optional text typed smoothly while dwelling at this waypoint */
   typeText?: string
 }
 
-/** Quintic smootherstep: zero velocity AND zero acceleration at both ends */
+const BASE_STYLES: Record<
+  CollaboratorId,
+  Pick<CollaboratorConfig, 'color' | 'pointerClass' | 'bodyClass'>
+> = {
+  penjahatmu: {
+    color: '#e5e5e5',
+    pointerClass: 'text-neutral-200 drop-shadow-[0_2px_8px_rgba(255,255,255,0.28)]',
+    bodyClass:
+      'bg-[#121216]/95 text-neutral-100 border border-white/32 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
+  },
+  badutmu: {
+    color: '#ffffff',
+    pointerClass: 'text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.32)]',
+    bodyClass:
+      'bg-[#0a0a0c]/95 text-white border border-white/38 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
+  },
+  immszkyy: {
+    color: '#f5f5f5',
+    pointerClass: 'text-white drop-shadow-[0_2px_8px_rgba(255,255,255,0.36)]',
+    bodyClass:
+      'bg-white text-[#0a0a0c] border border-white/85 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
+  },
+  pelampiasanmu: {
+    color: '#d4d4d4',
+    pointerClass: 'text-neutral-300 drop-shadow-[0_2px_8px_rgba(255,255,255,0.24)]',
+    bodyClass:
+      'bg-[#141418]/95 text-neutral-100 border border-white/28 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
+  },
+  wongtulus: {
+    color: '#e5e5e5',
+    pointerClass: 'text-neutral-200 drop-shadow-[0_2px_8px_rgba(255,255,255,0.26)]',
+    bodyClass:
+      'bg-[#0e0e12]/95 text-neutral-100 border border-white/30 backdrop-blur-md shadow-[0_14px_34px_rgba(0,0,0,0.58)]',
+  },
+}
+
+// WINDOWS / DESKTOP (>=768px): Editorial split layout (Pill Navbar, Wordmark, Portrait, 3D Folio, Studio Brief)
+const DESKTOP_COLLABORATORS: CollaboratorConfig[] = [
+  { id: 'penjahatmu', name: 'penjahatmu', role: 'Navbar', icon: 'nav', ...BASE_STYLES.penjahatmu },
+  { id: 'badutmu', name: 'badutmu', role: 'Ketik', icon: 'type', ...BASE_STYLES.badutmu },
+  { id: 'pelampiasanmu', name: 'pelampiasanmu', role: 'Skala', icon: 'zoom', ...BASE_STYLES.pelampiasanmu },
+  { id: 'wongtulus', name: 'wongtulus', role: 'Opsi', icon: 'preset', ...BASE_STYLES.wongtulus },
+  { id: 'immszkyy', name: 'immszkyy', role: 'Review', icon: 'review', ...BASE_STYLES.immszkyy },
+]
+
+// MOBILE (<768px): Omnivalle-style 5-zone layout (Top Header/MENU, Wordmark, 1-line Subtitle, Big Portrait+Badut, Crossed Ribbons)
+// Every cursor holds a DIFFERENT role & job than on Windows/Desktop.
+const MOBILE_COLLABORATORS: CollaboratorConfig[] = [
+  { id: 'badutmu', name: 'badutmu', role: 'Header', icon: 'nav', ...BASE_STYLES.badutmu },
+  { id: 'wongtulus', name: 'wongtulus', role: 'Ketik', icon: 'type', ...BASE_STYLES.wongtulus },
+  { id: 'penjahatmu', name: 'penjahatmu', role: 'Pita', icon: 'layout', ...BASE_STYLES.penjahatmu },
+  { id: 'immszkyy', name: 'immszkyy', role: 'Skala', icon: 'zoom', ...BASE_STYLES.immszkyy },
+  { id: 'pelampiasanmu', name: 'pelampiasanmu', role: 'Badut', icon: 'preset', ...BASE_STYLES.pelampiasanmu },
+]
+
+const DESKTOP_OPTIONS: InspectorOption[] = [
+  { id: 'idle', label: 'Idle', hint: 'Track cursor' },
+  { id: 'thinking', label: 'Thinking', hint: 'Orbital band' },
+  { id: 'voice', label: 'Voice', hint: 'Sound wave' },
+  { id: 'reveal', label: 'Morph Subjek', hint: 'Render foto' },
+]
+
+const MOBILE_OPTIONS: InspectorOption[] = [
+  { id: 'idle', label: 'Glitch RGB', hint: 'Wordmark' },
+  { id: 'thinking', label: 'Pita Silang', hint: '-2.4° / +1.7°' },
+  { id: 'voice', label: 'Cek Badut', hint: 'Touch mask' },
+  { id: 'reveal', label: 'Morph Subjek', hint: 'Render foto' },
+]
+
+const DESKTOP_ACTS = [
+  { at: 0, label: '01 · penjahatmu · Navbar & Folio' },
+  { at: 1050, label: '02 · badutmu · Ketik Headline' },
+  { at: 2250, label: '03 · pelampiasanmu · Zoom 122%' },
+  { at: 3550, label: '04 · wongtulus · Motion Preset' },
+  { at: 5500, label: '05 · immszkyy · Review & Render' },
+]
+
+const MOBILE_ACTS = [
+  { at: 0, label: '01 · badutmu · Logo & MENU =' },
+  { at: 1050, label: '02 · wongtulus · Ketik Subtitle' },
+  { at: 2250, label: '03 · penjahatmu · Pita Silang' },
+  { at: 3550, label: '04 · immszkyy · Skala & Jarak 2cm' },
+  { at: 5500, label: '05 · pelampiasanmu · Setup Badut' },
+]
+
 function smootherstep(t: number): number {
   const c = Math.max(0, Math.min(1, t))
   return c * c * c * (c * (c * 6 - 15) + 10)
@@ -172,13 +214,14 @@ function evalWaypoints(elapsed: number, pts: Waypoint[], exitStart: number, exit
 
   const enterAlpha = smootherstep((elapsed - first.t0) / 360)
   const exitAlpha =
-    elapsed > exitStart ? 1 - smootherstep((elapsed - exitStart) / Math.max(1, exitEnd - exitStart)) : 1
+    elapsed > exitStart
+      ? 1 - smootherstep((elapsed - exitStart) / Math.max(1, exitEnd - exitStart))
+      : 1
   const opacity = enterAlpha * exitAlpha
 
   const clicking =
     cur.clickAt !== undefined && elapsed >= cur.clickAt && elapsed <= cur.clickAt + 190
 
-  // Smooth springy press curve instead of harsh instant scale toggle
   let scale = 1
   if (cur.clickAt !== undefined && elapsed >= cur.clickAt && elapsed <= cur.clickAt + 240) {
     const p = (elapsed - cur.clickAt) / 240
@@ -194,7 +237,6 @@ function evalWaypoints(elapsed: number, pts: Waypoint[], exitStart: number, exit
     message = `${cur.typeText.slice(0, chars)}${chars < cur.typeText.length ? caret : ''}`
   }
 
-  // Only show arrival message nicely once close to target
   if (!cur.typeText && progress < 0.15 && prev.message && cur !== first) {
     message = prev.message
   }
@@ -204,7 +246,15 @@ function evalWaypoints(elapsed: number, pts: Waypoint[], exitStart: number, exit
 
 function measureSlotRects(container: HTMLElement): Partial<Record<SlotKey, RectBox>> {
   const cRect = container.getBoundingClientRect()
-  const keys: SlotKey[] = ['nav', 'wordmark', 'portrait', 'left-col', 'right-col']
+  const keys: SlotKey[] = [
+    'nav',
+    'wordmark',
+    'portrait',
+    'left-col',
+    'right-col',
+    'mobile-subtitle',
+    'mobile-ribbons',
+  ]
   const out: Partial<Record<SlotKey, RectBox>> = {}
   for (const key of keys) {
     const el = container.querySelector<HTMLElement>(`[data-build-slot="${key}"]`)
@@ -219,6 +269,22 @@ function measureSlotRects(container: HTMLElement): Partial<Record<SlotKey, RectB
       }
     }
   }
+
+  if (!out.nav) {
+    const mobileHeader = document.querySelector<HTMLElement>('#tubelight-nav-root header')
+    if (mobileHeader) {
+      const r = mobileHeader.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) {
+        out.nav = {
+          left: r.left - cRect.left,
+          top: Math.max(0, r.top - cRect.top),
+          width: r.width,
+          height: r.height,
+        }
+      }
+    }
+  }
+
   return out
 }
 
@@ -288,21 +354,25 @@ export interface LiveCursorPageBuilderProps {
 }
 
 const TOTAL_DURATION = 8600
-const REAL_DURATION = 3200
+const REAL_DURATION = 4400
 const TIME_SCALE = TOTAL_DURATION / REAL_DURATION
-const TIMELINE_ACTS = [
-  { at: 0, label: '01 · Pasang Navbar' },
-  { at: 1050, label: '02 · Judul & Ketik Copy' },
-  { at: 2250, label: '03 · Posisikan Partikel' },
-  { at: 3550, label: '04 · Motion & Zoom Cek' },
-  { at: 5500, label: '05 · Review & Morph Subjek' },
-]
 
 /**
- * Studio-grade, buttery-smooth collaborative live-cursor choreography:
- * - Quintic smootherstep glides + exponential low-pass damping + subtle tilt by velocity
- * - Zero React re-renders per frame (direct DOM ref transforms & text updates)
- * - Every cursor has an unmistakable real action on screen (no random fly-bys)
+ * Distinct live-cursor choreography for Windows/Desktop (>=768px) vs Mobile (<768px):
+ *
+ * WINDOWS / DESKTOP:
+ * - penjahatmu (Navbar): builds top floating pill navbar & aligns left 3D folio
+ * - badutmu (Ketik): live-types the hero headline in the left split column
+ * - pelampiasanmu (Skala): grabs portrait corner handle to zoom 100% -> 122% -> 100%
+ * - wongtulus (Opsi): operates Motion Preset inspector (Idle/Thinking/Voice/Smooth Ease/Morph)
+ * - immszkyy (Review): drops IMMSZKYY wordmark, writes Review #1 on Studio Brief, approves & renders
+ *
+ * MOBILE:
+ * - badutmu (Header): places top-left IMMSZKYY logo stamp & top-right MENU = trigger
+ * - wongtulus (Ketik): live-types single-line subtitle "BADUT YANG TAK TERANGGAP"
+ * - penjahatmu (Pita): arranges tilted upper dark ribbon (-2.4°) & lower white review ribbon (+1.7°)
+ * - immszkyy (Skala): drags mobile portrait handle 100% -> 114% -> 100% keeping ~2cm hair gap
+ * - pelampiasanmu (Badut): operates Mobile Setup panel (Glitch/Pita/Badut/Reveal) & triggers final render
  */
 export function LiveCursorPageBuilder({
   active,
@@ -318,15 +388,18 @@ export function LiveCursorPageBuilder({
   const [isMobile, setIsMobile] = useState(false)
   const [panelVisible, setPanelVisible] = useState(false)
   const [panelPos, setPanelPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
-  const [selectedMotion, setSelectedMotion] = useState<MotionOptionId>('idle')
-  const [smoothSnapOn, setSmoothSnapOn] = useState(false)
+  const [selectedOption, setSelectedOption] = useState<string>('idle')
+  const [toggleOn, setToggleOn] = useState(false)
   const [guidesVisible, setGuidesVisible] = useState(false)
   const [portraitCenterX, setPortraitCenterX] = useState(500)
   const [zoomActive, setZoomActive] = useState(false)
   const [zoomFrameRect, setZoomFrameRect] = useState<RectBox | null>(null)
   const [zoomLocked, setZoomLocked] = useState(false)
   const [typingCardVisible, setTypingCardVisible] = useState(false)
-  const [typingCardPos, setTypingCardPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
+  const [typingCardPos, setTypingCardPos] = useState<{ left: number; top: number }>({
+    left: 0,
+    top: 0,
+  })
   const [commentVisible, setCommentVisible] = useState(false)
   const [commentPos, setCommentPos] = useState<{ left: number; top: number }>({ left: 0, top: 0 })
   const [commentApproved, setCommentApproved] = useState(false)
@@ -337,7 +410,6 @@ export function LiveCursorPageBuilder({
     Array<{ id: string; x: number; y: number; color: string }>
   >([])
 
-  // Direct DOM refs updated inside rAF (zero per-frame React re-renders!)
   const cursorElsRef = useRef<Record<string, HTMLDivElement | null>>({})
   const cursorMsgElsRef = useRef<Record<string, HTMLSpanElement | null>>({})
   const lastMsgRef = useRef<Record<string, string>>({})
@@ -405,26 +477,69 @@ export function LiveCursorPageBuilder({
 
     const cw = container.clientWidth || window.innerWidth
     const ch = container.clientHeight || window.innerHeight
-    const clampX = (val: number, pad = mobile ? 150 : 196) => Math.max(14, Math.min(cw - pad, val))
-    const clampY = (val: number, pad = 68) => Math.max(18, Math.min(ch - pad, val))
+    const clampX = (val: number, pad = mobile ? 114 : 196) =>
+      Math.max(10, Math.min(cw - pad, val))
+    const clampY = (val: number, pad = mobile ? 84 : 68) =>
+      Math.max(16, Math.min(ch - pad, val))
 
     const rects = measureSlotRects(container)
+    const acts = mobile ? MOBILE_ACTS : DESKTOP_ACTS
+    const collaborators = mobile ? MOBILE_COLLABORATORS : DESKTOP_COLLABORATORS
+    const zoomOwnerId: CollaboratorId = mobile ? 'immszkyy' : 'pelampiasanmu'
 
-    const navR = rects.nav ?? { left: cw * 0.06, top: 20, width: cw * 0.88, height: 62 }
-    const wordR = rects.wordmark ?? { left: cw * 0.08, top: 108, width: cw * 0.84, height: mobile ? 96 : 190 }
-    const portR = rects.portrait ?? { left: cw * 0.34, top: mobile ? 190 : 170, width: cw * 0.32, height: mobile ? 360 : 580 }
-    const leftR = rects['left-col'] ?? { left: cw * 0.05, top: ch * 0.45, width: 320, height: 340 }
-    const rightR = rects['right-col'] ?? { left: cw * 0.72, top: ch * 0.56, width: 310, height: 290 }
+    const navR = rects.nav ?? {
+      left: mobile ? 12 : cw * 0.06,
+      top: mobile ? 10 : 20,
+      width: mobile ? cw - 24 : cw * 0.88,
+      height: mobile ? 52 : 62,
+    }
+    const wordR = rects.wordmark ?? {
+      left: cw * 0.08,
+      top: mobile ? 92 : 108,
+      width: cw * 0.84,
+      height: mobile ? 86 : 190,
+    }
+    const portR = rects.portrait ?? {
+      left: mobile ? cw * 0.14 : cw * 0.34,
+      top: mobile ? ch * 0.28 : 170,
+      width: mobile ? cw * 0.72 : cw * 0.32,
+      height: mobile ? ch * 0.52 : 580,
+    }
+    const leftR = rects['left-col'] ?? {
+      left: cw * 0.05,
+      top: ch * 0.45,
+      width: 320,
+      height: 340,
+    }
+    const rightR = rects['right-col'] ?? {
+      left: cw * 0.72,
+      top: ch * 0.56,
+      width: 310,
+      height: 290,
+    }
+    const mobSubR = rects['mobile-subtitle'] ?? {
+      left: cw * 0.12,
+      top: wordR.top + wordR.height - 20,
+      width: cw * 0.76,
+      height: 22,
+    }
+    const mobRibR = rects['mobile-ribbons'] ?? {
+      left: 0,
+      top: ch - 160,
+      width: cw,
+      height: 150,
+    }
 
     setPortraitCenterX(Math.round(portR.left + portR.width * 0.52))
 
-    // Exact fixed dimensions of Motion Preset inspector panel (w = 216px)
-    // Extra horizontal clearance so @rafa.art can pull the bottom-right zoom handle cleanly
-    const panelW = 216
+    const panelW = mobile ? 196 : 216
     const panelPosCalc = mobile
       ? {
-          left: Math.max(12, Math.min(cw - panelW - 12, cw / 2 - panelW / 2)),
-          top: Math.max(150, Math.min(ch - 252, portR.top + portR.height - 130)),
+          left: Math.max(12, Math.min(cw - panelW - 12, cw - panelW - 12)),
+          top: Math.max(
+            mobSubR.top + mobSubR.height + 16,
+            Math.min(mobRibR.top - 232, ch * 0.36)
+          ),
         }
       : {
           left: Math.max(20, Math.min(cw - panelW - 20, portR.left + portR.width + 66)),
@@ -432,23 +547,27 @@ export function LiveCursorPageBuilder({
         }
     setPanelPos(panelPosCalc)
 
-    // Dead-center coordinates matching fixed button layout inside Motion Preset panel
     const optCenter = (idx: number): [number, number] => [
-      panelPosCalc.left + panelW * 0.5,
+      panelPosCalc.left + panelW * 0.48,
       panelPosCalc.top + 57 + idx * 34,
     ]
-    const toggleKnobPt: [number, number] = [panelPosCalc.left + 178, panelPosCalc.top + 203]
+    const toggleKnobPt: [number, number] = [
+      panelPosCalc.left + (mobile ? 160 : 178),
+      panelPosCalc.top + 203,
+    ]
+    const opt0 = optCenter(0)
+    const opt1 = optCenter(1)
+    const opt2 = optCenter(2)
+    const opt3 = optCenter(3)
 
-    const idlePt = optCenter(0)
-    const thinkPt = optCenter(1)
-    const voicePt = optCenter(2)
-    const revealPt = optCenter(3)
-
-    // Floating live-typing composer card positioned directly over the headline area
+    const typeCardW = mobile ? 218 : 238
     const typePosCalc = mobile
       ? {
-          left: Math.max(14, Math.min(cw - 244, leftR.left)),
-          top: Math.max(120, Math.min(ch - 140, leftR.top + 12)),
+          left: Math.max(12, Math.min(cw - typeCardW - 12, (cw - typeCardW) * 0.5)),
+          top: Math.max(
+            navR.top + navR.height + 8,
+            Math.min(ch * 0.44, mobSubR.top + mobSubR.height + 8)
+          ),
         }
       : {
           left: Math.max(24, leftR.left),
@@ -456,243 +575,128 @@ export function LiveCursorPageBuilder({
         }
     setTypingCardPos(typePosCalc)
 
-    // Floating Figma-style review comment pin positioned directly above the Studio Brief
+    const commentCardW = 228
     const commentPosCalc = {
-      left: Math.max(20, Math.min(cw - 246, rightR.left + 12)),
+      left: Math.max(20, Math.min(cw - commentCardW - 20, rightR.left + 12)),
       top: Math.max(120, rightR.top - 102),
     }
     setCommentPos(commentPosCalc)
 
-    const baseZoomRect: RectBox = {
-      left: portR.left + portR.width * 0.04,
-      top: portR.top + portR.height * 0.06,
-      width: portR.width * 0.92,
-      height: portR.height * 0.76,
-    }
+    const baseZoomRect: RectBox = mobile
+      ? {
+          left: Math.max(14, portR.left + portR.width * 0.08),
+          top: portR.top + portR.height * 0.08,
+          width: Math.min(cw - 28, portR.width * 0.84),
+          height: portR.height * 0.72,
+        }
+      : {
+          left: portR.left + portR.width * 0.04,
+          top: portR.top + portR.height * 0.06,
+          width: portR.width * 0.92,
+          height: portR.height * 0.76,
+        }
     setZoomFrameRect(baseZoomRect)
 
-    // Bottom-right corner of the zoom reticle (the handle @rafa.art grabs & drags)
     const zoomRestHandleX = baseZoomRect.left + baseZoomRect.width
     const zoomRestHandleY = baseZoomRect.top + baseZoomRect.height
+    const zoomPeak = mobile ? 1.14 : 1.22
 
-    // Crystal-clear, unhurried, human-paced waypoints with real dwell pauses!
-    const tracks: Record<
-      CollaboratorConfig['id'],
+    // Completely separate track plans for Windows/Desktop vs Mobile
+    const desktopTracks: Record<
+      CollaboratorId,
       { pts: Waypoint[]; exitStart: number; exitEnd: number }
     > = {
-      // ACT 1 + ACT 2: Places Navbar, then visibly types the real hero headline
-      nadia: {
+      // penjahatmu (Desktop): Builds floating pill Navbar + aligns 3D Folio carousel
+      penjahatmu: {
         exitStart: 7550,
         exitEnd: 8250,
         pts: [
+          { t0: 0, arrive: 0, holdUntil: 0, x: -36, y: 64, message: 'Siap pasang Navbar' },
           {
-            t0: 0,
-            arrive: 0,
-            holdUntil: 0,
-            x: -36,
-            y: 78,
-            message: 'Siap susun layout',
-          },
-          {
-            t0: 120,
+            t0: 100,
             arrive: 780,
-            holdUntil: 1280,
+            holdUntil: 1320,
             x: clampX(navR.left + navR.width * 0.28),
             y: clampY(navR.top + navR.height * 0.56),
-            arc: -24,
-            message: 'Pasang Navbar · 64px',
+            arc: -20,
+            message: 'Pasang Pill Navbar · 62px',
             clickAt: 860,
           },
           {
-            t0: 1280,
-            arrive: 2050,
-            holdUntil: 3650,
-            x: clampX(typePosCalc.left + 128, mobile ? 140 : 210),
-            y: clampY(typePosCalc.top + 56),
-            arc: -36,
-            message: 'Mengetik headline…',
-            clickAt: 2080,
-            typeText: 'Desain visual modern',
-          },
-          {
-            t0: 3650,
-            arrive: 4350,
-            holdUntil: 7550,
-            x: clampX(leftR.left + 90),
-            y: clampY(leftR.top + (mobile ? 110 : 155)),
-            arc: 18,
-            message: 'Copy & hierarki rapi ✓',
-          },
-          {
-            t0: 7550,
-            arrive: 8250,
-            holdUntil: 8600,
-            x: -110,
-            y: ch * 0.72,
-            arc: 22,
-            message: 'Selesai!',
-          },
-        ],
-      },
-
-      // ACT 2 + ACT 3 + FINAL: Drops Wordmark, aligns Particle Bust, drops Real Subject
-      immszkyy: {
-        exitStart: 7650,
-        exitEnd: 8350,
-        pts: [
-          {
-            t0: 420,
-            arrive: 420,
-            holdUntil: 420,
-            x: cw + 40,
-            y: 126,
-            message: 'Masuk…',
-          },
-          {
-            t0: 500,
-            arrive: 1180,
-            holdUntil: 1880,
-            x: clampX(wordR.left + wordR.width * 0.46),
-            y: clampY(wordR.top + wordR.height * 0.56),
-            arc: -28,
-            message: 'Drop IMMSZKYY · Poppins 800',
-            clickAt: 1280,
-          },
-          {
-            t0: 1880,
-            arrive: 2580,
-            holdUntil: 3600,
-            x: clampX(portR.left + portR.width * 0.3),
-            y: clampY(portR.top + portR.height * 0.24),
-            arc: 28,
-            message: 'Posisikan partikel di tengah',
-            clickAt: 2660,
-          },
-          {
-            t0: 3600,
-            arrive: 4400,
-            holdUntil: 6350,
-            x: clampX(portR.left + portR.width * 0.16),
-            y: clampY(portR.top + portR.height * 0.46),
-            arc: -18,
-            message: 'Crown 13% · Center 52%',
-          },
-          {
-            t0: 6350,
-            arrive: 6900,
-            holdUntil: 7650,
-            x: clampX(portR.left + portR.width * 0.42),
-            y: clampY(portR.top + portR.height * 0.3),
-            arc: 24,
-            message: 'Render subjek asli ✓',
-            clickAt: 6960,
-          },
-          {
-            t0: 7650,
-            arrive: 8350,
-            holdUntil: 8600,
-            x: cw + 120,
-            y: 64,
+            t0: 1320,
+            arrive: 2150,
+            holdUntil: 3800,
+            x: clampX(leftR.left + 125),
+            y: clampY(leftR.top + leftR.height - 96),
             arc: -24,
-            message: 'Live!',
+            message: 'Susun kartu Folio 3D',
+            clickAt: 2240,
           },
+          {
+            t0: 3800,
+            arrive: 4550,
+            holdUntil: 7550,
+            x: clampX(leftR.left + 165),
+            y: clampY(leftR.top + leftR.height - 62),
+            arc: 14,
+            message: 'Navbar & Folio rapi ✓',
+          },
+          { t0: 7550, arrive: 8250, holdUntil: 8600, x: -110, y: ch * 0.72, arc: 22, message: 'Beres!' },
         ],
       },
 
-      // ACT 4: Opens Motion Preset Inspector, clicks Thinking -> Voice -> Toggle -> Morph Subjek
-      dika: {
+      // badutmu (Desktop): Live-types hero headline in the left split column
+      badutmu: {
         exitStart: 7500,
         exitEnd: 8220,
         pts: [
+          { t0: 260, arrive: 260, holdUntil: 260, x: -40, y: typePosCalc.top + 40, message: 'Siap ketik headline' },
           {
-            t0: 2700,
-            arrive: 2700,
-            holdUntil: 2700,
-            x: cw + 40,
-            y: panelPosCalc.top + 30,
-            message: 'Buka Motion Preset',
+            t0: 420,
+            arrive: 1180,
+            holdUntil: 1850,
+            x: clampX(leftR.left + 64),
+            y: clampY(leftR.top + 34),
+            arc: -18,
+            message: 'Fokus kolom kiri',
+            clickAt: 1260,
           },
           {
-            t0: 2780,
-            arrive: 3420,
+            t0: 1850,
+            arrive: 2120,
             holdUntil: 3820,
-            x: idlePt[0],
-            y: idlePt[1],
-            arc: -16,
-            message: 'Cek mode Idle',
-            clickAt: 3500,
+            x: clampX(typePosCalc.left + typeCardW * 0.5),
+            y: clampY(typePosCalc.top + 54),
+            arc: -14,
+            message: '',
+            clickAt: 2160,
+            typeText: 'Desain visual modern',
           },
           {
             t0: 3820,
-            arrive: 4220,
-            holdUntil: 4720,
-            x: thinkPt[0],
-            y: thinkPt[1],
-            arc: 10,
-            message: 'Pilih: Thinking',
-            clickAt: 4290,
-          },
-          {
-            t0: 4720,
-            arrive: 5100,
-            holdUntil: 5560,
-            x: voicePt[0],
-            y: voicePt[1],
-            arc: 10,
-            message: 'Pilih: Voice Wave',
-            clickAt: 5160,
-          },
-          {
-            t0: 5560,
-            arrive: 5980,
-            holdUntil: 6340,
-            x: toggleKnobPt[0],
-            y: toggleKnobPt[1],
-            arc: 12,
-            message: 'Aktifkan Smooth Ease',
-            clickAt: 6040,
-          },
-          {
-            t0: 6340,
-            arrive: 6760,
+            arrive: 4600,
             holdUntil: 7500,
-            x: revealPt[0],
-            y: revealPt[1],
-            arc: -14,
-            message: 'Klik Morph Subjek!',
-            clickAt: 6820,
+            x: clampX(leftR.left + 58),
+            y: clampY(leftR.top + 102),
+            arc: 14,
+            message: 'Copy desktop pas ✓',
           },
-          {
-            t0: 7500,
-            arrive: 8220,
-            holdUntil: 8600,
-            x: cw + 120,
-            y: ch * 0.56,
-            arc: 22,
-            message: 'Smooth ✓',
-          },
+          { t0: 7500, arrive: 8220, holdUntil: 8600, x: -120, y: ch * 0.36, arc: -20, message: 'Terketik!' },
         ],
       },
 
-      // ACT 4: Precision Drag-to-Zoom Inspector (cursor physically grabs & pulls bottom-right handle)
-      rafa: {
+      // pelampiasanmu (Desktop): Grabs portrait corner handle to zoom 100% -> 122% -> 100%
+      pelampiasanmu: {
         exitStart: 7450,
         exitEnd: 8180,
         pts: [
+          { t0: 2700, arrive: 2700, holdUntil: 2700, x: cw * 0.48, y: ch + 40, message: 'Siap zoom potret' },
           {
-            t0: 2950,
-            arrive: 2950,
-            holdUntil: 2950,
-            x: cw * 0.48,
-            y: ch + 40,
-            message: 'Siap atur skala',
-          },
-          {
-            t0: 3050,
-            arrive: 3740,
+            t0: 2820,
+            arrive: 3680,
             holdUntil: 4650,
-            x: zoomRestHandleX,
-            y: zoomRestHandleY,
+            x: clampX(zoomRestHandleX, 24),
+            y: clampY(zoomRestHandleY, 24),
             arc: 22,
             message: 'Tarik sudut · Zoom in',
             clickAt: 3820,
@@ -701,8 +705,8 @@ export function LiveCursorPageBuilder({
             t0: 4650,
             arrive: 5150,
             holdUntil: 5580,
-            x: zoomRestHandleX,
-            y: zoomRestHandleY,
+            x: clampX(zoomRestHandleX, 24),
+            y: clampY(zoomRestHandleY, 24),
             arc: 0,
             message: 'Tahan 122% · cek proporsi',
           },
@@ -710,70 +714,281 @@ export function LiveCursorPageBuilder({
             t0: 5580,
             arrive: 6280,
             holdUntil: 7450,
-            x: zoomRestHandleX,
-            y: zoomRestHandleY,
+            x: clampX(zoomRestHandleX, 24),
+            y: clampY(zoomRestHandleY, 24),
             arc: 0,
-            message: 'Kembalikan 100% · Locked ✓',
+            message: 'Kunci 100% · Locked ✓',
             clickAt: 6280,
           },
-          {
-            t0: 7450,
-            arrive: 8180,
-            holdUntil: 8600,
-            x: cw * 0.64,
-            y: ch + 90,
-            arc: -22,
-            message: 'Pas!',
-          },
+          { t0: 7450, arrive: 8180, holdUntil: 8600, x: cw * 0.64, y: ch + 90, arc: -22, message: 'Pas!' },
         ],
       },
 
-      // ACT 5: Adds real Figma-style comment pin, types feedback, clicks Approve
-      klien: {
-        exitStart: 7600,
-        exitEnd: 8300,
+      // wongtulus (Desktop): Opens Motion Preset inspector & toggles particle states
+      wongtulus: {
+        exitStart: 7520,
+        exitEnd: 8240,
         pts: [
+          { t0: 2680, arrive: 2680, holdUntil: 2680, x: cw + 40, y: panelPosCalc.top + 30, message: 'Buka Motion Preset' },
+          { t0: 2780, arrive: 3420, holdUntil: 3820, x: opt0[0], y: opt0[1], arc: -16, message: 'Cek mode Idle', clickAt: 3500 },
+          { t0: 3820, arrive: 4220, holdUntil: 4720, x: opt1[0], y: opt1[1], arc: 10, message: 'Pilih: Thinking', clickAt: 4290 },
+          { t0: 4720, arrive: 5100, holdUntil: 5560, x: opt2[0], y: opt2[1], arc: 10, message: 'Pilih: Voice Wave', clickAt: 5160 },
+          { t0: 5560, arrive: 5980, holdUntil: 6340, x: toggleKnobPt[0], y: toggleKnobPt[1], arc: 12, message: 'Aktifkan Smooth Ease', clickAt: 6040 },
+          { t0: 6340, arrive: 6760, holdUntil: 7520, x: opt3[0], y: opt3[1], arc: -14, message: 'Klik Morph Subjek!', clickAt: 6820 },
+          { t0: 7520, arrive: 8240, holdUntil: 8600, x: cw + 120, y: ch * 0.56, arc: 22, message: 'Smooth ✓' },
+        ],
+      },
+
+      // immszkyy (Desktop): Places giant wordmark, reviews Studio Brief, approves & renders portrait
+      immszkyy: {
+        exitStart: 7650,
+        exitEnd: 8350,
+        pts: [
+          { t0: 420, arrive: 420, holdUntil: 420, x: cw + 40, y: wordR.top + 28, message: 'Masuk…' },
           {
-            t0: 4650,
-            arrive: 4650,
-            holdUntil: 4650,
-            x: cw + 40,
-            y: commentPosCalc.top + 48,
-            message: 'Review hasil…',
+            t0: 500,
+            arrive: 1180,
+            holdUntil: 1880,
+            x: clampX(wordR.left + wordR.width * 0.48),
+            y: clampY(wordR.top + wordR.height * 0.46),
+            arc: -24,
+            message: 'Drop IMMSZKYY · Echo',
+            clickAt: 1280,
           },
           {
-            t0: 4720,
-            arrive: 5400,
-            holdUntil: 6600,
-            x: clampX(commentPosCalc.left + 110),
-            y: clampY(commentPosCalc.top + 54),
-            arc: -20,
+            t0: 1880,
+            arrive: 2620,
+            holdUntil: 4450,
+            x: clampX(portR.left + portR.width * 0.24),
+            y: clampY(portR.top + portR.height * 0.26),
+            arc: 24,
+            message: 'Pusatkan sumbu 52%',
+            clickAt: 2680,
+          },
+          {
+            t0: 4450,
+            arrive: 5280,
+            holdUntil: 6350,
+            x: clampX(commentPosCalc.left + commentCardW * 0.46),
+            y: clampY(commentPosCalc.top + 52),
+            arc: -18,
             message: '',
-            clickAt: 5460,
+            clickAt: 5340,
             typeText: 'Keren! Lanjut render subjek.',
           },
           {
-            t0: 6600,
-            arrive: 6960,
-            holdUntil: 7600,
-            x: clampX(commentPosCalc.left + 186),
+            t0: 6350,
+            arrive: 6780,
+            holdUntil: 7180,
+            x: clampX(commentPosCalc.left + commentCardW - 44),
             y: clampY(commentPosCalc.top + 78),
             arc: 8,
             message: 'Approved ✓',
-            clickAt: 7010,
+            clickAt: 6840,
           },
           {
-            t0: 7600,
-            arrive: 8300,
-            holdUntil: 8600,
-            x: cw + 120,
-            y: ch * 0.78,
-            arc: 16,
-            message: 'Publish!',
+            t0: 7180,
+            arrive: 7460,
+            holdUntil: 7650,
+            x: clampX(portR.left + portR.width * 0.46),
+            y: clampY(portR.top + portR.height * 0.34),
+            arc: 14,
+            message: 'Render subjek asli ✓',
+            clickAt: 7480,
           },
+          { t0: 7650, arrive: 8350, holdUntil: 8600, x: cw + 120, y: 64, arc: -24, message: 'Live!' },
         ],
       },
     }
+
+    const mobileTracks: Record<
+      CollaboratorId,
+      { pts: Waypoint[]; exitStart: number; exitEnd: number }
+    > = {
+      // badutmu (Mobile): Places top-left IMMSZKYY logo stamp & top-right MENU = button
+      badutmu: {
+        exitStart: 7520,
+        exitEnd: 8240,
+        pts: [
+          { t0: 0, arrive: 0, holdUntil: 0, x: -34, y: 26, message: 'Pasang Header' },
+          {
+            t0: 100,
+            arrive: 780,
+            holdUntil: 1400,
+            x: clampX(navR.left + 64),
+            y: clampY(navR.top + 28),
+            arc: -12,
+            message: 'Logo + IMMSZKYY',
+            clickAt: 860,
+          },
+          {
+            t0: 1400,
+            arrive: 2250,
+            holdUntil: 4100,
+            x: clampX(navR.left + navR.width - 78),
+            y: clampY(navR.top + 28),
+            arc: 16,
+            message: 'Atur tombol MENU =',
+            clickAt: 2320,
+          },
+          {
+            t0: 4100,
+            arrive: 4700,
+            holdUntil: 7520,
+            x: clampX(navR.left + navR.width - 96),
+            y: clampY(navR.top + 38),
+            arc: 10,
+            message: 'Header atas siap ✓',
+          },
+          { t0: 7520, arrive: 8240, holdUntil: 8600, x: -90, y: 40, arc: -14, message: 'Beres!' },
+        ],
+      },
+
+      // wongtulus (Mobile): Live-types single-line subtitle "BADUT YANG TAK TERANGGAP"
+      wongtulus: {
+        exitStart: 7480,
+        exitEnd: 8200,
+        pts: [
+          { t0: 280, arrive: 280, holdUntil: 280, x: cw + 34, y: mobSubR.top + 10, message: 'Siap ketik' },
+          {
+            t0: 420,
+            arrive: 1180,
+            holdUntil: 1850,
+            x: clampX(mobSubR.left + mobSubR.width * 0.44),
+            y: clampY(mobSubR.top + 12),
+            arc: -16,
+            message: 'Fokus 1 baris',
+            clickAt: 1260,
+          },
+          {
+            t0: 1850,
+            arrive: 2120,
+            holdUntil: 3820,
+            x: clampX(typePosCalc.left + typeCardW * 0.5),
+            y: clampY(typePosCalc.top + 54),
+            arc: -12,
+            message: '',
+            clickAt: 2160,
+            typeText: 'BADUT YANG TAK TERANGGAP',
+          },
+          {
+            t0: 3820,
+            arrive: 4550,
+            holdUntil: 7480,
+            x: clampX(mobSubR.left + 26),
+            y: clampY(mobSubR.top + 10),
+            arc: 12,
+            message: 'Subtitle 1 baris ✓',
+          },
+          { t0: 7480, arrive: 8200, holdUntil: 8600, x: -110, y: ch * 0.34, arc: -18, message: 'Pas!' },
+        ],
+      },
+
+      // penjahatmu (Mobile): Arranges both tilted crossed ribbons & bottom SCROLL cue
+      penjahatmu: {
+        exitStart: 7560,
+        exitEnd: 8260,
+        pts: [
+          { t0: 1050, arrive: 1050, holdUntil: 1050, x: -40, y: mobRibR.top + 28, message: 'Siap susun pita' },
+          {
+            t0: 1200,
+            arrive: 2100,
+            holdUntil: 3250,
+            x: clampX(mobRibR.left + mobRibR.width * 0.32),
+            y: clampY(mobRibR.top + 26),
+            arc: 18,
+            message: 'Pita gelap -2.4°',
+            clickAt: 2180,
+          },
+          {
+            t0: 3250,
+            arrive: 4050,
+            holdUntil: 5300,
+            x: clampX(mobRibR.left + mobRibR.width * 0.56),
+            y: clampY(mobRibR.top + 66),
+            arc: -14,
+            message: 'Pita testimoni +1.7°',
+            clickAt: 4120,
+          },
+          {
+            t0: 5300,
+            arrive: 6000,
+            holdUntil: 7560,
+            x: clampX(24),
+            y: clampY(ch - 76),
+            arc: 10,
+            message: 'SCROLL & 01/04 ✓',
+          },
+          { t0: 7560, arrive: 8260, holdUntil: 8600, x: -100, y: ch * 0.85, arc: 16, message: 'Rapi!' },
+        ],
+      },
+
+      // immszkyy (Mobile): Places IMMSZKYY wordmark & scales portrait 100% -> 114% -> 100% (~2cm gap)
+      immszkyy: {
+        exitStart: 7650,
+        exitEnd: 8350,
+        pts: [
+          { t0: 420, arrive: 420, holdUntil: 420, x: cw + 36, y: wordR.top + 22, message: 'Masuk…' },
+          {
+            t0: 500,
+            arrive: 1180,
+            holdUntil: 1920,
+            x: clampX(wordR.left + wordR.width * 0.45),
+            y: clampY(wordR.top + wordR.height * 0.42),
+            arc: -20,
+            message: 'Drop IMMSZKYY Glitch',
+            clickAt: 1280,
+          },
+          {
+            t0: 1920,
+            arrive: 3680,
+            holdUntil: 4650,
+            x: clampX(zoomRestHandleX, 24),
+            y: clampY(zoomRestHandleY, 24),
+            arc: 22,
+            message: 'Tarik skala subjek',
+            clickAt: 3820,
+          },
+          {
+            t0: 4650,
+            arrive: 5150,
+            holdUntil: 5580,
+            x: clampX(zoomRestHandleX, 24),
+            y: clampY(zoomRestHandleY, 24),
+            arc: 0,
+            message: 'Cek jarak rambut ~2cm',
+          },
+          {
+            t0: 5580,
+            arrive: 6280,
+            holdUntil: 7650,
+            x: clampX(zoomRestHandleX, 24),
+            y: clampY(zoomRestHandleY, 24),
+            arc: 0,
+            message: 'Kunci skala 100% ✓',
+            clickAt: 6280,
+          },
+          { t0: 7650, arrive: 8350, holdUntil: 8600, x: cw + 110, y: ch * 0.25, arc: -20, message: 'Live!' },
+        ],
+      },
+
+      // pelampiasanmu (Mobile): Operates Mobile Setup panel (Glitch -> Pita -> Badut -> Morph Subjek)
+      pelampiasanmu: {
+        exitStart: 7540,
+        exitEnd: 8250,
+        pts: [
+          { t0: 2660, arrive: 2660, holdUntil: 2660, x: cw + 40, y: panelPosCalc.top + 30, message: 'Buka Setup Mobile' },
+          { t0: 2780, arrive: 3420, holdUntil: 3820, x: clampX(opt0[0], 30), y: opt0[1], arc: -14, message: 'Cek Glitch RGB', clickAt: 3500 },
+          { t0: 3820, arrive: 4220, holdUntil: 4720, x: clampX(opt1[0], 30), y: opt1[1], arc: 8, message: 'Pilih: Pita Silang', clickAt: 4290 },
+          { t0: 4720, arrive: 5100, holdUntil: 5560, x: clampX(opt2[0], 30), y: opt2[1], arc: 8, message: 'Uji Reveal Badut', clickAt: 5160 },
+          { t0: 5560, arrive: 5980, holdUntil: 6340, x: clampX(toggleKnobPt[0], 30), y: toggleKnobPt[1], arc: 10, message: 'Kunci Jarak 2cm', clickAt: 6040 },
+          { t0: 6340, arrive: 6760, holdUntil: 7540, x: clampX(opt3[0], 30), y: opt3[1], arc: -12, message: 'Render Foto & Badut!', clickAt: 6820 },
+          { t0: 7540, arrive: 8250, holdUntil: 8600, x: cw + 110, y: ch * 0.56, arc: 20, message: 'Mantap ✓' },
+        ],
+      },
+    }
+
+    const tracks = mobile ? mobileTracks : desktopTracks
 
     smoothedPosRef.current = {}
     const startTime = performance.now()
@@ -805,77 +1020,75 @@ export function LiveCursorPageBuilder({
       const realElapsed = now - startTime
       const elapsed = realElapsed * TIME_SCALE
 
-      // Update tiny progress bar & active step label directly via DOM (zero React re-renders)
       if (actBarElRef.current) {
         const pct = Math.min(1, elapsed / TOTAL_DURATION)
         actBarElRef.current.style.transform = `scaleX(${pct})`
       }
       if (actLabelElRef.current) {
         let actIdx = 0
-        for (let i = 0; i < TIMELINE_ACTS.length; i++) {
-          if (elapsed >= TIMELINE_ACTS[i].at) actIdx = i
+        for (let i = 0; i < acts.length; i++) {
+          if (elapsed >= acts[i].at) actIdx = i
         }
         if (actIdx !== lastActIdx) {
           lastActIdx = actIdx
-          actLabelElRef.current.textContent = TIMELINE_ACTS[actIdx].label
+          actLabelElRef.current.textContent = acts[actIdx].label
         }
       }
 
-      // Real DOM section builds synchronized to cursor clicks
-      if (elapsed >= 860) emitStage(1) // Navbar snaps in right as @nadia.ui clicks
-      if (elapsed >= 1280) emitStage(2) // IMMSZKYY wordmark rises right as @immszkyy clicks
-      if (elapsed >= 2560) emitStage(3) // ParticleAgent bust enters & assembles FIRST
-      if (elapsed >= 3420) emitStage(4) // Left folio & right brief settle cleanly
+      if (elapsed >= 860) emitStage(1)
+      if (elapsed >= 1280) emitStage(2)
+      if (elapsed >= 2560) emitStage(3)
+      if (elapsed >= 3420) emitStage(4)
 
-      // Blueprint center/alignment guides while positioning particle bust
       const wantGuides = elapsed >= 2100 && elapsed <= 6380
       if (wantGuides !== localGuides) {
         localGuides = wantGuides
         setGuidesVisible(wantGuides)
       }
 
-      // Live typing composer box over left headline
-      const wantTyping = elapsed >= 1980 && elapsed <= 3720
+      // Live typing card (badutmu on Windows/Desktop, wongtulus on Mobile)
+      const wantTyping = elapsed >= 1980 && elapsed <= 3860
       if (wantTyping !== localTyping) {
         localTyping = wantTyping
         setTypingCardVisible(wantTyping)
       }
       if (localTyping && typingTextElRef.current) {
-        const full = 'Desain visual modern & kreatif untuk brand Anda.'
-        const tp = Math.max(0, Math.min(1, (elapsed - 2080) / 1450))
+        const full = mobile
+          ? 'BADUT YANG TAK TERANGGAP'
+          : 'Desain visual modern & kreatif untuk brand Anda.'
+        const tp = Math.max(0, Math.min(1, (elapsed - 2140) / 1450))
         const chars = Math.max(1, Math.round(tp * full.length))
         const caret = Math.floor(realElapsed / 220) % 2 === 0 ? '|' : ''
         typingTextElRef.current.textContent = `${full.slice(0, chars)}${chars < full.length ? caret : ''}`
       }
 
-      // Floating Motion Preset inspector beside the particle bust
+      // Inspector panel (wongtulus Motion Preset on Windows, pelampiasanmu Setup Badut on Mobile)
       const wantPanel = elapsed >= 2950 && elapsed <= 7250
       if (wantPanel !== localPanel) {
         localPanel = wantPanel
         setPanelVisible(wantPanel)
       }
 
-      // Discrete option clicks inside Motion Preset panel
       if (elapsed >= 4290) {
-        once('motion-thinking', () => {
-          setSelectedMotion('thinking')
+        once('opt-thinking', () => {
+          setSelectedOption('thinking')
           onParticleStateChange?.('thinking')
         })
       }
       if (elapsed >= 5160) {
-        once('motion-voice', () => {
-          setSelectedMotion('voice')
+        once('opt-voice', () => {
+          setSelectedOption('voice')
           onParticleStateChange?.('voice')
         })
       }
       if (elapsed >= 6040) {
-        once('motion-snap', () => {
-          setSmoothSnapOn(true)
+        once('opt-toggle', () => {
+          setToggleOn(true)
         })
       }
       if (elapsed >= 6820) {
-        once('motion-reveal', () => {
-          setSelectedMotion('reveal')
+        once('opt-reveal', () => {
+          setSelectedOption('reveal')
           onParticleStateChange?.('idle')
           if (!revealedRef.current) {
             revealedRef.current = true
@@ -884,38 +1097,39 @@ export function LiveCursorPageBuilder({
         })
       }
 
-      // Floating Figma-style review comment pin over Studio Brief
-      const wantComment = !mobile && elapsed >= 5220 && elapsed <= 7520
+      // Desktop-only Review Comment pin on Studio Brief (immszkyy)
+      const wantComment = !mobile && elapsed >= 5150 && elapsed <= 7480
       if (wantComment !== localComment) {
         localComment = wantComment
         setCommentVisible(wantComment)
       }
       if (localComment && commentTextElRef.current) {
         const full = 'Keren! Lanjut render subjek asli.'
-        const tp = Math.max(0, Math.min(1, (elapsed - 5480) / 1020))
+        const tp = Math.max(0, Math.min(1, (elapsed - 5360) / 960))
         const chars = Math.max(1, Math.round(tp * full.length))
         const caret = Math.floor(realElapsed / 220) % 2 === 0 ? '|' : ''
         commentTextElRef.current.textContent = `${full.slice(0, chars)}${chars < full.length ? caret : ''}`
       }
-      if (elapsed >= 7010) {
+      if (!mobile && elapsed >= 6840) {
         once('comment-approve', () => setCommentApproved(true))
       }
 
-      // Smooth GPU Drag-to-Zoom by @rafa.art (cursor tip literally pulls the bottom-right corner handle!)
+      // Zoom Reticle (pelampiasanmu on Windows -> 122%, immszkyy on Mobile -> 114%)
       let zoomVal = 1
-      const wantZoom = !mobile && elapsed >= 3420 && elapsed <= 6500
+      const wantZoom = elapsed >= 3420 && elapsed <= 6500
       if (wantZoom !== localZoom) {
         localZoom = wantZoom
         setZoomActive(wantZoom)
       }
-      const isDraggingZoom = !mobile && elapsed >= 3820 && elapsed <= 6260
+      const isDraggingZoom = elapsed >= 3820 && elapsed <= 6260
+      const deltaScale = zoomPeak - 1
       if (isDraggingZoom) {
         if (elapsed < 4620) {
-          zoomVal = 1 + 0.22 * smootherstep((elapsed - 3820) / 800)
+          zoomVal = 1 + deltaScale * smootherstep((elapsed - 3820) / 800)
         } else if (elapsed < 5580) {
-          zoomVal = 1.22
+          zoomVal = zoomPeak
         } else {
-          zoomVal = 1.22 - 0.22 * smootherstep((elapsed - 5580) / 680)
+          zoomVal = zoomPeak - deltaScale * smootherstep((elapsed - 5580) / 680)
         }
       }
       if (elapsed >= 6280) {
@@ -945,7 +1159,6 @@ export function LiveCursorPageBuilder({
         zoomBadgeElRef.current.textContent = `${Math.round(zoomVal * 100)}%`
       }
 
-      // Active Selection Marquees (only update React state when set changes!)
       const nextMarquees: Array<{
         key: SlotKey
         rect: RectBox
@@ -953,61 +1166,96 @@ export function LiveCursorPageBuilder({
         label: string
         dims?: string
       }> = []
-      if (elapsed >= 740 && elapsed <= 1560 && rects.nav) {
-        nextMarquees.push({
-          key: 'nav',
-          rect: rects.nav,
-          color: '#e5e5e5',
-          label: 'Navbar',
-          dims: `${Math.round(rects.nav.width)} × ${Math.round(rects.nav.height)}`,
-        })
+
+      if (mobile) {
+        if (elapsed >= 740 && elapsed <= 1650 && rects.nav) {
+          nextMarquees.push({
+            key: 'nav',
+            rect: rects.nav,
+            color: '#ffffff',
+            label: 'badutmu · Header & MENU =',
+          })
+        }
+        if (elapsed >= 1180 && elapsed <= 2280 && rects.wordmark) {
+          nextMarquees.push({
+            key: 'wordmark',
+            rect: rects.wordmark,
+            color: '#f5f5f5',
+            label: 'immszkyy · IMMSZKYY Glitch',
+          })
+        }
+        if (elapsed >= 1980 && elapsed <= 3720 && rects['mobile-subtitle']) {
+          nextMarquees.push({
+            key: 'mobile-subtitle',
+            rect: rects['mobile-subtitle'],
+            color: '#e5e5e5',
+            label: 'wongtulus · 1 Baris Subtitle',
+          })
+        }
+        if (elapsed >= 2100 && elapsed <= 5100 && rects['mobile-ribbons']) {
+          nextMarquees.push({
+            key: 'mobile-ribbons',
+            rect: rects['mobile-ribbons'],
+            color: '#e5e5e5',
+            label: 'penjahatmu · Pita -2.4° / +1.7°',
+          })
+        }
+      } else {
+        if (elapsed >= 740 && elapsed <= 1560 && rects.nav) {
+          nextMarquees.push({
+            key: 'nav',
+            rect: rects.nav,
+            color: '#e5e5e5',
+            label: 'penjahatmu · Pill Navbar',
+            dims: `${Math.round(rects.nav.width)} × ${Math.round(rects.nav.height)}`,
+          })
+        }
+        if (elapsed >= 1180 && elapsed <= 2280 && rects.wordmark) {
+          nextMarquees.push({
+            key: 'wordmark',
+            rect: rects.wordmark,
+            color: '#ffffff',
+            label: 'immszkyy · Display Wordmark',
+            dims: 'Poppins 800',
+          })
+        }
+        if (elapsed >= 2380 && elapsed <= 3780 && rects.portrait) {
+          nextMarquees.push({
+            key: 'portrait',
+            rect: rects.portrait,
+            color: '#d4d4d4',
+            label: 'Subjek · Partikel & Foto',
+            dims: '34K WebGL',
+          })
+        }
+        if (elapsed >= 1980 && elapsed <= 3520 && rects['left-col']) {
+          nextMarquees.push({
+            key: 'left-col',
+            rect: rects['left-col'],
+            color: '#e5e5e5',
+            label: 'badutmu · Headline & Folio',
+          })
+        }
+        if (elapsed >= 5120 && elapsed <= 7250 && rects['right-col']) {
+          nextMarquees.push({
+            key: 'right-col',
+            rect: rects['right-col'],
+            color: '#ffffff',
+            label: 'immszkyy · Review Brief',
+          })
+        }
       }
-      if (elapsed >= 1180 && elapsed <= 2280 && rects.wordmark) {
-        nextMarquees.push({
-          key: 'wordmark',
-          rect: rects.wordmark,
-          color: '#ffffff',
-          label: 'Display · IMMSZKYY',
-          dims: 'Poppins 800',
-        })
-      }
-      if (elapsed >= 2380 && elapsed <= 3780 && rects.portrait) {
-        nextMarquees.push({
-          key: 'portrait',
-          rect: rects.portrait,
-          color: '#d4d4d4',
-          label: 'Particle Bust · Pre-Subject',
-          dims: '34K WebGL',
-        })
-      }
-      if (elapsed >= 1980 && elapsed <= 3520 && rects['left-col']) {
-        nextMarquees.push({
-          key: 'left-col',
-          rect: rects['left-col'],
-          color: '#e5e5e5',
-          label: 'Copy · Live Typing',
-        })
-      }
-      if (!mobile && elapsed >= 5180 && elapsed <= 7250 && rects['right-col']) {
-        nextMarquees.push({
-          key: 'right-col',
-          rect: rects['right-col'],
-          color: '#ffffff',
-          label: 'Studio Brief · Review',
-        })
-      }
+
       const nextSig = nextMarquees.map((item) => item.key).join('|')
       if (nextSig !== marqueeSigRef.current) {
         marqueeSigRef.current = nextSig
         setActiveMarquees(nextMarquees)
       }
 
-      // Tighter exponential damping matched to the brisk ~3.2s intro pace
-      const damp = 1 - Math.exp(-32 * dt)
+      const damp = 1 - Math.exp(-30 * dt)
       const newRipples: Array<{ id: string; x: number; y: number; color: string }> = []
 
-      for (const collab of COLLABORATORS) {
-        if (mobile && collab.mobileHidden) continue
+      for (const collab of collaborators) {
         const track = tracks[collab.id]
         const target = evalWaypoints(elapsed, track.pts, track.exitStart, track.exitEnd)
         const el = cursorElsRef.current[collab.id]
@@ -1018,10 +1266,9 @@ export function LiveCursorPageBuilder({
         let targetScale = target.scale
         let curDamp = damp
 
-        // Glue @rafa.art's arrow tip pixel-perfectly onto the bottom-right resize handle while pulling/pushing
-        if (collab.id === 'rafa' && isDraggingZoom) {
-          targetX = draggedHandleX
-          targetY = draggedHandleY
+        if (collab.id === zoomOwnerId && isDraggingZoom) {
+          targetX = Math.max(8, Math.min(cw - 20, draggedHandleX))
+          targetY = Math.max(8, Math.min(ch - 20, draggedHandleY))
           targetScale = 0.9
           curDamp = 1 - Math.exp(-56 * dt)
         }
@@ -1035,7 +1282,10 @@ export function LiveCursorPageBuilder({
         st.x += (targetX - st.x) * curDamp
         st.y += (targetY - st.y) * curDamp
         const vx = (st.x - prevX) / dt
-        const tilt = collab.id === 'rafa' && isDraggingZoom ? 0 : Math.max(-7, Math.min(7, vx * 0.012))
+        const tilt =
+          collab.id === zoomOwnerId && isDraggingZoom
+            ? 0
+            : Math.max(-7, Math.min(7, vx * 0.012))
 
         el.style.transform = `translate3d(${st.x}px, ${st.y}px, 0) scale(${targetScale}) rotate(${tilt}deg)`
         el.style.opacity = target.opacity <= 0.008 ? '0' : String(target.opacity)
@@ -1087,9 +1337,20 @@ export function LiveCursorPageBuilder({
 
   if (!active || done) return null
 
-  const visibleCollaborators = isMobile
-    ? COLLABORATORS.filter((c) => !c.mobileHidden)
-    : COLLABORATORS
+  const activeCollaborators = isMobile ? MOBILE_COLLABORATORS : DESKTOP_COLLABORATORS
+  const activeOptions = isMobile ? MOBILE_OPTIONS : DESKTOP_OPTIONS
+  const typingOwnerLabel = isMobile ? 'wongtulus · Ketik' : 'badutmu · Ketik'
+  const panelOwnerLabel = isMobile ? 'pelampiasanmu · Badut' : 'wongtulus · Preset'
+  const toggleLabel = isMobile ? 'Jarak 2cm' : 'Smooth Ease'
+
+  const renderRoleIcon = (icon: RoleIconKind) => {
+    if (icon === 'type') return <Type className="h-2 w-2" />
+    if (icon === 'layout') return <LayoutGrid className="h-2 w-2" />
+    if (icon === 'nav') return <PanelTop className="h-2 w-2" />
+    if (icon === 'zoom') return <ZoomIn className="h-2 w-2" />
+    if (icon === 'preset') return <Sparkles className="h-2 w-2" />
+    return <MessageSquare className="h-2 w-2" />
+  }
 
   return (
     <LazyMotion features={domAnimation}>
@@ -1098,7 +1359,7 @@ export function LiveCursorPageBuilder({
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[45] overflow-hidden select-none"
       >
-        {/* Subtle vertical alignment guide line locked to the particle bust center */}
+        {/* Vertical alignment guide locked to portrait center */}
         <AnimatePresence>
           {guidesVisible && (
             <m.div
@@ -1110,13 +1371,13 @@ export function LiveCursorPageBuilder({
               style={{ left: portraitCenterX }}
             >
               <span className="absolute top-[118px] left-2 rounded bg-[#0c0c0f]/90 px-1.5 py-0.5 font-mono text-[9px] text-white/80 border border-white/20 whitespace-nowrap">
-                axis 52%
+                {isMobile ? 'gap ~2cm' : 'axis 52%'}
               </span>
             </m.div>
           )}
         </AnimatePresence>
 
-        {/* Selection Marquees locked to real hero slots */}
+        {/* Selection Marquees locked to actual DOM slots */}
         <AnimatePresence>
           {activeMarquees.map((mq) => (
             <SelectionMarquee
@@ -1129,7 +1390,7 @@ export function LiveCursorPageBuilder({
           ))}
         </AnimatePresence>
 
-        {/* Live typing composer box over left headline (@nadia.ui) */}
+        {/* Live Typing Card: badutmu (Desktop) / wongtulus (Mobile) */}
         <AnimatePresence>
           {typingCardVisible && (
             <m.div
@@ -1138,23 +1399,25 @@ export function LiveCursorPageBuilder({
               exit={{ opacity: 0, y: -6, scale: 0.97 }}
               transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
               style={{ left: typingCardPos.left, top: typingCardPos.top }}
-              className="pointer-events-none absolute w-[238px] rounded-xl border border-white/30 bg-[#0b0b0e]/92 p-2.5 text-white shadow-[0_18px_42px_rgba(0,0,0,0.58)] backdrop-blur-xl"
+              className={`pointer-events-none absolute rounded-xl border border-white/30 bg-[#0b0b0e]/92 p-2.5 text-white shadow-[0_18px_42px_rgba(0,0,0,0.58)] backdrop-blur-xl ${
+                isMobile ? 'w-[218px]' : 'w-[238px]'
+              }`}
             >
               <div className="mb-1.5 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.08em] text-white/70">
                 <span className="inline-flex items-center gap-1">
                   <Type className="h-3 w-3" />
-                  Live Typing
+                  {typingOwnerLabel}
                 </span>
-                <span>H2 · Bold</span>
+                <span>{isMobile ? '1 Baris' : 'H2 · Bold'}</span>
               </div>
-              <p className="min-h-[34px] text-[12px] font-medium leading-[1.4] text-white/95">
+              <p className="min-h-[30px] text-[11.5px] font-medium leading-[1.4] text-white/95">
                 <span ref={typingTextElRef} />
               </p>
             </m.div>
           )}
         </AnimatePresence>
 
-        {/* Drag-to-Zoom Reticle with live corner handles (@rafa.art pulls bottom-right corner) */}
+        {/* Drag-to-Zoom Reticle: pelampiasanmu (Desktop) / immszkyy (Mobile) */}
         <AnimatePresence>
           {zoomActive && zoomFrameRect && (
             <m.div
@@ -1172,15 +1435,15 @@ export function LiveCursorPageBuilder({
                 boxShadow: 'inset 0 0 32px rgba(255, 255, 255, 0.05)',
               }}
             >
-              {/* Static corner resize handles */}
-              {['-top-[5px] -left-[5px]', '-top-[5px] -right-[5px]', '-bottom-[5px] -left-[5px]'].map((pos) => (
-                <span
-                  key={pos}
-                  aria-hidden="true"
-                  className={`absolute ${pos} h-[9px] w-[9px] rounded-[2px] border-[1.5px] border-white/80 bg-[#0b0b0e]`}
-                />
-              ))}
-              {/* Active bottom-right drag handle grabbed by @rafa.art */}
+              {['-top-[5px] -left-[5px]', '-top-[5px] -right-[5px]', '-bottom-[5px] -left-[5px]'].map(
+                (pos) => (
+                  <span
+                    key={pos}
+                    aria-hidden="true"
+                    className={`absolute ${pos} h-[9px] w-[9px] rounded-[2px] border-[1.5px] border-white/80 bg-[#0b0b0e]`}
+                  />
+                )
+              )}
               <span
                 ref={zoomHandleElRef}
                 aria-hidden="true"
@@ -1191,17 +1454,21 @@ export function LiveCursorPageBuilder({
                 <span ref={zoomBadgeElRef}>100%</span>
                 {zoomLocked && <span className="text-white/75">· Locked</span>}
               </div>
-              <span className="absolute top-[13%] -left-16 hidden rounded bg-[#0b0b0e]/90 px-1.5 py-0.5 font-mono text-[8.5px] text-white/75 border border-white/20 lg:inline-block">
-                crown 13%
-              </span>
-              <span className="absolute top-[47%] -left-14 hidden rounded bg-[#0b0b0e]/90 px-1.5 py-0.5 font-mono text-[8.5px] text-white/75 border border-white/20 lg:inline-block">
-                chin 47%
-              </span>
+              {!isMobile && (
+                <>
+                  <span className="absolute top-[13%] -left-16 hidden rounded bg-[#0b0b0e]/90 px-1.5 py-0.5 font-mono text-[8.5px] text-white/75 border border-white/20 lg:inline-block">
+                    crown 13%
+                  </span>
+                  <span className="absolute top-[47%] -left-14 hidden rounded bg-[#0b0b0e]/90 px-1.5 py-0.5 font-mono text-[8.5px] text-white/75 border border-white/20 lg:inline-block">
+                    chin 47%
+                  </span>
+                </>
+              )}
             </m.div>
           )}
         </AnimatePresence>
 
-        {/* Precision Motion Preset Inspector (fixed row heights for exact cursor clicks by @dika.fx) */}
+        {/* Inspector Panel: wongtulus Motion Preset (Desktop) / pelampiasanmu Setup Badut (Mobile) */}
         <AnimatePresence>
           {panelVisible && (
             <m.div
@@ -1210,20 +1477,22 @@ export function LiveCursorPageBuilder({
               exit={{ opacity: 0, y: -8, scale: 0.96 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               style={{ left: panelPos.left, top: panelPos.top }}
-              className="pointer-events-none absolute w-[216px] rounded-2xl border border-white/15 bg-[#101014]/92 p-[10px] text-white shadow-[0_24px_60px_rgba(0,0,0,0.62)] backdrop-blur-xl"
+              className={`pointer-events-none absolute rounded-2xl border border-white/15 bg-[#101014]/92 p-[10px] text-white shadow-[0_24px_60px_rgba(0,0,0,0.62)] backdrop-blur-xl ${
+                isMobile ? 'w-[196px]' : 'w-[216px]'
+              }`}
             >
               <div className="mb-[8px] flex h-[24px] items-center justify-between border-b border-white/10 pb-1 font-mono text-[9.5px] uppercase tracking-[0.08em] text-white/65">
                 <span className="inline-flex items-center gap-1.5">
                   <Sparkles className="h-3 w-3 text-white/85" />
-                  Motion Preset
+                  {panelOwnerLabel}
                 </span>
                 <span className="rounded bg-white/12 px-1.5 py-0.5 text-[8.5px] text-white/90">
-                  LIVE
+                  {isMobile ? 'HP' : 'PC'}
                 </span>
               </div>
               <div className="flex flex-col gap-[4px]">
-                {MOTION_OPTIONS.map((opt) => {
-                  const isActive = selectedMotion === opt.id
+                {activeOptions.map((opt) => {
+                  const isActive = selectedOption === opt.id
                   return (
                     <div
                       key={opt.id}
@@ -1233,13 +1502,9 @@ export function LiveCursorPageBuilder({
                           : 'bg-white/[0.03] text-white/55'
                       }`}
                     >
-                      <span>{opt.label}</span>
-                      <span className="inline-flex items-center gap-1 font-mono text-[8.5px] text-white/45">
-                        {isActive ? (
-                          <Check className="h-3 w-3 text-white" />
-                        ) : (
-                          opt.hint
-                        )}
+                      <span className="truncate">{opt.label}</span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[8.5px] text-white/45 shrink-0">
+                        {isActive ? <Check className="h-3 w-3 text-white" /> : opt.hint}
                       </span>
                     </div>
                   )
@@ -1248,16 +1513,16 @@ export function LiveCursorPageBuilder({
               <div className="mt-[8px] flex h-[26px] items-center justify-between border-t border-white/10 pt-[8px] px-1">
                 <span className="inline-flex items-center gap-1 font-mono text-[9.5px] text-white/70">
                   <SlidersHorizontal className="h-3 w-3 text-white/50" />
-                  Smooth Ease
+                  {toggleLabel}
                 </span>
                 <span
                   className={`relative h-[16px] w-[30px] rounded-full transition-colors duration-250 ${
-                    smoothSnapOn ? 'bg-white' : 'bg-white/15'
+                    toggleOn ? 'bg-white' : 'bg-white/15'
                   }`}
                 >
                   <span
                     className={`absolute top-[2px] h-[12px] w-[12px] rounded-full transition-transform duration-250 ${
-                      smoothSnapOn ? 'translate-x-[16px] bg-[#0b0b0e]' : 'translate-x-[2px] bg-white'
+                      toggleOn ? 'translate-x-[16px] bg-[#0b0b0e]' : 'translate-x-[2px] bg-white'
                     }`}
                   />
                 </span>
@@ -1266,9 +1531,9 @@ export function LiveCursorPageBuilder({
           )}
         </AnimatePresence>
 
-        {/* Figma-style Review Comment Pin (@klien.id) */}
+        {/* Desktop-only Studio Brief Review Comment Pin (immszkyy) */}
         <AnimatePresence>
-          {commentVisible && (
+          {!isMobile && commentVisible && (
             <m.div
               initial={{ opacity: 0, y: 10, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1280,11 +1545,11 @@ export function LiveCursorPageBuilder({
               <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.07em] text-white/75">
                 <span className="inline-flex items-center gap-1">
                   <MessageSquare className="h-3 w-3" />
-                  Comment #1
+                  Review #1
                 </span>
-                <span>@klien.id</span>
+                <span>immszkyy</span>
               </div>
-              <p className="min-h-[30px] text-[11px] leading-[1.4] text-white/92">
+              <p className="min-h-[28px] text-[11px] leading-[1.4] text-white/92">
                 <span ref={commentTextElRef} />
               </p>
               <div className="mt-1.5 flex justify-end">
@@ -1319,8 +1584,8 @@ export function LiveCursorPageBuilder({
           />
         ))}
 
-        {/* Ultra-smooth Direct-DOM Role Cursors */}
-        {visibleCollaborators.map((collab) => (
+        {/* Platform-specific 5 Named Direct-DOM Cursors */}
+        {activeCollaborators.map((collab) => (
           <div
             key={collab.id}
             ref={(el) => {
@@ -1334,27 +1599,19 @@ export function LiveCursorPageBuilder({
           >
             <Cursor>
               <CursorPointer className={collab.pointerClass} />
-              <CursorBody className={collab.bodyClass}>
+              <CursorBody className={`${collab.bodyClass} ${isMobile ? 'px-2 py-1 text-[10px]' : ''}`}>
                 <div className="flex items-center gap-1.5">
-                  <CursorName className="font-semibold tracking-[-0.01em]">
+                  <CursorName className="font-semibold tracking-[-0.01em] whitespace-nowrap">
                     {collab.name}
                   </CursorName>
                   <span
-                    className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.05em] ${
+                    className={`inline-flex items-center gap-0.5 rounded px-1 py-0.5 font-mono text-[8px] uppercase tracking-[0.05em] whitespace-nowrap ${
                       collab.id === 'immszkyy'
                         ? 'bg-black/10 text-[#0a0a0c]/75'
                         : 'bg-white/12 text-white/80'
                     }`}
                   >
-                    {collab.id === 'nadia' || collab.id === 'klien' ? (
-                      <Type className="h-2 w-2" />
-                    ) : collab.id === 'rafa' ? (
-                      <ZoomIn className="h-2 w-2" />
-                    ) : collab.id === 'dika' ? (
-                      <Sparkles className="h-2 w-2" />
-                    ) : (
-                      <MousePointer2 className="h-2 w-2" />
-                    )}
+                    {renderRoleIcon(collab.icon)}
                     {collab.role}
                   </span>
                 </div>
@@ -1370,15 +1627,15 @@ export function LiveCursorPageBuilder({
           </div>
         ))}
 
-        {/* Quiet bottom-left live timeline pill so viewers follow every detailed step */}
-        <div className="pointer-events-none fixed bottom-5 left-5 z-[60] flex flex-col gap-1.5 rounded-xl border border-white/12 bg-[#101014]/86 px-3 py-2 backdrop-blur-md">
+        {/* Bottom-left live timeline pill */}
+        <div className="pointer-events-none fixed bottom-[max(14px,env(safe-area-inset-bottom))] left-3 sm:left-5 z-[60] flex flex-col gap-1.5 rounded-xl border border-white/12 bg-[#101014]/86 px-3 py-2 backdrop-blur-md max-w-[calc(100vw-116px)]">
           <span
             ref={actLabelElRef}
-            className="font-mono text-[10px] tracking-[0.04em] text-white/85 whitespace-nowrap"
+            className="font-mono text-[9.5px] sm:text-[10px] tracking-[0.04em] text-white/85 whitespace-nowrap truncate"
           >
-            01 · Pasang Navbar
+            {isMobile ? MOBILE_ACTS[0].label : DESKTOP_ACTS[0].label}
           </span>
-          <div className="h-[2px] w-[148px] overflow-hidden rounded-full bg-white/12">
+          <div className="h-[2px] w-[140px] sm:w-[168px] overflow-hidden rounded-full bg-white/12">
             <div
               ref={actBarElRef}
               className="h-full w-full origin-left rounded-full bg-white/85 will-change-transform"
@@ -1387,11 +1644,11 @@ export function LiveCursorPageBuilder({
           </div>
         </div>
 
-        {/* Quiet bottom-right skip control */}
+        {/* Bottom-right skip control */}
         <button
           type="button"
           onClick={finishImmediately}
-          className="pointer-events-auto fixed right-5 bottom-5 z-[60] cursor-pointer rounded-full border border-white/15 bg-[#121214]/85 px-3.5 py-1.5 font-mono text-[11px] text-white/85 backdrop-blur-md transition-colors hover:bg-white hover:text-[#111111]"
+          className="pointer-events-auto fixed right-3 sm:right-5 bottom-[max(14px,env(safe-area-inset-bottom))] z-[60] cursor-pointer rounded-full border border-white/15 bg-[#121214]/85 px-3.5 py-1.5 font-mono text-[11px] text-white/85 backdrop-blur-md transition-colors hover:bg-white hover:text-[#111111]"
         >
           Lewati ↗
         </button>
