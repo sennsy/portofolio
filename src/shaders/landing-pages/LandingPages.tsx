@@ -10,15 +10,18 @@ export { LandingPageFrame, applyBackgroundPresentation } from "./LandingPageFram
 export type { LandingPageFrameProps, LandingPageProps } from "./LandingPageFrame";
 export type { PageTypographyProps } from "./pageTypography";
 
-export function KageLandingPage(props: LandingPageProps & PageTypographyProps) {
-  const [type, frame] = splitTypographyProps(props);
+export function KageLandingPage(
+  props: LandingPageProps & PageTypographyProps & { sourceUrl?: string; title?: string },
+) {
+  const { sourceUrl = "/landing-pages/kage.html", title = "Kage — Where stillness reveals the unseen", ...rest } = props;
+  const [type, frame] = splitTypographyProps(rest);
   const customization = usePageTypography(KAGE_TYPOGRAPHY, type);
   return (
     <LandingPageFrame
       {...frame}
       customization={customization}
-      title="Kage — Where stillness reveals the unseen"
-      sourceUrl="/landing-pages/kage.html"
+      title={title}
+      sourceUrl={sourceUrl}
     />
   );
 }
