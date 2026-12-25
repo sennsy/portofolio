@@ -36,7 +36,7 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    entries: ['index.html', 'v2/index.html', 'v4/index.html'],
+    entries: ['index.html', 'v1/index.html', 'v2/index.html', 'v4/index.html'],
   },
   resolve: {
     alias: {
@@ -48,6 +48,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: path.resolve(rootDir, 'index.html'),
+        v1: path.resolve(rootDir, 'v1/index.html'),
         v2: path.resolve(rootDir, 'v2/index.html'),
         v3: path.resolve(rootDir, 'v3/index.html'),
         v4: path.resolve(rootDir, 'v4/index.html'),

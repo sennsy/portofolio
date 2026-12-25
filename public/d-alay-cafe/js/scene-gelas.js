@@ -406,6 +406,188 @@ export function createCupScene(hostEl, { onProgress, onReady, initialItem } = {}
           obj.renderOrder = 6;
         }
       });
+      // Tightening pass: eliminate radial and vertical gaps in gelas.glb
+      const tightenCupAssembly = (meshes) => {
+        const badanMesh = meshes.badan;
+        if (!badanMesh || !badanMesh.geometry?.attributes?.position) return;
+
+        // Build exact outer/inner radius lookup table from badan vertices
+        const bPos = badanMesh.geometry.attributes.position;
+        const binSize = 0.0025;
+        const outerBins = new Map();
+        const innerBins = new Map();
+        for (let i = 0; i < bPos.count; i++) {
+          const x = bPos.getX(i);
+          const y = bPos.getY(i);
+          const z = bPos.getZ(i);
+          const r = Math.hypot(x, z);
+          if (y < 0.004 || y > 0.116 || r < 0.024) continue;
+          const k = Math.round(y / binSize);
+          outerBins.set(k, Math.max(outerBins.get(k) ?? 0, r));
+          innerBins.set(k, Math.min(innerBins.get(k) ?? Infinity, r));
+        }
+
+        const sampleWall = (y, table, fallback) => {
+          const exact = y / binSize;
+          const k0 = Math.floor(exact);
+          const k1 = Math.ceil(exact);
+          const r0 = table.get(k0);
+          const r1 = table.get(k1);
+          if (r0 !== undefined && r1 !== undefined) {
+            return k0 === k1 ? r0 : r0 + (r1 - r0) * (exact - k0);
+          }
+          if (r0 !== undefined) return r0;
+          if (r1 !== undefined) return r1;
+          // Linear fallback matching tapered PET cup profile
+          return fallback(y);
+        };
+
+        const linearCupR = (y) => 0.0306 + Math.max(0, y - 0.006) * ((0.0443 - 0.0306) / (0.1155 - 0.006));
+        const outerAtY = (y) => sampleWall(y, outerBins, linearCupR);
+        const innerAtY = (y) => Math.max(0.028, sampleWall(y, innerBins, (yy) => linearCupR(yy) - 0.0005));
+
+        const refreshGeo = (mesh) => {
+          const g = mesh.geometry;
+          g.attributes.position.needsUpdate = true;
+          g.computeVertexNormals();
+          g.computeBoundingBox();
+          g.computeBoundingSphere();
+        };
+
+        // 1. Lower liquid: seat flush on cup floor and hug inner wall
+        if (meshes.cairan_bawah?.geometry?.attributes?.position) {
+          const pos = meshes.cairan_bawah.geometry.attributes.position;
+          const oldMinY = 0.0056;
+          const oldMaxY = 0.0775;
+          const newMinY = 0.0038;
+          const newMaxY = 0.079;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const t = Math.max(0, Math.min(1, (y - oldMinY) / (oldMaxY - oldMinY)));
+            const ny = newMinY + t * (newMaxY - newMinY);
+            const r = Math.hypot(x, z);
+            if (r > 0.001) {
+              const targetMaxR = innerAtY(ny) - 0.00045;
+              const expectedR = 0.0302 + t * (0.0386 - 0.0302);
+              const scale = r > expectedR * 0.85 ? targetMaxR / r : 1.0;
+              pos.setXYZ(i, x * scale, ny, z * scale);
+            } else {
+              pos.setY(i, ny);
+            }
+          }
+          refreshGeo(meshes.cairan_bawah);
+        }
+
+        // 2. Upper liquid/cream: close the hollow gap beneath the lid and overlap lower liquid
+        if (meshes.cairan_atas?.geometry?.attributes?.position) {
+          const pos = meshes.cairan_atas.geometry.attributes.position;
+          const oldMinY = 0.0765;
+          const oldMaxY = 0.111;
+          const newMinY = 0.0755;
+          const newMaxY = 0.1182;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const t = Math.max(0, Math.min(1, (y - oldMinY) / (oldMaxY - oldMinY)));
+            const ny = newMinY + t * (newMaxY - newMinY);
+            const r = Math.hypot(x, z);
+            if (r > 0.001) {
+              const targetMaxR = innerAtY(Math.min(ny, 0.115)) - 0.0004;
+              const expectedR = 0.0394 + t * (0.0432 - 0.0394);
+              // Keep horizontal ribs while seating cleanly right inside wall
+              const radialFit = r > expectedR * 0.85 ? targetMaxR / expectedR : 1.0;
+              const clampedScale = Math.min(radialFit, targetMaxR / r);
+              pos.setXYZ(i, x * clampedScale, ny, z * clampedScale);
+            } else {
+              pos.setY(i, ny);
+            }
+          }
+          refreshGeo(meshes.cairan_atas);
+        }
+
+        // 3. Lid & cracked heart: seat snugly onto rolled rim with zero overhang gap
+        if (meshes.tutup?.geometry?.attributes?.position) {
+          const pos = meshes.tutup.geometry.attributes.position;
+          const rScale = 0.962;
+          const yDrop = -0.0022;
+          for (let i = 0; i < pos.count; i++) {
+            pos.setXYZ(i, pos.getX(i) * rScale, pos.getY(i) + yDrop, pos.getZ(i) * rScale);
+          }
+          refreshGeo(meshes.tutup);
+        }
+        if (meshes.hati?.geometry?.attributes?.position) {
+          const pos = meshes.hati.geometry.attributes.position;
+          const yDrop = -0.0028;
+          for (let i = 0; i < pos.count; i++) {
+            pos.setY(i, pos.getY(i) + yDrop);
+          }
+          refreshGeo(meshes.hati);
+        }
+
+        // 4. Front logo: center on front face (0 deg) and snap flush to outer glass wall
+        if (meshes.logo_depan?.geometry?.attributes?.position) {
+          const pos = meshes.logo_depan.geometry.attributes.position;
+          const angleShift = (14 * Math.PI) / 180;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const a = Math.atan2(x, z) + angleShift;
+            const r = outerAtY(y) + 0.00024;
+            pos.setXYZ(i, Math.sin(a) * r, y, Math.cos(a) * r);
+          }
+          refreshGeo(meshes.logo_depan);
+        }
+
+        // 5. Side sticker label: shift slightly clear of centered logo and snap flush to glass wall
+        if (meshes.label?.geometry?.attributes?.position) {
+          const pos = meshes.label.geometry.attributes.position;
+          const angleShift = (20 * Math.PI) / 180;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const a = Math.atan2(x, z) + angleShift;
+            const r = outerAtY(y) + 0.00032;
+            pos.setXYZ(i, Math.sin(a) * r, y, Math.cos(a) * r);
+          }
+          refreshGeo(meshes.label);
+        }
+
+        // 6. Condensation droplets: pull tightly onto outer surface so none float in air
+        if (meshes.embun?.geometry?.attributes?.position) {
+          const pos = meshes.embun.geometry.attributes.position;
+          for (let i = 0; i < pos.count; i++) {
+            const x = pos.getX(i);
+            const y = pos.getY(i);
+            const z = pos.getZ(i);
+            const r = Math.hypot(x, z);
+            if (r > 0.001) {
+              const wallR = outerAtY(y);
+              const protrusion = Math.max(-0.00005, Math.min(0.00045, (r - wallR) * 0.42));
+              const scale = (wallR + protrusion) / r;
+              pos.setXYZ(i, x * scale, y, z * scale);
+            }
+          }
+          refreshGeo(meshes.embun);
+        }
+      };
+
+      tightenCupAssembly(parts);
+
+      if (parts.badan) {
+        parts.badan.material.side = THREE.DoubleSide;
+        parts.badan.material.opacity = 0.2;
+        parts.badan.material.needsUpdate = true;
+      }
+      if (parts.embun) {
+        parts.embun.material.opacity = 0.34;
+        parts.embun.material.needsUpdate = true;
+      }
+
       pivot.add(root);
       modelLoaded = true;
       if (activeItem) applyVariant(activeItem);

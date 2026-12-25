@@ -12,6 +12,18 @@
       "destination": "/d-alay-cafe/index.html"
     },
     {
+      "source": "/v1",
+      "destination": "/v1/index.html"
+    },
+    {
+      "source": "/v1/",
+      "destination": "/v1/index.html"
+    },
+    {
+      "source": "/v1/:path((?!assets/).*)",
+      "destination": "/v1/index.html"
+    },
+    {
       "source": "/v2",
       "destination": "/v2/index.html"
     },
