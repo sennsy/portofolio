@@ -4079,7 +4079,35 @@ function clothPlate(img, w, h) {
 }
 
 function buildCardCloth() {
-  return;
+  if (COARSE) return;                     /* no pointer to brush it with */
+  $$('.cards .card-fr').forEach(fr => {
+    const url = fr.dataset.bg || (getComputedStyle(fr).backgroundImage.match(/url\(["']?([^"')]+)/) || [])[1];
+    if (!url) return;
+    const img = new __threeuiStorageImage();
+    img.onload = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      let plate = null, pw = 0, ph = 0;
+      const get = () => {
+        const w = Math.round(fr.clientWidth * dpr), h = Math.round(fr.clientHeight * dpr);
+        if (!plate || w !== pw || h !== ph) { plate = clothPlate(img, w, h); pw = w; ph = h; }
+        return plate;
+      };
+      const out = document.createElement('canvas');
+      out.className = 'cloth-out'; out.setAttribute('aria-hidden', 'true');
+      fr.appendChild(out);
+      const inst = createCloth(out, get, { wind: 3, speed: .5, amplitude: 30, drape: 40,
+        brush: 2.05, brushSize: 150, damping: 1, light: .5, sheen: .1, shadow: .25,
+        cornerRadius: 20, perspective: 1200, pin: 'top' });
+      /* only hide the card's own painting once the fabric is really carrying it */
+      if (!inst) { out.remove(); return; }
+      fr.classList.add('on-cloth');
+      const card = fr.closest('.card') || fr;
+      card.addEventListener('pointerenter', () => inst.setEdge(.185), { passive: true });
+      card.addEventListener('pointerleave', () => inst.setEdge(.048), { passive: true });
+    };
+    img.onerror = () => {};
+    img.src = url;
+  });
 }
 
 function buildLights() {
