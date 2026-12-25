@@ -930,12 +930,14 @@ body[data-layout-hero="b"] .hero-side .v{
 .gate-id h3{ font-size:18px; font-weight:500; color:var(--bone); letter-spacing:-.01em; margin-bottom:4px; }
 .gate-id p{ margin:0; font-size:12px; color:var(--bone-dim); line-height:1.5; }
 
-/* 6-card portfolio gallery using Kage cloth frames */
+/* 6-card portfolio gallery matching V3 style */
 body[data-layout-gallery="b"] .cards{
-  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-columns:repeat(2,minmax(0,1fr));
   grid-template-rows:auto;
-  gap:clamp(14px,1.8vw,24px);
+  gap:clamp(16px,2vw,28px);
   align-items:start;
+  max-width:1100px;
+  margin:0 auto;
 }
 body[data-layout-gallery="b"] .card{ transform:none; display:block; }
 body[data-layout-gallery="b"] .card:nth-child(2),
@@ -944,12 +946,25 @@ body[data-layout-gallery="b"] .card:first-child{ grid-row:auto; }
 body[data-layout-gallery="b"] .card-fr,
 body[data-layout-gallery="b"] .card:first-child .card-fr,
 body[data-layout-gallery="b"] .card:not(:first-child) .card-fr{
-  height:auto; min-height:0; aspect-ratio:4 / 5;
+  height:auto; min-height:0; aspect-ratio:4 / 3;
+  border-radius:16px; overflow:hidden;
+  border:1px solid rgba(223,231,224,.14);
+  background:#0d1115 !important;
 }
+.card-fr{
+  position:relative; aspect-ratio:4/3; background:#0d1115 !important;
+  border-radius:16px; overflow:hidden;
+  border:1px solid rgba(223,231,224,.14);
+  transition:border-color .3s, transform .3s var(--ease-out);
+}
+.card-fr canvas, .card-fr img{
+  width:100%; height:100%; object-fit:contain; object-position:center;
+}
+.card:hover .card-fr{ border-color:rgba(224,35,28,.6); transform:translateY(-2px); }
 .card-badge{
   position:absolute; top:12px; left:12px; z-index:2;
-  display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:4px;
-  background:rgba(5,7,10,.78); border:1px solid rgba(223,231,224,.18);
+  display:inline-flex; align-items:center; gap:6px; padding:5px 9px; border-radius:6px;
+  background:rgba(5,7,10,.85); border:1px solid rgba(223,231,224,.18);
   font-size:10px; font-weight:500; letter-spacing:.14em; text-transform:uppercase; color:var(--bone);
 }
 .card-badge svg{ width:10px; height:10px; fill:var(--vermilion); }
