@@ -4,10 +4,8 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 
 /**
- * HelixRibbonHero — konsep Night Art Gallery pada tampilan akhir portofolio:
- * mempertahankan transisi scroll helix 3D yang kompatibel dengan V4PageSnap,
- * lalu mendarat di layout pameran asimetris bergaris tipis 1px dengan panel
- * editorial kiri, tombol putih tajam, dan 6 ruang karya full-bleed berplakat gelap.
+ * HelixRibbonHero — 3D helix scroll showcase yang mendarat di grid 6 karya
+ * pilihan bergaya kartu gelap matte (#19191b) dengan pratinjau penuh & lightbox.
  */
 
 export type HelixProject = {
@@ -228,67 +226,32 @@ const CSS = [
   '.hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;color:#85858b}',
 
   /* =========================================================
-     NIGHT ART GALLERY CLOSING LAYOUT (6 asymmetric rooms)
+     CLOSING PORTFOLIO GRID (6 matte cards with full-frame media)
      ========================================================= */
-  '.hrh-gallery{position:absolute;inset:0;z-index:5;display:grid;grid-template-columns:clamp(300px,28vw,408px) minmax(0,1fr);background:#09090b;border-top:1px solid rgba(255,255,255,.09);padding-top:92px;pointer-events:none;opacity:0;will-change:opacity,transform}',
-  '.hrh-gallery[data-active=true]{pointer-events:auto}',
-  '.hrh-gallery::before{content:"";position:absolute;left:0;right:0;top:92px;height:1px;background:rgba(255,255,255,.09);z-index:4;pointer-events:none}',
+  '.hrh-grid-wrap{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:clamp(84px,10.5vh,108px) clamp(20px,4vw,56px) clamp(20px,3vh,36px);pointer-events:none;overflow-y:auto;overscroll-behavior:contain}',
+  '.hrh-grid-inner{width:100%;max-width:1220px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(14px,1.8vh,20px)}',
+  '.hrh-grid-head{display:flex;align-items:center;justify-content:space-between;gap:16px;opacity:0;transform:translateY(14px);will-change:opacity,transform}',
+  '.hrh-grid-eyebrow{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#85858b;line-height:1.4}',
+  '.hrh-grid-eyebrow b{color:#ededed;font-weight:600}',
+  '.hrh-grid-ig{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(237,237,237,.14);background:rgba(25,25,27,.82);color:#ededed;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:border-color .18s ease,background-color .18s ease,color .18s ease}',
+  '.hrh-grid-ig:hover{border-color:rgba(237,237,237,.36);background:#222226;color:#ffffff}',
+  '.hrh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}',
+  '.hrh-card{position:relative;display:flex;flex-direction:column;width:100%;padding:10px 10px 14px;margin:0;border-radius:16px;background:#19191b;border:1px solid rgba(237,237,237,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);color:#ededed;text-align:left;font:inherit;cursor:pointer;opacity:0;transform:translateY(24px);will-change:opacity,transform;transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease}',
+  '.hrh-card:hover{border-color:rgba(237,237,237,.22);background:#1d1d20;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px rgba(0,0,0,.38)}',
+  '.hrh-card:focus-visible{outline:2px solid #ffffff;outline-offset:2px}',
+  '.hrh-card-img{position:relative;width:100%;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#101012}',
+  '.hrh-card-bg{position:absolute;inset:-14%;width:128%;height:128%;object-fit:cover;filter:blur(18px) brightness(.44) saturate(1.08);transform:scale(1.05);pointer-events:none;z-index:0}',
+  '.hrh-card-fg{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}',
+  '.hrh-card:hover .hrh-card-fg{transform:scale(1.025)}',
+  '.hrh-video-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 8px;border-radius:6px;background:rgba(12,12,14,.88);border:1px solid rgba(255,255,255,.16);color:#ededed;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:9.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}',
+  '.hrh-card-cap{padding:11px 4px 1px;min-width:0}',
+  '.hrh-card-title{display:block;font-family:"Poppins",sans-serif;font-size:clamp(13px,1.05vw,15px);font-weight:600;line-height:1.25;letter-spacing:-0.01em;color:#ededed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.hrh-card-sub{display:block;margin-top:3px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:#85858b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
 
-  /* Left editorial panel anchored at bottom (mirrors Night Gallery reference) */
-  '.hrh-ng-side{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(28px,3.2vw,44px) clamp(24px,2.8vw,38px) clamp(28px,3.4vw,42px);background:#09090b;border-right:1px solid rgba(255,255,255,.1);z-index:2;min-width:0}',
-  '.hrh-ng-eyebrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#85858b;font-variant-numeric:tabular-nums}',
-  '.hrh-ng-eyebrow button{appearance:none;background:none;border:0;padding:0;font:inherit;color:#ededed;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(237,237,237,.35);transition:text-decoration-color .16s ease}',
-  '.hrh-ng-eyebrow button:hover{text-decoration-color:#ffffff}',
-  '.hrh-ng-title{margin:0 0 16px;font-family:"Poppins",sans-serif;font-size:clamp(34px,3.6vw,54px);line-height:.96;letter-spacing:-0.035em;color:#ffffff}',
-  '.hrh-ng-title-light{display:block;font-weight:300;color:#ededed}',
-  '.hrh-ng-title-bold{display:block;font-weight:800;color:#ffffff}',
-  '.hrh-ng-desc{margin:0 0 24px;font-family:"Poppins",sans-serif;font-size:13px;font-weight:400;line-height:1.58;color:#9b9ba1;max-width:34ch}',
-  '.hrh-ng-cta{display:flex;align-items:center;justify-content:center;width:100%;height:48px;padding:0 20px;border:0;border-radius:0;background:#ffffff;color:#09090b;text-decoration:none;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11.5px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;transition:background-color .18s ease,color .18s ease,transform .18s ease;cursor:pointer}',
-  '.hrh-ng-cta:hover{background:#e4e4e7}',
-  '.hrh-ng-cta:active{transform:scale(.99)}',
-  '.hrh-ng-cta:focus-visible{outline:2px solid #ffffff;outline-offset:3px}',
-  '.hrh-ng-ig{margin-top:14px;display:inline-flex;align-items:center;gap:6px;width:fit-content;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11px;letter-spacing:.04em;color:#85858b;text-decoration:none;transition:color .16s ease}',
-  '.hrh-ng-ig:hover{color:#ffffff}',
-
-  /* Right 6-room asymmetric hairline mosaic */
-  '.hrh-ng-mosaic{position:relative;display:grid;grid-template-columns:30.5% minmax(0,1fr);gap:1px;background:rgba(255,255,255,.11);height:100%;min-height:0;min-width:0;overflow:hidden}',
-  '.hrh-ng-right{display:grid;grid-template-rows:54% minmax(0,1fr);gap:1px;background:rgba(255,255,255,.11);min-height:0;min-width:0;height:100%}',
-  '.hrh-ng-row-top{display:grid;grid-template-columns:1.18fr 1.18fr 0.92fr;gap:1px;background:rgba(255,255,255,.11);min-height:0;min-width:0}',
-  '.hrh-ng-row-bot{display:grid;grid-template-columns:1.09fr 1fr;gap:1px;background:rgba(255,255,255,.11);min-height:0;min-width:0}',
-
-  /* Individual sharp-cornered full-bleed exhibition room */
-  '.hrh-card.hrh-room{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:#111114;color:#ffffff;text-align:left;font:inherit;overflow:hidden;cursor:pointer;pointer-events:inherit;transition:filter .25s ease}',
-  '.hrh-card.hrh-room:focus-visible{outline:2px solid #ffffff;outline-offset:-2px;z-index:4}',
-  '.hrh-room-media{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;background:#0e0e11}',
-  '.hrh-room-media img,.hrh-room-media video{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1),filter .4s ease;filter:brightness(.9)}',
-  '.hrh-room:hover .hrh-room-media img,.hrh-room:hover .hrh-room-media video,.hrh-room[data-focused=true] .hrh-room-media img,.hrh-room[data-focused=true] .hrh-room-media video{transform:scale(1.035);filter:brightness(1)}',
-  '.hrh-room::after{content:"";position:absolute;inset:0;border:1px solid transparent;pointer-events:none;z-index:3;transition:border-color .2s ease}',
-  '.hrh-room[data-focused=true]::after{border-color:rgba(255,255,255,.88)}',
-  '.hrh-room:hover::after{border-color:rgba(255,255,255,.42)}',
-
-  /* Subtle dark gradient only on bottom-left corner to ground plaque smoothly */
-  '.hrh-room-shade{position:absolute;inset:0;pointer-events:none;z-index:1;background:linear-gradient(to top,rgba(8,8,10,.68) 0%,rgba(8,8,10,.12) 28%,transparent 52%)}',
-
-  /* Sharp bottom-left museum plaque (Amber Hall / The Red Room style) */
-  '.hrh-room-plaque{position:absolute;left:0;bottom:0;z-index:2;max-width:calc(100% - 12px);padding:12px 18px 12px 16px;background:rgba(9,9,11,.94);border-top:1px solid rgba(255,255,255,.08);border-right:1px solid rgba(255,255,255,.08);transition:background-color .2s ease}',
-  '.hrh-room:hover .hrh-room-plaque,.hrh-room[data-focused=true] .hrh-room-plaque{background:#09090b}',
-  '.hrh-room-title{display:block;font-family:"Poppins",sans-serif;font-size:clamp(13.5px,1.1vw,16.5px);font-weight:700;line-height:1.18;letter-spacing:-0.015em;color:#ffffff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.hrh-room-sub{display:block;margin-top:3px;font-family:"Poppins",sans-serif;font-size:11.5px;font-weight:400;line-height:1.25;color:#a1a1a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-
-  /* Sharp video indicator top-right (zero pill clutter) */
-  '.hrh-video-badge{position:absolute;top:12px;right:12px;z-index:2;padding:4px 8px;border-radius:0;background:rgba(9,9,11,.88);border:1px solid rgba(255,255,255,.22);color:#ffffff;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;pointer-events:none}',
-
-  /* Floating circular < and > arrows (exact placement of Night Gallery reference, clear of Ruang label) */
-  '.hrh-ng-arrow{position:absolute;top:clamp(190px,34%,320px);transform:translateY(-50%);z-index:6;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.26);background:rgba(9,9,11,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#ffffff;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background-color .18s ease,border-color .18s ease,color .18s ease}',
-  '.hrh-ng-arrow:hover{background:#ffffff;border-color:#ffffff;color:#09090b}',
-  '.hrh-ng-arrow:focus-visible{outline:2px solid #ffffff;outline-offset:3px}',
-  '.hrh-ng-arrow-prev{left:clamp(24px,2.8vw,38px)}',
-  '.hrh-ng-arrow-next{right:20px}',
-
-  /* Sharp architectural Lightbox */
+  /* Lightbox */
   '.hrh-lightbox{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,9,11,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}',
-  '.hrh-lightbox-inner{position:relative;max-width:min(92vw,720px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;border-radius:0;border:1px solid rgba(255,255,255,.16);background:#0d0d10}',
-  '.hrh-lightbox-img{max-width:100%;max-height:66vh;width:auto;height:auto;border-radius:0;border:1px solid rgba(255,255,255,.08);background:#09090b;object-fit:contain}',
+  '.hrh-lightbox-inner{position:relative;max-width:min(92vw,720px);max-height:90vh;display:flex;flex-direction:column;align-items:center;gap:16px;padding:16px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:#121215}',
+  '.hrh-lightbox-img{max-width:100%;max-height:66vh;width:auto;height:auto;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:#09090b;object-fit:contain}',
   '.hrh-lightbox-meta{width:100%;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:0 2px}',
   '.hrh-lightbox-title{font-family:"Poppins",sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.015em;color:#ffffff}',
   '.hrh-lightbox-desc{margin:4px 0 0;font-family:"Poppins",sans-serif;font-size:13px;line-height:1.5;color:#a1a1a6}',
@@ -304,12 +267,12 @@ const CSS = [
   '@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
 
   /* Tablet tweak (720-1023px) */
-  '@media (max-width:1023px) and (min-width:720px){.hrh-gallery{grid-template-columns:270px minmax(0,1fr);padding-top:88px}.hrh-gallery::before{top:88px}.hrh-ng-mosaic{grid-template-columns:34% minmax(0,1fr)}.hrh-ng-row-top{grid-template-columns:1fr 1fr 1fr}.hrh-room-plaque{padding:9px 12px}.hrh-room-title{font-size:12.5px}.hrh-room-sub{font-size:10.5px}}',
+  '@media (max-width:1023px) and (min-width:720px){.hrh-grid-wrap{padding:88px 24px 28px}.hrh-card{padding:8px 8px 12px;border-radius:14px}.hrh-card-img{aspect-ratio:4/3}}',
 
-  /* Mobile (<720px): clean vertical Night Gallery (header + 2×3 sharp rooms) */
-  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:80px}.hrh-foot{left:24px;right:24px;bottom:24px;flex-direction:column;align-items:flex-start;gap:12px}.hrh-gallery{display:flex;flex-direction:column;padding-top:58px;border-top:0}.hrh-gallery::before{top:58px}.hrh-ng-side{padding:14px 16px 12px;border-right:0;border-bottom:1px solid rgba(255,255,255,.1);justify-content:flex-start}.hrh-ng-eyebrow{margin-bottom:6px;font-size:10px}.hrh-ng-title{font-size:24px;line-height:1.08;margin-bottom:8px}.hrh-ng-title-light,.hrh-ng-title-bold{display:inline}.hrh-ng-title-light::after,.hrh-ng-title-bold::after{content:" "}.hrh-ng-desc{display:none}.hrh-ng-cta{height:38px;font-size:10.5px;letter-spacing:.14em}.hrh-ng-ig{display:none}.hrh-ng-mosaic{flex:1;min-height:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;padding-bottom:42px;background:#09090b}.hrh-ng-right,.hrh-ng-row-top,.hrh-ng-row-bot{display:contents}.hrh-room-plaque{padding:7px 9px;max-width:100%}.hrh-room-title{font-size:11.5px}.hrh-room-sub{font-size:9.5px;margin-top:1px}.hrh-video-badge{top:6px;right:6px;font-size:9px;padding:2px 5px}.hrh-ng-arrow{display:none}.hrh-lightbox-desc{font-size:12px}}',
+  /* Mobile (<720px): crisp 2x3 grid clearing navbar and bottom-right counter */
+  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:80px}.hrh-foot{left:24px;right:24px;bottom:24px;flex-direction:column;align-items:flex-start;gap:12px}.hrh-grid-wrap{justify-content:flex-start;padding:70px 14px 54px}.hrh-grid-inner{gap:10px}.hrh-grid-head{flex-direction:column;align-items:flex-start;gap:8px}.hrh-grid-eyebrow{font-size:10px}.hrh-grid-ig{padding:5px 11px;font-size:9.5px}.hrh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hrh-card{padding:7px 7px 10px;border-radius:12px}.hrh-card-img{aspect-ratio:4/3;border-radius:7px}.hrh-card-cap{padding:8px 2px 0}.hrh-card-title{font-size:12px}.hrh-card-sub{font-size:9px;margin-top:2px}.hrh-video-badge{top:5px;right:5px;font-size:8.5px;padding:2px 6px}.hrh-lightbox-desc{font-size:12px}}',
 
-  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-room-media img,.hrh-room-media video{transition:none}}',
+  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-fg{transition:none}}',
 ].join('\n')
 
 const px = (v: number) => v.toFixed(2) + 'px'
@@ -358,7 +321,9 @@ export default function HelixRibbonHero({
   const portRef = React.useRef<HTMLDivElement | null>(null)
   const countRef = React.useRef<HTMLDivElement | null>(null)
   const footRef = React.useRef<HTMLDivElement | null>(null)
-  const galleryRef = React.useRef<HTMLDivElement | null>(null)
+  const gridWrapRef = React.useRef<HTMLDivElement | null>(null)
+  const gridHeadRef = React.useRef<HTMLDivElement | null>(null)
+  const gridRef = React.useRef<HTMLDivElement | null>(null)
   const eyebrowRef = React.useRef<HTMLDivElement | null>(null)
 
   const ribbon = React.useMemo(() => {
@@ -375,7 +340,6 @@ export default function HelixRibbonHero({
   const [ready, setReady] = React.useState(false)
   const [reduced, setReduced] = React.useState(false)
   const [lightboxIdx, setLightboxIdx] = React.useState<number | null>(null)
-  const [focusedIdx, setFocusedIdx] = React.useState<number>(0)
 
   React.useEffect(() => {
     setReduced(prefersReduced())
@@ -430,7 +394,9 @@ export default function HelixRibbonHero({
     const port = portRef.current
     const countEl = countRef.current
     const foot = footRef.current
-    const gallery = galleryRef.current
+    const gridWrap = gridWrapRef.current
+    const gridHead = gridHeadRef.current
+    const gridEl = gridRef.current
     const eyebrowEl = eyebrowRef.current
     if (
       !ready ||
@@ -443,7 +409,8 @@ export default function HelixRibbonHero({
       !l2 ||
       !countEl ||
       !foot ||
-      !gallery
+      !gridWrap ||
+      !gridEl
     ) {
       return
     }
@@ -652,15 +619,25 @@ export default function HelixRibbonHero({
         }
       }
 
-      // Closing Night Art Gallery reveal
-      const gT = calm
-        ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1])
-        : easeOut(seg(p, PHASE.grid[0], PHASE.grid[1] + 0.06))
-      gallery.style.opacity = String(gT)
-      gallery.style.transform = calm
-        ? 'none'
-        : 'translateY(' + px((1 - gT) * 28) + ')'
-      gallery.setAttribute('data-active', gT > 0.72 ? 'true' : 'false')
+      // Closing 6-card portfolio grid reveal
+      const cards = Array.from(gridEl.children) as HTMLElement[]
+      let maxT = 0
+      for (let i = 0; i < cards.length; i++) {
+        const gT = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, i)
+        if (gT > maxT) maxT = gT
+        cards[i].style.opacity = String(gT)
+        cards[i].style.transform = calm
+          ? 'none'
+          : 'translateY(' + px((1 - gT) * 28) + ')'
+      }
+      if (gridHead) {
+        const hT = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, 0)
+        gridHead.style.opacity = String(hT)
+        gridHead.style.transform = calm
+          ? 'none'
+          : 'translateY(' + px((1 - hT) * 16) + ')'
+      }
+      gridWrap.style.pointerEvents = maxT > 0.72 ? 'auto' : 'none'
     }
 
     const target = () => {
@@ -763,76 +740,6 @@ export default function HelixRibbonHero({
   const restWords = greeting.slice(firstWord.length)
   const lightboxItem =
     lightboxIdx !== null ? tiles[lightboxIdx] ?? null : null
-  const activeRoom = tiles[focusedIdx] ?? tiles[0]
-
-  const stepFocus = (delta: number) => {
-    if (tiles.length === 0) return
-    setFocusedIdx((prev) => (prev + delta + tiles.length) % tiles.length)
-  }
-
-  const renderRoom = (pr: HelixProject | undefined, i: number) => {
-    if (!pr) return null
-    const isFocused = focusedIdx === i
-    return (
-      <button
-        key={i}
-        type="button"
-        className="hrh-card hrh-room"
-        data-focused={isFocused ? 'true' : 'false'}
-        onMouseEnter={() => setFocusedIdx(i)}
-        onFocus={() => setFocusedIdx(i)}
-        onClick={() => {
-          setFocusedIdx(i)
-          setLightboxIdx(i)
-        }}
-        aria-label={`Lihat ruang ${pr.title}`}
-      >
-        <div className="hrh-room-media">
-          {pr.videoSrc ? (
-            <video
-              src={pr.videoSrc}
-              poster={pr.src}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              draggable={false}
-              aria-label={pr.title}
-              style={{ objectPosition: pr.objectPosition ?? '50% 50%' }}
-            />
-          ) : (
-            <img
-              src={pr.src}
-              alt={pr.title}
-              width={760}
-              height={991}
-              style={{
-                maxWidth: 'none',
-                objectPosition: pr.objectPosition ?? '50% 50%',
-              }}
-              loading="lazy"
-              decoding="async"
-              draggable={false}
-            />
-          )}
-        </div>
-        <div className="hrh-room-shade" aria-hidden="true" />
-        {pr.videoSrc && (
-          <span className="hrh-video-badge" aria-hidden="true">
-            Video
-          </span>
-        )}
-        <div className="hrh-room-plaque">
-          <span className="hrh-room-title">{pr.title}</span>
-          <span className="hrh-room-sub">
-            {pr.category ? `${pr.category} · ` : ''}
-            {String(i + 1).padStart(2, '0')}
-          </span>
-        </div>
-      </button>
-    )
-  }
 
   return (
     <div
@@ -926,88 +833,88 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
-        {/* NIGHT ART GALLERY CLOSING SECTION */}
+        {/* CLOSING 6-CARD PORTFOLIO GRID */}
         <div
-          ref={galleryRef}
-          className="hrh-gallery"
-          data-active="false"
-          aria-label="Galeri enam ruang karya Immszkyy"
+          ref={gridWrapRef}
+          className="hrh-grid-wrap"
+          aria-label="Karya pilihan Immszkyy"
         >
-          <button
-            type="button"
-            className="hrh-ng-arrow hrh-ng-arrow-prev"
-            onClick={() => stepFocus(-1)}
-            aria-label="Ruang sebelumnya"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            className="hrh-ng-arrow hrh-ng-arrow-next"
-            onClick={() => stepFocus(1)}
-            aria-label="Ruang berikutnya"
-          >
-            ›
-          </button>
-
-          {/* Left Editorial Column */}
-          <aside className="hrh-ng-side">
-            <div className="hrh-ng-eyebrow">
-              <span>
-                Ruang {String(focusedIdx + 1).padStart(2, '0')}/
-                {String(tiles.length).padStart(2, '0')}
-              </span>
-              {activeRoom && (
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx(focusedIdx)}
+          <div className="hrh-grid-inner">
+            <div ref={gridHeadRef} className="hrh-grid-head">
+              <div className="hrh-grid-eyebrow">
+                <b>Karya Pilihan</b> — Klik kartu untuk detail
+              </div>
+              {note && (
+                <a
+                  href={note.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hrh-grid-ig"
                 >
-                  Buka detail
-                </button>
+                  Selengkapnya {note.linkLabel} ↗
+                </a>
               )}
             </div>
 
-            <h3 className="hrh-ng-title">
-              <span className="hrh-ng-title-light">Enam ruang,</span>
-              <span className="hrh-ng-title-bold">satu malam</span>
-              <span className="hrh-ng-title-bold">panjang</span>
-            </h3>
-
-            <p className="hrh-ng-desc">
-              Dari kedai kopi, baris kode, sesi foto &amp; jalur gunung, hingga
-              video cinematik dan satu kejutan di ruang terakhir.
-            </p>
-
-            <a href="#kontak" className="hrh-ng-cta">
-              Mulai proyek
-            </a>
-
-            {note && (
-              <a
-                href={note.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hrh-ng-ig"
-              >
-                Selengkapnya {note.linkLabel} ↗
-              </a>
-            )}
-          </aside>
-
-          {/* Right 6-Room Asymmetric Mosaic */}
-          <div className="hrh-ng-mosaic">
-            {renderRoom(tiles[0], 0)}
-
-            <div className="hrh-ng-right">
-              <div className="hrh-ng-row-top">
-                {renderRoom(tiles[1], 1)}
-                {renderRoom(tiles[2], 2)}
-                {renderRoom(tiles[3], 3)}
-              </div>
-              <div className="hrh-ng-row-bot">
-                {renderRoom(tiles[4], 4)}
-                {renderRoom(tiles[5], 5)}
-              </div>
+            <div ref={gridRef} className="hrh-grid">
+              {tiles.map((pr, i) => (
+                <button
+                  key={pr.title + i}
+                  type="button"
+                  className="hrh-card"
+                  onClick={() => setLightboxIdx(i)}
+                  aria-label={`Buka pratinjau ${pr.title}`}
+                >
+                  <div className="hrh-card-img">
+                    <img
+                      src={pr.src}
+                      alt=""
+                      aria-hidden="true"
+                      className="hrh-card-bg"
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                    {pr.videoSrc ? (
+                      <video
+                        src={pr.videoSrc}
+                        poster={pr.src}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="metadata"
+                        draggable={false}
+                        aria-label={pr.title}
+                        className="hrh-card-fg"
+                      />
+                    ) : (
+                      <img
+                        src={pr.src}
+                        alt={pr.title}
+                        width={760}
+                        height={991}
+                        className="hrh-card-fg"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                      />
+                    )}
+                    {pr.videoSrc && (
+                      <span className="hrh-video-badge" aria-hidden="true">
+                        ▶ Video
+                      </span>
+                    )}
+                  </div>
+                  <div className="hrh-card-cap">
+                    <span className="hrh-card-title">{pr.title}</span>
+                    <span className="hrh-card-sub">
+                      {pr.category ? `${pr.category} · ` : ''}
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </div>
