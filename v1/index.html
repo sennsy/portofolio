@@ -1,27 +1,547 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>Immszkyy v1 | Portofolio &amp; Eksplorasi Scroll</title>
-  <meta name="description" content="Duplikat diperluas portofolio Immszkyy versi v1 dalam nuansa monokrom gelap: karya pilihan, D' Alay Café 3D, arsip poster, keahlian, dan kontak.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="id_ID">
-  <meta property="og:site_name" content="Immszkyy">
-  <meta property="og:title" content="Immszkyy v1 | Portofolio &amp; Eksplorasi Scroll">
-  <meta property="og:description" content="Duplikat diperluas portofolio Immszkyy versi v1 dalam nuansa monokrom gelap.">
-  <meta name="theme-color" content="#0f0f10">
-  <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <link rel="icon" type="image/png" href="/assets/favicon.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Immszkyy — Officially Unwanted (v1)</title>
+    <meta name="description" content="Portofolio resmi dan arsip visual Immszkyy — eksplorasi desain kreatif, videographer & photographer dengan CapCut, Alight Motion, VS Code, dan hati yang terluka.">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Poppins:wght@300;400;500;600;700;800&display=swap">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="Immszkyy">
+    <meta property="og:title" content="Immszkyy — Officially Unwanted (v1)">
+    <meta property="og:description" content="Portofolio resmi dan arsip visual Immszkyy — eksplorasi desain kreatif, videographer & photographer dengan CapCut, Alight Motion, VS Code, dan hati yang terluka.">
 
-  <link rel="preload" as="image" href="/assets/hero-portrait.webp" type="image/webp" fetchpriority="high">
-  <link rel="preload" as="image" href="/assets/Logo-navbar.webp" type="image/webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Immszkyy — Officially Unwanted (v1)">
+    <meta name="twitter:description" content="Portofolio resmi dan arsip visual Immszkyy — eksplorasi desain kreatif, videographer & photographer dengan CapCut, Alight Motion, VS Code, dan hati yang terluka.">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link rel="preload" as="image" href="/assets/intro-logo.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/hero-portrait.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/clown-portrait.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/Logo-navbar.webp" type="image/webp">
+
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@900&family=Poppins:wght@300;400;500;600;700;800&display=swap"
+        media="print"
+        onload="this.media='all'">
+    <noscript>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@900&family=Poppins:wght@300;400;500;600;700;800&display=swap">
+    </noscript>
+
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/mobile.css" media="(max-width: 768px)">
+    <link rel="stylesheet" href="/v2.css">
 </head>
-<body class="v1-body">
-  <div id="v1-root"></div>
-  <script type="module" src="/src/v1/main.tsx"></script>
+
+<body class="intro-active">
+
+    <div class="mouse-glow"></div>
+    <div class="aurora" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+    </div>
+
+    <div id="intro" aria-label="Loading immszky">
+
+        <div class="nothing-lockup" aria-label="immszky">
+            <span class="nothing-word nothing-word-left" aria-hidden="true">IMMS</span>
+
+            <span class="nothing-emblem" aria-hidden="true">
+                <img
+                    class="intro-logo-frame intro-logo-invert is-active"
+                    src="/assets/logo-hitam.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                    fetchpriority="high"
+                >
+                <img
+                    class="intro-logo-frame intro-logo-chrome"
+                    src="/assets/logo-card.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                >
+                <img
+                    class="intro-logo-frame"
+                    src="/assets/logo.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                >
+                <img
+                    class="intro-logo-frame intro-logo-framed"
+                    src="/assets/Logo-navbar.webp"
+                    alt=""
+                    width="140"
+                    height="140"
+                    decoding="async"
+                >
+                <img
+                    id="intro-logo"
+                    class="intro-logo-frame"
+                    src="/assets/intro-logo.webp"
+                    alt="Z"
+                    width="140"
+                    height="140"
+                    decoding="async"
+                    fetchpriority="high"
+                >
+            </span>
+
+            <span class="nothing-word nothing-word-right" aria-hidden="true">KY</span>
+        </div>
+
+        <div id="loading-number">0</div>
+
+    </div>
+
+<div id="tubelight-nav-root"></div>
+
+<section id="hero" class="elias-hero-section">
+    <div id="elias-hero-root"></div>
+</section>
+
+
+<section id="portfolio" class="portfolio-section" aria-label="Portfolio Design">
+    <div id="helix-portfolio-root"></div>
+</section>
+
+<div class="v2-marquee-band" aria-hidden="true">
+    <div class="v2-marquee-row" data-marquee-dir="left">
+        <div class="v2-marquee-track">
+            <span class="v2-mq-word v2-mq-solid">IMMSZKYY</span>
+            <span class="v2-mq-word v2-mq-outline">COFFEE</span>
+            <span class="v2-mq-word v2-mq-solid">CODING</span>
+            <span class="v2-mq-word v2-mq-outline">IMMSZKYY</span>
+            <span class="v2-mq-word v2-mq-solid">COFFEE</span>
+            <span class="v2-mq-word v2-mq-outline">CODING</span>
+        </div>
+    </div>
+    <div class="v2-marquee-row" data-marquee-dir="right">
+        <div class="v2-marquee-track">
+            <span class="v2-mq-word v2-mq-outline">PREWEDDING</span>
+            <span class="v2-mq-word v2-mq-solid">GUNUNG</span>
+            <span class="v2-mq-word v2-mq-outline">CINEMATIC</span>
+            <span class="v2-mq-word v2-mq-solid">PREWEDDING</span>
+            <span class="v2-mq-word v2-mq-outline">GUNUNG</span>
+            <span class="v2-mq-word v2-mq-solid">CINEMATIC</span>
+        </div>
+    </div>
+    <div class="v2-marquee-row v2-marquee-row-desktop" data-marquee-dir="left">
+        <div class="v2-marquee-track">
+            <span class="v2-mq-word v2-mq-outline">PORTFOLIO</span>
+            <span class="v2-mq-word v2-mq-solid">IMMSZKYY</span>
+            <span class="v2-mq-word v2-mq-outline">VS CODE</span>
+            <span class="v2-mq-word v2-mq-solid">CINEMA</span>
+            <span class="v2-mq-word v2-mq-outline">PORTFOLIO</span>
+            <span class="v2-mq-word v2-mq-solid">IMMSZKYY</span>
+        </div>
+    </div>
+</div>
+
+<section id="tentang" class="v2-about-stage" aria-labelledby="v2-about-label">
+    <div class="v2-about-pin">
+        <!-- Decorative depth layers (zero layout impact) -->
+        <div class="v2-decor-layer" aria-hidden="true">
+            <!-- Far layer (slow, small, slight blur) -->
+            <img
+                src="/assets/aistudio/1798121411459_fbc5ceaf.jpg"
+                alt=""
+                width="896"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                class="v2-float-img v2-depth-far v2-about-img-1"
+                data-speed="0.6"
+                data-drift="10"
+            >
+            <span class="v2-float-word v2-depth-far v2-about-word-1" data-speed="0.65" data-drift="12">CREATIVE</span>
+
+            <!-- Mid layer -->
+            <img
+                src="/assets/aistudio/1798119049538__1__e746cab5.jpg"
+                alt=""
+                width="1200"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                class="v2-float-img v2-depth-mid v2-about-img-2"
+                data-speed="1.15"
+                data-drift="14"
+            >
+            <img
+                src="/assets/aistudio/1798118953114_4d733fef.png"
+                alt=""
+                width="1200"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                class="v2-float-img v2-depth-mid v2-about-img-3"
+                data-speed="1.25"
+                data-drift="11"
+            >
+            <span class="v2-float-word v2-depth-mid v2-about-word-2" data-speed="1.1" data-drift="10">CINEMA</span>
+
+            <!-- Near layer (larger, faster) -->
+            <img
+                src="/assets/aistudio/1798119656501_df0f42d0.png"
+                alt=""
+                width="900"
+                height="1600"
+                loading="lazy"
+                decoding="async"
+                class="v2-float-img v2-depth-near v2-about-img-4"
+                data-speed="1.65"
+                data-drift="12"
+            >
+            <img
+                src="/assets/logo.webp"
+                alt=""
+                width="128"
+                height="128"
+                loading="lazy"
+                decoding="async"
+                class="v2-float-logo v2-depth-near v2-about-logo"
+                data-speed="1.5"
+                data-drift="13"
+            >
+        </div>
+
+        <div class="v2-container v2-about-content">
+            <span id="v2-about-label" class="v2-label">Tentang</span>
+
+            <div class="v2-about-grid">
+                <div class="v2-about-copy">
+                    <p class="v2-about-text">
+                        <span class="v2-word">Saya</span>
+                        <span class="v2-word">mahir</span>
+                        <span class="v2-word">CapCut,</span>
+                        <span class="v2-word">jago</span>
+                        <span class="v2-word">Alight</span>
+                        <span class="v2-word">Motion,</span>
+                        <span class="v2-word">familiar</span>
+                        <span class="v2-word">VS</span>
+                        <span class="v2-word">Code,</span>
+                        <span class="v2-word">aktif</span>
+                        <span class="v2-word">sebagai</span>
+                        <span class="v2-word">videographer</span>
+                        <span class="v2-word">&amp;</span>
+                        <span class="v2-word">photographer,</span>
+                        <span class="v2-word">dan</span>
+                        <span class="v2-word">spesialis</span>
+                        <span class="v2-word">hati</span>
+                        <span class="v2-word">yang</span>
+                        <span class="v2-word">terluka.</span>
+                    </p>
+                </div>
+
+                <div class="v2-about-media">
+                    <div class="v2-skill-frame">
+                        <div class="v2-skill-grid v2-skill-img" role="list" aria-label="Keahlian Immszkyy: CapCut, Alight Motion, VS Code, Videographer & Photographer, dan Hati yang Terluka">
+                            <div class="v2-skill-badge" role="listitem" title="CapCut">
+                                <span class="v2-skill-badge-idx" aria-hidden="true">01</span>
+                                <span class="v2-skill-icon v2-skill-icon--capcut" aria-hidden="true">
+                                    <img src="/assets/aistudio/images_06db9ab2.png" alt="" class="v2-skill-badge-photo" loading="lazy" decoding="async">
+                                </span>
+                                <span class="v2-skill-badge-label">CapCut</span>
+                                <span class="v2-skill-badge-level">Mahir</span>
+                            </div>
+
+                            <div class="v2-skill-badge" role="listitem" title="Alight Motion">
+                                <span class="v2-skill-badge-idx" aria-hidden="true">02</span>
+                                <span class="v2-skill-icon v2-skill-icon--alight" aria-hidden="true">
+                                    <img src="/assets/aistudio/images_b0795f41.png" alt="" class="v2-skill-badge-photo v2-skill-badge-photo--cover" loading="lazy" decoding="async">
+                                </span>
+                                <span class="v2-skill-badge-label">Alight Motion</span>
+                                <span class="v2-skill-badge-level">Jago</span>
+                            </div>
+
+                            <div class="v2-skill-badge" role="listitem" title="VS Code">
+                                <span class="v2-skill-badge-idx" aria-hidden="true">03</span>
+                                <span class="v2-skill-icon v2-skill-icon--vscode" aria-hidden="true">
+                                    <img src="/assets/aistudio/images_c61d3944.jpg" alt="" class="v2-skill-badge-photo" loading="lazy" decoding="async">
+                                </span>
+                                <span class="v2-skill-badge-label">VS Code</span>
+                                <span class="v2-skill-badge-level">Familiar</span>
+                            </div>
+
+                            <div class="v2-skill-badge" role="listitem" title="Videographer & Photographer">
+                                <span class="v2-skill-badge-idx" aria-hidden="true">04</span>
+                                <span class="v2-skill-icon v2-skill-icon--camera" aria-hidden="true">
+                                    <img src="/assets/aistudio/image_c9f8c96c.png" alt="" class="v2-skill-badge-photo v2-skill-badge-photo--cover" loading="lazy" decoding="async">
+                                </span>
+                                <span class="v2-skill-badge-label">Video &amp; Foto</span>
+                                <span class="v2-skill-badge-level">Kreatif</span>
+                            </div>
+
+                            <div class="v2-skill-badge" role="listitem" title="Hati yang Terluka">
+                                <span class="v2-skill-badge-idx" aria-hidden="true">05</span>
+                                <span class="v2-skill-icon v2-skill-icon--heart" aria-hidden="true">
+                                    <img src="/assets/aistudio/image_153d0d92.png" alt="" class="v2-skill-badge-photo" loading="lazy" decoding="async">
+                                </span>
+                                <span class="v2-skill-badge-label">Hati Terluka</span>
+                                <span class="v2-skill-badge-level">Spesialis</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="v2-container">
+    <hr class="v2-divider">
+</div>
+
+<div id="penutup" class="v2-closing-screen">
+<section id="kontak" class="v2-section v2-contact" aria-labelledby="v2-contact-label">
+    <!-- Subtle background floating thumbnails left & right (opacity <= 0.24) -->
+    <div class="v2-decor-layer" aria-hidden="true">
+        <img
+            src="/assets/aistudio/1798121248392_924f9e32.png"
+            alt=""
+            width="1200"
+            height="1080"
+            loading="lazy"
+            decoding="async"
+            class="v2-float-img v2-contact-img-1"
+            data-speed="0.85"
+            data-drift="11"
+        >
+        <img
+            src="/assets/aistudio/1798121411459_fbc5ceaf.jpg"
+            alt=""
+            width="896"
+            height="1600"
+            loading="lazy"
+            decoding="async"
+            class="v2-float-img v2-contact-img-2"
+            data-speed="1.35"
+            data-drift="13"
+        >
+        <img
+            src="/assets/aistudio/1798119049538__1__e746cab5.jpg"
+            alt=""
+            width="1200"
+            height="1600"
+            loading="lazy"
+            decoding="async"
+            class="v2-float-img v2-contact-img-3"
+            data-speed="1.5"
+            data-drift="10"
+        >
+        <img
+            src="/assets/agustusan-thumb.jpg"
+            alt=""
+            width="1920"
+            height="1080"
+            loading="lazy"
+            decoding="async"
+            class="v2-float-img v2-contact-img-4"
+            data-speed="0.7"
+            data-drift="12"
+        >
+    </div>
+
+    <div class="v2-container v2-contact-inner">
+        <span id="v2-contact-label" class="v2-label">Kontak</span>
+
+        <p class="v2-contact-lead">
+            <span class="v2-word">Ceritakan</span>
+            <span class="v2-word">kebutuhanmu,</span>
+            <span class="v2-word">saya</span>
+            <span class="v2-word">balas</span>
+            <span class="v2-word">dengan</span>
+            <span class="v2-word">penawaran.</span>
+        </p>
+
+        <a
+            href="mailto:immszkyy@gmail.com"
+            class="v2-email-link"
+            aria-label="Kirim email ke immszkyy@gmail.com"
+        >
+            <span class="v2-email-chars" aria-hidden="true">
+                <span class="v2-char">i</span><span class="v2-char">m</span><span class="v2-char">m</span><span class="v2-char">s</span><span class="v2-char">z</span><span class="v2-char">k</span><span class="v2-char">y</span><span class="v2-char">y</span><span class="v2-char">@</span><span class="v2-char">g</span><span class="v2-char">m</span><span class="v2-char">a</span><span class="v2-char">i</span><span class="v2-char">l</span><span class="v2-char">.</span><span class="v2-char">c</span><span class="v2-char">o</span><span class="v2-char">m</span>
+            </span>
+        </a>
+
+        <div class="v2-contact-links">
+            <a
+                href="https://wa.me/6281586917099?text=Halo%20kak,%20saya%20ingin%20order%20desain%20nih."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="v2-social-link"
+            >
+                WhatsApp
+            </a>
+
+            <a
+                href="https://www.instagram.com/izmedtzz/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="v2-social-link"
+                aria-label="Instagram Immszkyy @immszkyy"
+            >
+                <span>Instagram</span>
+                <span class="v2-social-handle">@immszkyy</span>
+            </a>
+        </div>
+    </div>
+</section>
+
+<footer class="v2-footer">
+    <div class="v2-footer-inner">
+        <p class="v2-footer-copy">© 2026 Immszkyy. All Rights Reserved.</p>
+        <a href="#hero" class="v2-footer-top">Back to top</a>
+    </div>
+</footer>
+
+<section id="crowd-showcase" class="crowd-showcase-section" aria-label="Komunitas Immszkyy">
+    <div id="skiper39-root"></div>
+</section>
+</div>
+
+<div class="cursor-dot" aria-hidden="true">
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M1.5 1.5L13.5 8.8L7.6 10.2L5.2 15.8L1.5 1.5Z" fill="#FFFFFF" stroke="#0A0A0C" stroke-width="1.3" stroke-linejoin="round"/>
+    </svg>
+</div>
+<div class="cursor-ring" aria-hidden="true">
+    <span class="cursor-text"></span>
+</div>
+
+<div id="v2-scroll-root"></div>
+
+<script type="module" src="/src/v1/main.tsx"></script>
+<script type="module" src="/script.js"></script>
+<script type="module" src="/index.js"></script>
+
+<script>
+(() => {
+    const SESSION_SEEN_KEY = "immszkyy_v1_session_seen";
+    const FORCE_HARD_KEY = "immszkyy_v1_force_hard_intro";
+    const intro = document.getElementById("intro");
+    const number = document.getElementById("loading-number");
+
+    window.addEventListener("keydown", (e) => {
+        const key = (e.key || "").toLowerCase();
+        if (((e.ctrlKey || e.metaKey) && e.shiftKey && key === "r") || (key === "f5" && (e.ctrlKey || e.shiftKey || e.metaKey))) {
+            try { window.sessionStorage.setItem(FORCE_HARD_KEY, "1"); } catch {}
+        }
+    }, true);
+
+    let sessionSeen = false;
+    let forceHard = false;
+    try {
+        sessionSeen = window.sessionStorage.getItem(SESSION_SEEN_KEY) === "1";
+        forceHard = window.sessionStorage.getItem(FORCE_HARD_KEY) === "1";
+        window.sessionStorage.removeItem(FORCE_HARD_KEY);
+        window.sessionStorage.setItem(SESSION_SEEN_KEY, "1");
+    } catch {}
+
+    const forceQuery = (() => {
+        try { return new URLSearchParams(window.location.search).get("intro") === "1"; } catch { return false; }
+    })();
+
+    const shouldPlayIntro = forceQuery || forceHard || !sessionSeen;
+    if (!shouldPlayIntro || !intro || !number) {
+        intro?.remove();
+        window.__introFinished = true;
+        window.__v3IntroPending = false;
+        window.__v3IntroActive = false;
+        document.body.classList.remove("intro-active");
+        window.dispatchEvent(new Event("immszkyy:intro-done"));
+        return;
+    }
+
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const lockup = intro.querySelector(".nothing-lockup");
+    const logoFrames = Array.from(intro.querySelectorAll(".intro-logo-frame"));
+    const LOADER_MS = prefersReduced ? 160 : 1800;
+    const SPLIT_AT = prefersReduced ? 0 : 0.25;
+    const HOLD_MS = prefersReduced ? 40 : 140;
+    const EXIT_MS = prefersReduced ? 100 : 220;
+    const startTime = performance.now();
+    let lastPct = -1;
+    let isOpened = false;
+    let activeLogoIdx = 0;
+    let lastSwapStep = -1;
+
+    function setActiveLogo(idx) {
+        if (!logoFrames.length) return;
+        const safeIdx = ((idx % logoFrames.length) + logoFrames.length) % logoFrames.length;
+        if (safeIdx === activeLogoIdx) return;
+        logoFrames[activeLogoIdx].classList.remove("is-active");
+        logoFrames[safeIdx].classList.add("is-active");
+        activeLogoIdx = safeIdx;
+    }
+
+    function finishIntro() {
+        window.__introFinished = true;
+        window.__v3IntroPending = false;
+        window.__v3IntroActive = false;
+        document.body.classList.remove("intro-active");
+        intro.remove();
+        window.dispatchEvent(new Event("immszkyy:intro-done"));
+    }
+
+    function tick(now) {
+        const raw = Math.min(1, (now - startTime) / LOADER_MS);
+        const eased = prefersReduced ? raw : (raw * 0.45 + (1 - Math.pow(1 - raw, 4)) * 0.55);
+        const pct = Math.min(100, Math.round(eased * 100));
+
+        if (!isOpened && raw >= SPLIT_AT) {
+            isOpened = true;
+            lockup?.classList.add("is-open");
+        }
+        if (isOpened && !prefersReduced && logoFrames.length > 1) {
+            const p = Math.min(1, (raw - SPLIT_AT) / (1 - SPLIT_AT));
+            const totalSwaps = logoFrames.length * 2 - 1;
+            const stepIdx = Math.min(totalSwaps, Math.floor(p * (totalSwaps + 0.5)));
+            if (stepIdx !== lastSwapStep) {
+                lastSwapStep = stepIdx;
+                setActiveLogo(stepIdx >= totalSwaps ? logoFrames.length - 1 : stepIdx % logoFrames.length);
+            }
+        }
+        if (pct !== lastPct) {
+            lastPct = pct;
+            number.textContent = String(pct);
+        }
+        if (raw < 1) {
+            requestAnimationFrame(tick);
+        } else {
+            number.textContent = "100";
+            if (logoFrames.length) setActiveLogo(logoFrames.length - 1);
+            setTimeout(() => {
+                intro.classList.add("intro-exit");
+                setTimeout(finishIntro, EXIT_MS);
+            }, HOLD_MS);
+        }
+    }
+
+    requestAnimationFrame(() => {
+        intro.classList.add("intro-ready");
+        if (prefersReduced && logoFrames.length) {
+            lockup?.classList.add("is-open");
+            setActiveLogo(logoFrames.length - 1);
+        }
+        requestAnimationFrame(tick);
+    });
+})();
+</script>
+
+    <div class="bottom-vignette"></div>
 </body>
 </html>
