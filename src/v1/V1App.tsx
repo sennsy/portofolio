@@ -8,7 +8,6 @@ import {
   V1_CONTACT,
   V1_CONVERSATION_TOPICS,
   V1_LAB_LINKS,
-  V1_MANIFESTO_LINES,
   V1_NAV,
   V1_POSTERS,
   V1_PROJECTS,
@@ -46,10 +45,11 @@ export function V1App() {
   const rootRef = useRef<HTMLDivElement | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
   const pillProgressRef = useRef<HTMLDivElement | null>(null);
+  const sidewaysTrackRef = useRef<HTMLDivElement | null>(null);
   const navLinkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const lenisRef = useRef<Lenis | null>(null);
   const toastTimerRef = useRef<number | null>(null);
-  const arcDraggedRef = useRef(false);
+  const arcManualRef = useRef(false);
 
   const [activeNav, setActiveNav] = useState<string>('hero');
   const [navScrolled, setNavScrolled] = useState(false);
@@ -61,9 +61,11 @@ export function V1App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cupVariantIdx, setCupVariantIdx] = useState(0);
   const [cupScrollProgress, setCupScrollProgress] = useState(0);
-  const [arcIndex, setArcIndex] = useState(Math.floor(V1_POSTERS.length / 2));
+  const [arcProgress, setArcProgress] = useState(3);
   const [modal, setModal] = useState<ModalPayload | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  const activeArcIdx = Math.min(V1_POSTERS.length - 1, Math.max(0, Math.round(arcProgress)));
 
   const showToast = useCallback((message: string) => {
     setToast(message);
@@ -83,7 +85,7 @@ export function V1App() {
     const target = document.getElementById(id);
     if (!target) return;
     if (lenis) {
-      lenis.scrollTo(target, { offset: -12, duration: 0.95 });
+      lenis.scrollTo(target, { offset: 0, duration: 0.95 });
     } else {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -104,7 +106,7 @@ export function V1App() {
     showToast(ok ? 'Email disalin' : 'Gagal menyalin email');
   }, [showToast]);
 
-  // Lenis smooth scroll + GSAP ScrollTrigger choreography for all 7 scroll styles
+  // Lenis + GSAP ScrollTrigger choreography matching the 7 reference scroll styles
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const root = rootRef.current;
@@ -115,7 +117,7 @@ export function V1App() {
 
     if (!reduceMotion && window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) {
       lenis = new Lenis({
-        lerp: 0.085,
+        lerp: 0.082,
         smoothWheel: true,
         syncTouch: false,
       });
@@ -140,11 +142,17 @@ export function V1App() {
       const scrolled = window.scrollY > 36;
       setNavScrolled((prev) => (prev === scrolled ? prev : scrolled));
 
-      const probe = window.scrollY + window.innerHeight * 0.34;
+      const probe = window.scrollY + window.innerHeight * 0.36;
       let current = 'hero';
       for (const item of V1_NAV) {
         const el = document.getElementById(item.id);
-        if (el && probe >= el.offsetTop) current = item.id;
+        if (el) {
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          if (probe >= top) current = item.id;
+        }
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
+        current = 'kontak';
       }
       setActiveNav((prev) => (prev === current ? prev : current));
     };
@@ -155,10 +163,8 @@ export function V1App() {
     const ctx = gsap.context(() => {
       if (reduceMotion) return;
 
-      // 1. Layered Parallax (Hero + Offscreen)
-      gsap.to('.v1-hero-bg-word', {
-        yPercent: 28,
-        ease: 'none',
+      // 1. LAYERED PARALLAX (Firewatch multi-plane depth stack)
+      const heroTl = gsap.timeline({
         scrollTrigger: {
           trigger: '#hero',
           start: 'top top',
@@ -166,40 +172,72 @@ export function V1App() {
           scrub: true,
         },
       });
-      gsap.to('.v1-hero-float--left', {
-        y: -90,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-      gsap.to('.v1-hero-float--right', {
-        y: 85,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
-        },
-      });
-      gsap.to('.v1-hero-portrait-wrap', {
-        y: -36,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#hero',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true,
+      gsap.set(['.v1-px-sun', '.v1-px-portrait'], { xPercent: -50 });
+      heroTl
+        .to('.v1-px-sky', { yPercent: 18, ease: 'none' }, 0)
+        .to('.v1-px-sun', { xPercent: -50, yPercent: 52, scale: 0.88, ease: 'none' }, 0)
+        .to('.v1-px-ridge-far', { yPercent: 28, ease: 'none' }, 0)
+        .to('.v1-px-title-layer', { yPercent: 56, opacity: 0.25, ease: 'none' }, 0)
+        .to('.v1-px-ridge-mid', { yPercent: -10, ease: 'none' }, 0)
+        .to('.v1-px-portrait', { xPercent: -50, yPercent: 18, scale: 1.04, ease: 'none' }, 0)
+        .to('.v1-px-ridge-front', { yPercent: -24, ease: 'none' }, 0);
+
+      // 2. LINE-BY-LINE REVEAL (Lusion masked display typography)
+      const revealLines = gsap.utils.toArray<HTMLElement>('.v1-mask-inner');
+      if (revealLines.length) {
+        gsap.fromTo(
+          revealLines,
+          { yPercent: 112, opacity: 0.2 },
+          {
+            yPercent: 0,
+            opacity: 1,
+            ease: 'power3.out',
+            stagger: 0.14,
+            scrollTrigger: {
+              trigger: '#manifesto',
+              start: 'top 76%',
+              end: 'center 52%',
+              scrub: 0.55,
+            },
+          }
+        );
+      }
+
+      gsap.fromTo(
+        '.v1-manifesto-aside',
+        { y: 28, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: '#manifesto',
+            start: 'top 62%',
+            end: 'center 42%',
+            scrub: 0.45,
+          },
+        }
+      );
+
+      // 3. FIXED 3D MODEL (Dogstudio sticky cup + scrolling giant list)
+      ScrollTrigger.create({
+        trigger: '#dalay',
+        start: 'top 65%',
+        end: 'bottom 35%',
+        scrub: true,
+        onUpdate: (self) => {
+          setCupScrollProgress(self.progress);
+          const idx = Math.min(
+            V1_COFFEE_VARIANTS.length - 1,
+            Math.floor(self.progress * V1_COFFEE_VARIANTS.length)
+          );
+          setCupVariantIdx((prev) => (prev === idx ? prev : idx));
         },
       });
 
-      // Offscreen Layered Parallax
+      // Offscreen gentle layered depth
       gsap.utils.toArray<HTMLElement>('.v1-offscreen-card').forEach((card, i) => {
-        const shift = i === 0 ? -42 : i === 1 ? 38 : -28;
+        const shift = i === 0 ? -38 : i === 1 ? 42 : -26;
         gsap.fromTo(
           card,
           { y: -shift },
@@ -216,103 +254,153 @@ export function V1App() {
         );
       });
 
-      // 2. Line-by-line Reveal (Manifesto)
-      gsap.utils.toArray<HTMLElement>('.v1-reveal-line').forEach((line) => {
-        gsap.to(line, {
-          opacity: 1,
-          y: 0,
-          ease: 'power2.out',
+      // Pinned scenes on desktop/tablet (>=768px) for true video-matched motion
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 768px)', () => {
+        // 4. SIDEWAYS TEXT (GSAP pinned horizontal scrolling sentence + tilted stickers)
+        const track = sidewaysTrackRef.current;
+        if (track) {
+          gsap.to(track, {
+            x: () => -(Math.max(0, track.scrollWidth - window.innerWidth + 140)),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '#marquee',
+              start: 'top top',
+              end: () => `+=${Math.max(1200, track.scrollWidth * 0.72)}`,
+              pin: true,
+              scrub: 0.65,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          gsap.utils.toArray<HTMLElement>('.v1-sticker').forEach((badge, i) => {
+            const rotStart = i % 2 === 0 ? -12 : 10;
+            const rotEnd = i % 2 === 0 ? 8 : -9;
+            gsap.fromTo(
+              badge,
+              { rotate: rotStart },
+              {
+                rotate: rotEnd,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: '#marquee',
+                  start: 'top bottom',
+                  end: 'bottom top',
+                  scrub: true,
+                },
+              }
+            );
+          });
+        }
+
+        // 5. 3D CARD ZOOM (Zentry tilted portal card zooming full-bleed 100vw x 100svh)
+        const zentryTl = gsap.timeline({
           scrollTrigger: {
-            trigger: line,
-            start: 'top 86%',
-            end: 'top 52%',
-            scrub: 0.4,
+            trigger: '#karya-zoom',
+            start: 'top top',
+            end: '+=1450',
+            pin: true,
+            scrub: 0.55,
+            anticipatePin: 1,
+          },
+        });
+        zentryTl
+          .to('.v1-zentry-headline', { scale: 1.08, opacity: 0.14, y: -42, ease: 'none' }, 0)
+          .fromTo(
+            '.v1-zentry-portal',
+            {
+              width: '32vw',
+              height: '62vh',
+              borderRadius: '26px',
+              rotateX: 18,
+              rotateY: -22,
+              rotateZ: -4,
+              y: 44,
+            },
+            {
+              width: '100vw',
+              height: '100svh',
+              borderRadius: '0px',
+              rotateX: 0,
+              rotateY: 0,
+              rotateZ: 0,
+              y: 0,
+              ease: 'power2.inOut',
+            },
+            0
+          )
+          .fromTo(
+            '.v1-zentry-overlay',
+            { opacity: 0, y: 28 },
+            { opacity: 1, y: 0, ease: 'power2.out' },
+            0.62
+          );
+
+        // 6. CARD ARC CAROUSEL (Osmo pinned sweeping dome arc rotating through all 7 posters)
+        ScrollTrigger.create({
+          trigger: '#arsip',
+          start: 'top top',
+          end: '+=1650',
+          pin: true,
+          scrub: 0.5,
+          anticipatePin: 1,
+          onUpdate: (self) => {
+            if (arcManualRef.current && self.progress > 0.02 && self.progress < 0.98) {
+              // Resume smooth scroll tracking once user scrolls actively
+              arcManualRef.current = false;
+            }
+            if (!arcManualRef.current) {
+              setArcProgress(self.progress * (V1_POSTERS.length - 1));
+            }
           },
         });
       });
 
-      // 3. Sideways Text (Scroll-linked horizontal rows)
-      gsap.fromTo(
-        '.v1-sideways-row--left',
-        { xPercent: 4 },
-        {
-          xPercent: -26,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#marquee',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      );
-      gsap.fromTo(
-        '.v1-sideways-row--right',
-        { xPercent: -24 },
-        {
-          xPercent: 4,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#marquee',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: true,
-          },
-        }
-      );
-
-      // 4. 3D Card Zoom (6 Proyek Utama)
-      gsap.utils.toArray<HTMLElement>('.v1-project-card').forEach((card) => {
+      // Mobile gentle gallery reveal
+      mm.add('(max-width: 767px)', () => {
         gsap.fromTo(
-          card,
-          { scale: 0.86, rotateX: 9, y: 36, opacity: 0.55 },
+          '.v1-zentry-portal',
+          { scale: 0.9, rotateX: 8, opacity: 0.7 },
           {
             scale: 1,
             rotateX: 0,
-            y: 0,
             opacity: 1,
             ease: 'power2.out',
             scrollTrigger: {
-              trigger: card,
-              start: 'top 92%',
-              end: 'top 46%',
-              scrub: 0.35,
+              trigger: '#karya-zoom',
+              start: 'top 80%',
+              end: 'top 25%',
+              scrub: 0.4,
             },
           }
         );
       });
 
-      // 5. Fixed 3D Model progress + active beat sync (D' Alay Café)
-      ScrollTrigger.create({
-        trigger: '#dalay',
-        start: 'top 70%',
-        end: 'bottom 45%',
-        scrub: true,
-        onUpdate: (self) => {
-          setCupScrollProgress(self.progress);
-          const nextIdx = Math.min(
-            V1_COFFEE_VARIANTS.length - 1,
-            Math.floor(self.progress * V1_COFFEE_VARIANTS.length)
-          );
-          setCupVariantIdx((prev) => (prev === nextIdx ? prev : nextIdx));
-        },
-      });
-
-      // 7. Card Arc Carousel gentle scroll-linked fan update
-      ScrollTrigger.create({
-        trigger: '#arsip',
-        start: 'top 65%',
-        end: 'bottom 35%',
-        onUpdate: (self) => {
-          if (arcDraggedRef.current) return;
-          const idx = Math.min(
-            V1_POSTERS.length - 1,
-            Math.max(0, Math.round(self.progress * (V1_POSTERS.length - 1)))
-          );
-          setArcIndex(idx);
-        },
+      // Subtle card lift inside the 6-project index grid
+      gsap.utils.toArray<HTMLElement>('.v1-project-card').forEach((card) => {
+        gsap.fromTo(
+          card,
+          { y: 34, opacity: 0.65 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: card,
+              start: 'top 90%',
+              end: 'top 56%',
+              scrub: 0.3,
+            },
+          }
+        );
       });
     }, root);
+
+    // Refresh after fonts & images finish settling for exact pin heights
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => ScrollTrigger.refresh());
+    }
 
     return () => {
       window.removeEventListener('scroll', onScrollProgress);
@@ -370,7 +458,6 @@ export function V1App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [modal, mobileMenuOpen]);
 
-  // Pause Lenis while lightbox or mobile menu is open
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;
@@ -379,8 +466,11 @@ export function V1App() {
   }, [modal, mobileMenuOpen]);
 
   const handleArcStep = (dir: -1 | 1) => {
-    arcDraggedRef.current = true;
-    setArcIndex((prev) => (prev + dir + V1_POSTERS.length) % V1_POSTERS.length);
+    arcManualRef.current = true;
+    setArcProgress((prev) => {
+      const next = (Math.round(prev) + dir + V1_POSTERS.length) % V1_POSTERS.length;
+      return next;
+    });
   };
 
   const activeModalProject = modal?.kind === 'project' ? V1_PROJECTS[modal.index] : null;
@@ -388,7 +478,7 @@ export function V1App() {
 
   return (
     <div ref={rootRef} className="v1-shell">
-      {/* Scroll progress hairline */}
+      {/* Mobile-only top hairline progress */}
       <div className="v1-progress-track" aria-hidden="true">
         <div ref={progressBarRef} className="v1-progress-bar" />
       </div>
@@ -533,44 +623,203 @@ export function V1App() {
       )}
 
       <main>
-        {/* 1. HERO: Layered Parallax */}
-        <section id="hero" className="v1-hero" aria-label="Beranda Immszkyy v1">
-          <div className="v1-hero-bg-word" aria-hidden="true">
-            IMMSZKYY
-          </div>
-
-          <div className="v1-hero-float v1-hero-float--left" aria-hidden="true">
-            <img src="/assets/aistudio/1798121411459_fbc5ceaf.jpg" alt="" loading="eager" />
-          </div>
-
-          <div className="v1-hero-float v1-hero-float--right" aria-hidden="true">
+        {/* 1. LAYERED PARALLAX (Firewatch multi-plane mountain silhouette hero) */}
+        <section id="hero" className="v1-px-hero" aria-label="Beranda Immszkyy v1">
+          {/* Sky & subtle mountain photo texture */}
+          <div className="v1-px-layer v1-px-sky" aria-hidden="true">
             <img src="/assets/aistudio/1798119656501_df0f42d0.png" alt="" loading="eager" />
           </div>
 
+          {/* Luminous monochrome sun/moon halo */}
+          <div className="v1-px-sun" aria-hidden="true" />
+
+          {/* Far mountain ridge silhouette */}
+          <svg
+            className="v1-px-layer v1-px-ridge-far"
+            viewBox="0 0 1440 420"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              fill="#38383d"
+              d="M0,250 L140,185 L270,220 L420,130 L560,195 L720,115 L880,178 L1040,122 L1190,190 L1320,148 L1440,210 L1440,420 L0,420 Z"
+            />
+          </svg>
+
+          {/* Mid-sky giant title plane */}
+          <div className="v1-px-title-layer">
+            <TextScramble
+              as="p"
+              className="v1-px-kicker"
+              text="Immszkyy v1 / Monokrom / CapCut, VS Code, Video & Foto"
+              trigger="mount"
+              durationMs={780}
+              replayOnHover
+            />
+            <h1 className="v1-px-wordmark">IMMSZKYY</h1>
+            <p className="v1-px-sub">
+              Ngoding, ngopi, motret, hingga video cinematik dalam satu alur visual.
+            </p>
+          </div>
+
+          {/* Mid-ridge silhouette */}
+          <svg
+            className="v1-px-layer v1-px-ridge-mid"
+            viewBox="0 0 1440 360"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              fill="#222226"
+              d="M0,210 L160,140 L310,188 L470,110 L620,168 L760,152 L930,96 L1080,172 L1230,132 L1440,195 L1440,360 L0,360 Z"
+            />
+          </svg>
+
+          {/* Portrait anchor plane behind foreground ridge */}
+          <div className="v1-px-portrait" aria-hidden="true">
+            <img
+              src="/assets/hero-portrait.webp"
+              alt=""
+              width="733"
+              height="1099"
+              fetchPriority="high"
+            />
+          </div>
+
+          {/* Foreground cliff silhouette sliding UP over the mid plane */}
+          <svg
+            className="v1-px-layer v1-px-ridge-front"
+            viewBox="0 0 1440 340"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              fill="#0a0a0b"
+              d="M0,80 L125,108 L250,184 L410,235 L580,252 L760,248 L960,222 L1145,168 L1295,112 L1440,74 L1440,340 L0,340 Z"
+            />
+          </svg>
+
+          {/* Solid base cap to hide any seam while scrubbing */}
+          <div className="v1-px-base-cap" aria-hidden="true" />
+
+          {/* Clean grounded hero CTAs sitting on the dark foreground ridge */}
+          <div className="v1-px-cta-bar">
+            <a
+              href="#karya-zoom"
+              className="v1-btn-primary"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('#karya-zoom');
+              }}
+            >
+              Jelajahi 6 Karya
+            </a>
+            <a
+              href="#dalay"
+              className="v1-btn-secondary"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollToSection('#dalay');
+              }}
+            >
+              Model 3D Gelas
+            </a>
+          </div>
+        </section>
+
+        {/* 2. LINE-BY-LINE REVEAL (Lusion high-contrast monochrome editorial band) */}
+        <section id="manifesto" className="v1-lusion" aria-labelledby="v1-manifesto-label">
           <div className="v1-container">
-            <div className="v1-hero-stage">
-              <div>
-                <TextScramble
-                  as="p"
-                  className="v1-hero-kicker"
-                  text="Immszkyy v1 / Monokrom / CapCut, VS Code, Video & Foto"
-                  trigger="mount"
-                  durationMs={760}
-                  replayOnHover
+            <TextScramble
+              id="v1-manifesto-label"
+              className="v1-eyebrow v1-eyebrow--dark"
+              text="01 / Pengantar Singkat"
+              trigger="inView"
+              durationMs={480}
+            />
+
+            <h2 className="v1-lusion-headline">
+              <span className="v1-mask-line">
+                <span className="v1-mask-inner">Ngoding, ngopi,</span>
+              </span>
+              <span className="v1-mask-line">
+                <span className="v1-mask-inner">motret, hingga</span>
+              </span>
+              <span className="v1-mask-line">
+                <span className="v1-mask-inner">video cinematik.</span>
+              </span>
+            </h2>
+
+            <div className="v1-lusion-foot">
+              <span className="v1-mono v1-lusion-tag">Immszkyy / D&apos; Alay Café / VS Code</span>
+              <p className="v1-manifesto-aside">
+                Saya mengerjakan hal-hal yang memang saya nikmati setiap hari: merangkai kode di VS
+                Code, menyunting ritme di CapCut dan Alight Motion, memotret prewedding sampai jalur
+                pendakian gunung, dan ikut mengelola racikan kopi di D&apos; Alay Café. Soal hati
+                yang pernah terluka juga sudah selesai, sekarang waktunya fokus berkarya.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. SIDEWAYS TEXT (GSAP pinned horizontal scrolling sentence + tilted stickers) */}
+        <section id="marquee" className="v1-sideways-stage" aria-label="Pita keahlian horizontal">
+          <div className="v1-sideways-eyebrow">
+            <TextScramble
+              className="v1-eyebrow"
+              text="02 / Alur Kerja"
+              trigger="inView"
+              durationMs={480}
+            />
+          </div>
+
+          <div ref={sidewaysTrackRef} className="v1-sideways-track">
+            <span>Dari</span>
+            <span className="v1-sticker v1-sticker--light">CapCut</span>
+            <span>ke</span>
+            <span className="v1-sticker v1-sticker--dark">VS Code</span>
+            <span>lalu meramu</span>
+            <span className="v1-sticker v1-sticker--outline">Alight Motion</span>
+            <span>kopi</span>
+            <span className="v1-sticker v1-sticker--light">D&apos; Alay Café</span>
+            <span>hingga jalur</span>
+            <span className="v1-sticker v1-sticker--dark">Gunung</span>
+            <span>&amp;</span>
+            <span className="v1-sticker v1-sticker--outline">Prewedding</span>
+          </div>
+
+          <p className="v1-sideways-hint v1-mono">Gulir terus untuk membaca ke samping</p>
+        </section>
+
+        {/* 4. 3D CARD ZOOM (Zentry tilted portal card expanding full-bleed on scroll) */}
+        <section id="karya-zoom" className="v1-zentry" aria-label="Sorotan 3D karya utama">
+          <div className="v1-zentry-stage">
+            <div className="v1-zentry-headline">
+              <TextScramble
+                className="v1-eyebrow v1-eyebrow--dark"
+                text="03 / Karya Pilihan"
+                trigger="inView"
+                durationMs={480}
+              />
+              <h2 className="v1-zentry-title">
+                ENAM PROYEK
+                <br />
+                DARI LAYAR KE
+                <br />
+                DUNIA NYATA
+              </h2>
+            </div>
+
+            <div className="v1-zentry-perspective">
+              <div className="v1-zentry-portal">
+                <img
+                  src="/assets/agustusan-thumb.jpg"
+                  alt="Cuplikan Video Cinematik Immszkyy"
+                  loading="eager"
                 />
-                <h1 className="v1-hero-title">
-                  Ngoding, ngopi,
-                  <br />
-                  motret, hingga
-                  <br />
-                  video cinematik.
-                </h1>
-                <p className="v1-hero-desc">
-                  Duplikat diperluas dari beranda utama dalam nuansa monokrom gelap. Berisi enam
-                  proyek inti, gelas 3D D&apos; Alay Café yang sudah dirapikan, arsip poster, dan
-                  jalur langsung buat ngobrol soal proyek.
-                </p>
-                <div className="v1-hero-actions">
+                <div className="v1-zentry-overlay">
+                  <span className="v1-mono">05 / Videografi · CapCut &amp; Alight Motion</span>
+                  <h3>Video Cinematik &amp; Enam Proyek Inti</h3>
                   <a
                     href="#karya"
                     className="v1-btn-primary"
@@ -579,81 +828,22 @@ export function V1App() {
                       scrollToSection('#karya');
                     }}
                   >
-                    Lihat 6 Karya
-                  </a>
-                  <a
-                    href="#dalay"
-                    className="v1-btn-secondary"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('#dalay');
-                    }}
-                  >
-                    Buka Gelas 3D
+                    Lihat Semua Proyek
                   </a>
                 </div>
               </div>
-
-              <div className="v1-hero-portrait-wrap">
-                <img
-                  src="/assets/hero-portrait.webp"
-                  alt="Potret Immszkyy"
-                  width="733"
-                  height="1099"
-                  fetchPriority="high"
-                />
-                <div className="v1-hero-portrait-fade" aria-hidden="true" />
-              </div>
             </div>
           </div>
         </section>
 
-        {/* 2. MANIFESTO: Line-by-line Reveal */}
-        <section id="manifesto" className="v1-manifesto" aria-labelledby="v1-manifesto-label">
-          <div className="v1-container">
-            <TextScramble
-              id="v1-manifesto-label"
-              className="v1-eyebrow"
-              text="01 / Pengantar Singkat"
-              trigger="inView"
-              durationMs={480}
-            />
-            <div className="v1-manifesto-lines">
-              {V1_MANIFESTO_LINES.map((line) => (
-                <p key={line} className="v1-reveal-line" style={{ margin: 0 }}>
-                  {line}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 3. SIDEWAYS TEXT */}
-        <div id="marquee" className="v1-sideways" aria-hidden="true">
-          <div className="v1-sideways-row v1-sideways-row--left">
-            <span className="v1-sideways-word v1-sideways-word--solid">IMMSZKYY</span>
-            <span className="v1-sideways-word v1-sideways-word--outline">COFFEE</span>
-            <span className="v1-sideways-word v1-sideways-word--solid">CODING</span>
-            <span className="v1-sideways-word v1-sideways-word--outline">CINEMA</span>
-            <span className="v1-sideways-word v1-sideways-word--solid">IMMSZKYY</span>
-          </div>
-          <div className="v1-sideways-row v1-sideways-row--right">
-            <span className="v1-sideways-word v1-sideways-word--outline">PREWEDDING</span>
-            <span className="v1-sideways-word v1-sideways-word--solid">GUNUNG</span>
-            <span className="v1-sideways-word v1-sideways-word--outline">POSTER</span>
-            <span className="v1-sideways-word v1-sideways-word--solid">VISUAL</span>
-            <span className="v1-sideways-word v1-sideways-word--outline">PREWEDDING</span>
-          </div>
-        </div>
-
-        {/* 4. 6 PROYEK UTAMA: 3D Card Zoom */}
+        {/* Clickable 6-project monochrome index right below the Zentry zoom portal */}
         <section id="karya" className="v1-projects" aria-labelledby="v1-projects-heading">
           <div className="v1-container">
             <div className="v1-section-head">
               <div>
                 <TextScramble
                   className="v1-eyebrow"
-                  text="02 / Karya Pilihan"
+                  text="Indeks Proyek / 01 sampai 06"
                   trigger="inView"
                   durationMs={480}
                 />
@@ -702,73 +892,84 @@ export function V1App() {
           </div>
         </section>
 
-        {/* 5. D' ALAY CAFÉ: Fixed 3D Model */}
+        {/* 5. FIXED 3D MODEL (Dogstudio full-bleed unboxed cup behind scrolling giant titles) */}
         <section id="dalay" className="v1-dalay" aria-labelledby="v1-dalay-heading">
-          <div className="v1-container">
-            <div className="v1-dalay-grid">
-              <CupScene3D
-                activeIndex={cupVariantIdx}
-                scrollProgress={cupScrollProgress}
-                onSelectIndex={setCupVariantIdx}
-              />
+          <CupScene3D
+            activeIndex={cupVariantIdx}
+            scrollProgress={cupScrollProgress}
+            onSelectIndex={setCupVariantIdx}
+          />
 
-              <div className="v1-dalay-steps">
-                <div className="v1-dalay-intro">
-                  <TextScramble
-                    className="v1-eyebrow"
-                    text="03 / Bisnis Kopi & Model 3D"
-                    trigger="inView"
-                    durationMs={500}
-                  />
-                  <h2 id="v1-dalay-heading" className="v1-h2" style={{ marginBottom: 14 }}>
-                    <TextScramble text="D' Alay Café" trigger="inView" durationMs={520} />
-                  </h2>
-                  <p className="v1-lead" style={{ marginBottom: 18 }}>
-                    Model 3D gelas ini sudah dirapikan ulang: tutup rapat ke bibir gelas, lapisan
-                    kopi menyatu sampai atas tanpa celah, dan stiker maupun logo menempel lurus di
-                    dinding gelas. Gulir atau pilih varian di bawah gelas.
-                  </p>
-                  <a href="/d-alay-cafe/" className="v1-btn-secondary">
-                    Buka Web D&apos; Alay Café
-                  </a>
-                </div>
+          <div className="v1-dalay-scroll-overlay">
+            <div className="v1-dalay-hero-block">
+              <div className="v1-container">
+                <TextScramble
+                  className="v1-eyebrow"
+                  text="04 / Bisnis Kopi & Model 3D"
+                  trigger="inView"
+                  durationMs={500}
+                />
+                <h2 id="v1-dalay-heading" className="v1-dalay-lead-title">
+                  <TextScramble text="D' Alay Café" trigger="inView" durationMs={520} />
+                </h2>
+                <p className="v1-dalay-lead-copy">
+                  Model gelas 3D melayang tepat di belakang daftar ini: tutup rapat ke bibir gelas,
+                  cairan menyatu tanpa celah, dan stiker maupun logo menempel lurus. Gulir untuk
+                  memutar gelas dan mengganti varian.
+                </p>
+              </div>
+            </div>
 
-                {V1_COFFEE_VARIANTS.map((variant, idx) => (
-                  <article
+            <div className="v1-dalay-list">
+              {V1_COFFEE_VARIANTS.map((variant, idx) => {
+                const isActive = cupVariantIdx === idx;
+                return (
+                  <button
                     key={variant.slug}
-                    className={`v1-dalay-step ${cupVariantIdx === idx ? 'is-active' : ''}`}
+                    type="button"
+                    className={`v1-dalay-row ${isActive ? 'is-active' : ''}`}
                     onClick={() => setCupVariantIdx(idx)}
                   >
-                    <div className="v1-dalay-step-top">
-                      <span>{variant.badge}</span>
-                      <span>{variant.biji}</span>
-                    </div>
-                    <h3>{variant.displayName}</h3>
-                    <p className="v1-dalay-quote">&ldquo;{variant.kalimat}&rdquo;</p>
-                    <p className="v1-dalay-desc">{variant.cerita}</p>
-                    <p className="v1-dalay-notes">Karakter rasa: {variant.rasa}</p>
-                  </article>
-                ))}
-              </div>
+                    <span className="v1-dalay-row-meta v1-mono">
+                      {variant.badge} / {variant.biji}
+                    </span>
+                    <span className="v1-dalay-row-title">{variant.displayName}</span>
+                    <span className="v1-dalay-row-quote">
+                      &ldquo;{variant.kalimat}&rdquo;
+                    </span>
+                    <span className="v1-dalay-row-desc">
+                      {variant.cerita} Karakter rasa: {variant.rasa}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="v1-dalay-cta-wrap">
+              <a href="/d-alay-cafe/" className="v1-btn-secondary">
+                Buka Web D&apos; Alay Café
+              </a>
             </div>
           </div>
         </section>
 
-        {/* 6. TENTANG & ALAT: Pinned Heading */}
+        {/* 6. PINNED HEADING (Lenis massive sticky left heading + spacious right blocks) */}
         <section id="tentang" className="v1-about" aria-labelledby="v1-about-heading">
           <div className="v1-container">
             <div className="v1-pinned-layout">
               <div className="v1-pinned-left">
                 <TextScramble
                   className="v1-eyebrow"
-                  text="04 / Tentang & Alat"
+                  text="05 / Tentang & Alat"
                   trigger="inView"
                   durationMs={480}
                 />
-                <h2 id="v1-about-heading" className="v1-h2">
-                  Keahlian dan
+                <h2 id="v1-about-heading" className="v1-lenis-heading">
+                  KEAHLIAN
                   <br />
-                  cara kerja
+                  DAN CARA
+                  <br />
+                  KERJA
                 </h2>
                 <p className="v1-pinned-copy">
                   Saya mahir CapCut, jago Alight Motion, familiar VS Code, aktif sebagai
@@ -776,30 +977,27 @@ export function V1App() {
                 </p>
               </div>
 
-              <div>
-                <div className="v1-skill-list" role="list" aria-label="Daftar keahlian Immszkyy">
+              <div className="v1-pinned-right">
+                <div className="v1-lenis-blocks" role="list" aria-label="Daftar keahlian Immszkyy">
                   {V1_SKILLS.map((skill) => (
-                    <div key={skill.id} className="v1-skill-row" role="listitem">
-                      <span className="v1-mono" style={{ fontSize: 12, color: 'var(--v1-muted)', paddingTop: 10 }}>
-                        {skill.index}
-                      </span>
-                      <div
-                        className={`v1-skill-icon ${skill.lightBg ? 'v1-skill-icon--light' : ''}`}
-                      >
-                        <img
-                          src={skill.iconSrc}
-                          alt=""
-                          loading="lazy"
-                          className={skill.cover ? 'is-cover' : undefined}
-                        />
-                      </div>
-                      <div>
-                        <div className="v1-skill-head">
-                          <h3 className="v1-skill-name">{skill.name}</h3>
-                          <span className="v1-skill-level">{skill.level}</span>
+                    <div key={skill.id} className="v1-lenis-card" role="listitem">
+                      <div className="v1-lenis-card-head">
+                        <div
+                          className={`v1-skill-icon ${skill.lightBg ? 'v1-skill-icon--light' : ''}`}
+                        >
+                          <img
+                            src={skill.iconSrc}
+                            alt=""
+                            loading="lazy"
+                            className={skill.cover ? 'is-cover' : undefined}
+                          />
                         </div>
-                        <p className="v1-skill-note">{skill.note}</p>
+                        <span className="v1-mono" style={{ fontSize: 12, color: 'var(--v1-muted)' }}>
+                          {skill.index} / {skill.level}
+                        </span>
                       </div>
+                      <h3>{skill.name}</h3>
+                      <p>{skill.note}</p>
                     </div>
                   ))}
                 </div>
@@ -822,43 +1020,37 @@ export function V1App() {
           </div>
         </section>
 
-        {/* 7. ARSIP POSTER: Card Arc Carousel (strictly 7 posters, zero client logos) */}
+        {/* 7. CARD ARC CAROUSEL (Osmo pinned sweeping dome arc of strictly 7 posters) */}
         <section id="arsip" className="v1-arc-section" aria-labelledby="v1-arc-heading">
-          <div className="v1-container">
-            <div className="v1-section-head">
-              <div>
-                <TextScramble
-                  className="v1-eyebrow"
-                  text="05 / Arsip Poster"
-                  trigger="inView"
-                  durationMs={480}
-                />
-                <TextScramble
-                  as="h2"
-                  id="v1-arc-heading"
-                  className="v1-h2"
-                  text="Tujuh poster visual"
-                  trigger="inView"
-                  durationMs={580}
-                />
-              </div>
-              <p className="v1-lead">
-                Koleksi poster film pendek, grafis, dan produk yang tersimpan di arsip. Klik poster
-                di tengah untuk melihat ukuran penuh.
-              </p>
-            </div>
+          <div className="v1-arc-head">
+            <TextScramble
+              className="v1-eyebrow"
+              text="06 / Arsip Poster"
+              trigger="inView"
+              durationMs={480}
+            />
+            <TextScramble
+              as="h2"
+              id="v1-arc-heading"
+              className="v1-arc-heading"
+              text="Tujuh poster visual"
+              trigger="inView"
+              durationMs={580}
+            />
           </div>
 
           <div className="v1-arc-viewport" role="region" aria-label="Carousel poster melengkung">
             {V1_POSTERS.map((poster, idx) => {
-              const offset = idx - arcIndex;
+              const offset = idx - arcProgress;
               const absOffset = Math.abs(offset);
-              const isCenter = offset === 0;
-              const spreadX = offset * 215;
-              const arcY = absOffset * absOffset * 20;
-              const rotateDeg = offset * 7;
-              const scale = isCenter ? 1 : Math.max(0.76, 1 - absOffset * 0.09);
-              const opacity = absOffset > 3 ? 0 : isCenter ? 1 : Math.max(0.28, 0.85 - absOffset * 0.22);
+              const isCenter = Math.abs(idx - activeArcIdx) === 0;
+              // Sweeping edge-to-edge dome geometry matching Osmo reference
+              const angleRad = offset * 0.3;
+              const radius = 920;
+              const x = Math.sin(angleRad) * radius;
+              const y = (1 - Math.cos(angleRad)) * radius;
+              const rotateDeg = offset * 17;
+              const opacity = absOffset > 3.6 ? 0 : Math.max(0.24, 1 - absOffset * 0.2);
 
               return (
                 <button
@@ -866,17 +1058,17 @@ export function V1App() {
                   type="button"
                   className={`v1-arc-card ${isCenter ? 'is-center' : ''}`}
                   style={{
-                    transform: `translate3d(${spreadX}px, ${arcY}px, 0) rotate(${rotateDeg}deg) scale(${scale})`,
+                    transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rotateDeg.toFixed(2)}deg)`,
                     opacity,
-                    zIndex: 20 - absOffset,
-                    pointerEvents: absOffset > 3 ? 'none' : 'auto',
+                    zIndex: 30 - Math.round(absOffset * 4),
+                    pointerEvents: absOffset > 3.6 ? 'none' : 'auto',
                   }}
                   onClick={() => {
                     if (isCenter) {
                       setModal({ kind: 'poster', index: idx });
                     } else {
-                      arcDraggedRef.current = true;
-                      setArcIndex(idx);
+                      arcManualRef.current = true;
+                      setArcProgress(idx);
                     }
                   }}
                   aria-label={`${poster.title}, ${poster.kind}`}
@@ -893,37 +1085,51 @@ export function V1App() {
             })}
           </div>
 
-          <div className="v1-arc-controls">
-            <button
-              type="button"
-              className="v1-icon-btn"
-              aria-label="Poster sebelumnya"
-              onClick={() => handleArcStep(-1)}
-            >
-              <ChevronLeft size={18} aria-hidden="true" />
-            </button>
-            <span className="v1-mono" style={{ fontSize: 13, color: 'var(--v1-silver)', minWidth: 68, textAlign: 'center' }}>
-              {String(arcIndex + 1).padStart(2, '0')} / {String(V1_POSTERS.length).padStart(2, '0')}
-            </span>
-            <button
-              type="button"
-              className="v1-icon-btn"
-              aria-label="Poster berikutnya"
-              onClick={() => handleArcStep(1)}
-            >
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
+          <div className="v1-arc-footer">
+            <p className="v1-arc-active-label">
+              {V1_POSTERS[activeArcIdx]?.title}
+              <span className="v1-mono">
+                {String(activeArcIdx + 1).padStart(2, '0')} / {String(V1_POSTERS.length).padStart(2, '0')}
+              </span>
+            </p>
+            <div className="v1-arc-controls">
+              <button
+                type="button"
+                className="v1-icon-btn"
+                aria-label="Poster sebelumnya"
+                onClick={() => handleArcStep(-1)}
+              >
+                <ChevronLeft size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="v1-icon-btn"
+                aria-label="Buka poster aktif"
+                onClick={() => setModal({ kind: 'poster', index: activeArcIdx })}
+                style={{ width: 'auto', paddingInline: 18, fontSize: 12.5, fontFamily: 'var(--v1-font-mono)' }}
+              >
+                Lihat Penuh
+              </button>
+              <button
+                type="button"
+                className="v1-icon-btn"
+                aria-label="Poster berikutnya"
+                onClick={() => handleArcStep(1)}
+              >
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </section>
 
-        {/* 8. DI LUAR LAYAR: Layered Parallax */}
+        {/* 8. DI LUAR LAYAR */}
         <section id="di-luar-layar" className="v1-offscreen" aria-labelledby="v1-offscreen-heading">
           <div className="v1-container">
             <div className="v1-section-head">
               <div>
                 <TextScramble
                   className="v1-eyebrow"
-                  text="06 / Di Luar Layar"
+                  text="07 / Di Luar Layar"
                   trigger="inView"
                   durationMs={480}
                 />
@@ -977,7 +1183,7 @@ export function V1App() {
               <div>
                 <TextScramble
                   className="v1-eyebrow"
-                  text="07 / Kolaborasi"
+                  text="08 / Kolaborasi"
                   trigger="inView"
                   durationMs={480}
                 />
@@ -1054,7 +1260,7 @@ export function V1App() {
           <div className="v1-container">
             <TextScramble
               className="v1-eyebrow"
-              text="08 / Kontak"
+              text="09 / Kontak"
               trigger="inView"
               durationMs={460}
             />

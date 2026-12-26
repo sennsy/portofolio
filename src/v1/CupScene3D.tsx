@@ -227,24 +227,24 @@ export function CupScene3D({
     }
 
     const camera = new THREE.PerspectiveCamera(
-      25,
-      (hostEl.clientWidth || 420) / (hostEl.clientHeight || 460),
+      26,
+      (hostEl.clientWidth || window.innerWidth) / (hostEl.clientHeight || window.innerHeight),
       0.02,
       10
     );
-    camera.position.set(0, 0.094, 0.43);
+    camera.position.set(0, 0.086, 0.39);
     camera.lookAt(0, 0.072, 0);
 
-    // Balanced monochrome studio lighting rig
-    const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
-    keyLight.position.set(-1.1, 1.5, 1.0);
+    // Dramatic monochrome rim lighting for floating full-bleed stage
+    const keyLight = new THREE.DirectionalLight(0xffffff, 3.1);
+    keyLight.position.set(-1.15, 1.55, 1.1);
     scene.add(keyLight);
 
-    const hemiLight = new THREE.HemisphereLight(0xf2f2f5, 0x26262a, 1.0);
+    const hemiLight = new THREE.HemisphereLight(0xf4f4f8, 0x16161a, 0.85);
     scene.add(hemiLight);
 
-    const rimLight = new THREE.DirectionalLight(0xd4d4dc, 1.4);
-    rimLight.position.set(1.15, 0.65, -0.95);
+    const rimLight = new THREE.DirectionalLight(0xe4e4ec, 2.2);
+    rimLight.position.set(1.25, 0.72, -1.0);
     scene.add(rimLight);
 
     // Soft radial contact shadow directly beneath cup base
@@ -331,21 +331,21 @@ export function CupScene3D({
 
       const p = Math.max(0, Math.min(1, scrollProgressRef.current));
       const baseItem = V1_COFFEE_VARIANTS[activeIndexRef.current] ?? V1_COFFEE_VARIANTS[0];
-      const scrollSpin = reduceMotion ? baseItem.targetRotY : -0.1 + p * Math.PI * 1.45;
+      const scrollSpin = reduceMotion ? baseItem.targetRotY : -0.22 + p * Math.PI * 1.9;
       animState.targetRotY = scrollSpin + animState.kickOffset;
 
-      const damp = reduceMotion || probe.isSoftware ? 1 : 0.12;
+      const damp = reduceMotion || probe.isSoftware ? 1 : 0.1;
       animState.rotY += (animState.targetRotY - animState.rotY) * damp;
       animState.pointerX += (animState.targetPointerX - animState.pointerX) * damp;
       animState.pointerY += (animState.targetPointerY - animState.pointerY) * damp;
       animState.tiltX += (animState.pointerY * 0.08 - animState.tiltX) * damp;
-      animState.tiltZ += ((reduceMotion ? 0 : Math.sin(p * Math.PI * 2) * 0.04) - animState.tiltZ) * damp;
+      animState.tiltZ += ((reduceMotion ? 0 : Math.sin(p * Math.PI * 2) * 0.075 - 0.03) - animState.tiltZ) * damp;
       animState.kickOffset *= reduceMotion ? 0 : 0.92;
 
-      pivot.rotation.y = animState.rotY + animState.pointerX * 0.24;
+      pivot.rotation.y = animState.rotY + animState.pointerX * 0.28;
       pivot.rotation.x = animState.tiltX;
       pivot.rotation.z = animState.tiltZ;
-      pivot.position.y = reduceMotion ? 0 : Math.sin(p * Math.PI) * 0.005;
+      pivot.position.y = reduceMotion ? 0 : Math.sin(p * Math.PI) * 0.006;
 
       renderer.render(scene, camera);
 
@@ -567,18 +567,12 @@ export function CupScene3D({
 
     const onPointerMove = (e: PointerEvent) => {
       if (reduceMotion || probe.isSoftware) return;
-      const rect = hostEl.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+      const w = window.innerWidth || 1;
+      const h = window.innerHeight || 1;
+      const nx = (e.clientX / w) * 2 - 1;
+      const ny = (e.clientY / h) * 2 - 1;
       animState.targetPointerX = Math.max(-1, Math.min(1, nx));
       animState.targetPointerY = Math.max(-1, Math.min(1, ny));
-      requestRender();
-    };
-
-    const onPointerLeave = () => {
-      animState.targetPointerX = 0;
-      animState.targetPointerY = 0;
       requestRender();
     };
 
@@ -592,8 +586,7 @@ export function CupScene3D({
       requestRender();
     };
 
-    hostEl.addEventListener('pointermove', onPointerMove, { passive: true });
-    hostEl.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     return () => {
@@ -601,8 +594,7 @@ export function CupScene3D({
       apiRef.current = null;
       window.cancelAnimationFrame(frameId);
       window.clearTimeout(frameId);
-      hostEl.removeEventListener('pointermove', onPointerMove);
-      hostEl.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('resize', onResize);
       labelTexCache.forEach((tex) => tex.dispose());
       logoTex?.dispose();
@@ -619,47 +611,41 @@ export function CupScene3D({
   const current = V1_COFFEE_VARIANTS[activeIndex] ?? V1_COFFEE_VARIANTS[0];
 
   return (
-    <div className="v1-dalay-fixed-col">
-      <div className="v1-cup-stage" aria-label={`Model 3D gelas ${current.displayName}`}>
-        {!modelReady && (
-          <div className="v1-cup-fallback">
-            <img src="/d-alay-cafe/assets/img/gelas-depan.webp" alt={current.displayName} />
-          </div>
-        )}
-        <div ref={mountRef} className="v1-cup-canvas-host" />
-
-        <div className="v1-cup-dock-wrap">
-          <button
-            type="button"
-            className="v1-cup-dock-toggle"
-            onClick={() => setDockVisible((v) => !v)}
-            aria-expanded={dockVisible}
-          >
-            {dockVisible ? 'Sembunyikan kontrol' : 'Tampilkan varian'}
-          </button>
-          <div
-            className={`v1-cup-dock ${dockVisible ? '' : 'is-hidden'}`}
-            role="group"
-            aria-label="Pilih varian kopi"
-          >
-            {V1_COFFEE_VARIANTS.map((variant, idx) => (
-              <button
-                key={variant.slug}
-                type="button"
-                className={`v1-cup-btn ${idx === activeIndex ? 'is-active' : ''}`}
-                aria-pressed={idx === activeIndex}
-                onClick={() => onSelectIndex(idx)}
-              >
-                {variant.nama}
-              </button>
-            ))}
-          </div>
+    <div className="v1-dalay-sticky" aria-label={`Model 3D gelas ${current.displayName}`}>
+      <div className="v1-cup-halo" aria-hidden="true" />
+      {!modelReady && (
+        <div className="v1-cup-fallback">
+          <img src="/d-alay-cafe/assets/img/gelas-depan.webp" alt={current.displayName} />
         </div>
-      </div>
+      )}
+      <div ref={mountRef} className="v1-cup-canvas-host" />
 
-      <div className="v1-cup-caption">
-        <span>{current.displayName}</span>
-        <span>{current.badge}</span>
+      <div className="v1-cup-dock-wrap">
+        <button
+          type="button"
+          className="v1-cup-dock-toggle"
+          onClick={() => setDockVisible((v) => !v)}
+          aria-expanded={dockVisible}
+        >
+          {dockVisible ? 'Sembunyikan' : 'Varian Kopi'}
+        </button>
+        <div
+          className={`v1-cup-dock ${dockVisible ? '' : 'is-hidden'}`}
+          role="group"
+          aria-label="Pilih varian kopi"
+        >
+          {V1_COFFEE_VARIANTS.map((variant, idx) => (
+            <button
+              key={variant.slug}
+              type="button"
+              className={`v1-cup-btn ${idx === activeIndex ? 'is-active' : ''}`}
+              aria-pressed={idx === activeIndex}
+              onClick={() => onSelectIndex(idx)}
+            >
+              {variant.nama}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
