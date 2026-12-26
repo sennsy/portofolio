@@ -157,117 +157,14 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     }
   }
 
-  const enterHero = (replay: boolean) => {
+  const enterHero = (_replay: boolean) => {
     if (!hero) return
     heroFloatTween?.play()
-    // First arrival lets Hero's own intro reveal finish naturally; replays slam briskly on revisit
-    if (!replay) {
-      return
-    }
-
-    const letters = Array.from(
-      hero.querySelectorAll<HTMLElement>(
-        '[data-build-slot="wordmark"] .ea-wordmark-solid, [data-build-slot="wordmark"] .ea-wordmark-hollow'
-      )
-    ).slice(0, 8)
-    const portraitBox = hero.querySelector<HTMLElement>('[data-build-slot="portrait"] > div')
-    const bottomEls = Array.from(
-      hero.querySelectorAll<HTMLElement>('[data-mobile-hero-footer]')
-    )
-
-    gsap.killTweensOf([...letters, portraitBox, ...bottomEls].filter(Boolean))
-    setWC([...letters, ...bottomEls], 'transform, opacity')
-
-    const tl = trackTl(
-      'hero',
-      gsap.timeline({
-        onComplete: () => {
-          clearWC([...letters, portraitBox, ...bottomEls])
-          if (portraitBox) gsap.set(portraitBox, { clearProps: 'clipPath' })
-          heroFloatTween?.play()
-        },
-      })
-    )
-
-    if (letters.length) {
-      letters.forEach((ch, i) => {
-        tl.fromTo(
-          ch,
-          {
-            y: Math.round((seeded(i, 7) >= 0 ? 1 : -1) * 90 * S),
-            x: Math.round(seeded(i, 19) * 55 * S),
-            rotate: Number((seeded(i, 29) * rotMax).toFixed(2)),
-            opacity: 0,
-          },
-          {
-            x: 0,
-            y: 0,
-            rotate: 0,
-            opacity: 1,
-            duration: 0.48,
-            ease: 'back.out(1.8)',
-          },
-          i * 0.032
-        )
-      })
-    }
-
-    if (portraitBox) {
-      heroFloatTween?.pause()
-      setWC(portraitBox, 'transform, clip-path, opacity')
-      tl.fromTo(
-        portraitBox,
-        {
-          clipPath: 'inset(100% 0% 0% 0%)',
-          scale: 1.08,
-          opacity: 0.2,
-        },
-        {
-          clipPath: 'inset(0% 0% 0% 0%)',
-          scale: 1,
-          opacity: 1,
-          duration: 0.62,
-          ease: 'power4.out',
-        },
-        0.08
-      )
-    }
-
-    if (bottomEls.length) {
-      tl.fromTo(
-        bottomEls,
-        { y: Math.round(44 * S), opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.46, ease: 'power3.out' },
-        0.18
-      )
-    }
   }
 
   const leaveHero = () => {
     if (!hero) return
     heroFloatTween?.pause()
-    const letters = Array.from(
-      hero.querySelectorAll<HTMLElement>(
-        '[data-build-slot="wordmark"] .ea-wordmark-solid, [data-build-slot="wordmark"] .ea-wordmark-hollow'
-      )
-    ).slice(0, 8)
-    const bottomEls = Array.from(
-      hero.querySelectorAll<HTMLElement>('[data-mobile-hero-footer]')
-    )
-    trackTl(
-      'hero',
-      gsap.timeline().to(
-        [...letters, ...bottomEls],
-        {
-          y: -Math.round(32 * S),
-          opacity: 0,
-          duration: 0.34,
-          stagger: 0.015,
-          ease: 'power2.in',
-        },
-        0
-      )
-    )
   }
 
   // =========================================================================
@@ -291,9 +188,8 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
   const enterPortfolio = () => {
     if (!portfolio) return
     karyaFloats.forEach((f) => f.drift.play())
-    const stage = portfolio.querySelector<HTMLElement>('.hrh-stage')
     const floatEls = karyaFloats.map((f) => f.outer)
-    gsap.killTweensOf([...floatEls, stage].filter(Boolean))
+    gsap.killTweensOf(floatEls)
     setWC(floatEls, 'transform, opacity')
 
     const tl = trackTl(
@@ -325,29 +221,6 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
         i * 0.08
       )
     })
-
-    if (stage) {
-      setWC(stage, 'transform, clip-path, opacity')
-      tl.fromTo(
-        stage,
-        {
-          clipPath: 'inset(0% 92% 0% 0% round 0px)',
-          xPercent: 5,
-          skewX: -2,
-          opacity: 0.65,
-        },
-        {
-          clipPath: 'inset(0% 0% 0% 0% round 0px)',
-          xPercent: 0,
-          skewX: 0,
-          opacity: 1,
-          duration: 0.56,
-          ease: 'expo.out',
-          onComplete: () => gsap.set(stage, { clearProps: 'transform,clipPath,opacity,willChange' }),
-        },
-        0
-      )
-    }
   }
 
   const leavePortfolio = () => {
@@ -722,7 +595,15 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
     (entries) => {
       for (const entry of entries) {
         const id = entry.target.id
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.45) {
+        const isTallPortfolio = id === 'portfolio'
+        const shouldEnter = isTallPortfolio
+          ? entry.isIntersecting && entry.intersectionRatio >= 0.08
+          : entry.isIntersecting && entry.intersectionRatio >= 0.45
+        const shouldLeave = isTallPortfolio
+          ? !entry.isIntersecting
+          : !entry.isIntersecting || entry.intersectionRatio < 0.25
+
+        if (shouldEnter) {
           if (activePages.has(id)) continue
           activePages.add(id)
           const wasVisited = visitedOnce.has(id)
@@ -731,7 +612,7 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
           else if (id === 'portfolio') enterPortfolio()
           else if (id === 'tentang') enterTentang()
           else if (id === 'penutup') enterPenutup()
-        } else if (!entry.isIntersecting || entry.intersectionRatio < 0.25) {
+        } else if (shouldLeave) {
           if (!activePages.has(id)) continue
           activePages.delete(id)
           if (id === 'hero') leaveHero()
@@ -741,7 +622,7 @@ export function createMobileFx(scroller: HTMLElement): MobileFxController {
         }
       }
     },
-    { root: scroller, threshold: [0.2, 0.48, 0.7] }
+    { root: scroller, threshold: [0, 0.08, 0.25, 0.48, 0.7] }
   )
 
   const targets = [hero, portfolio, tentang, penutup].filter(

@@ -1014,8 +1014,9 @@ html.v4m-active body {
     overflow-x: clip;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    scroll-snap-type: y mandatory;
+    scroll-snap-type: y proximity;
     background: #121215;
+    touch-action: pan-y;
 }
 
 .v4m-scroller.is-locked {
@@ -1033,9 +1034,8 @@ html.v4m-active .v2-decor-layer {
     display: none !important;
 }
 
-/* Every page inside #v4m-scroller is exactly 100svh with mandatory snap stop */
+/* Single-screen pages inside #v4m-scroller fit 100svh with gentle proximity snap */
 html.v4m-active .v4m-scroller > #hero,
-html.v4m-active .v4m-scroller > #portfolio,
 html.v4m-active .v4m-scroller > #tentang,
 html.v4m-active .v4m-scroller > #penutup {
     position: relative;
@@ -1046,18 +1046,78 @@ html.v4m-active .v4m-scroller > #penutup {
     max-height: 100svh;
     margin: 0 !important;
     box-sizing: border-box;
-    scroll-snap-align: start !important;
-    scroll-snap-stop: always !important;
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
     overflow-x: clip !important;
     overflow-y: hidden;
 }
 
-/* #portfolio houses HelixRibbonHero (internal sticky scroll story) inside its own 100svh page */
+/* #portfolio flows naturally inside #v4m-scroller (NO nested overflow-y scroll trap)
+   so HelixRibbonHero's sticky stage & 6-card grid scroll smoothly up & down */
 html.v4m-active .v4m-scroller > #portfolio {
-    overflow-y: auto !important;
-    overscroll-behavior-y: auto;
-    -webkit-overflow-scrolling: touch;
+    position: relative;
+    width: 100%;
+    height: auto !important;
+    min-height: 100svh !important;
+    max-height: none !important;
+    margin: 0 !important;
     padding: 0 !important;
+    box-sizing: border-box;
+    scroll-snap-align: none !important;
+    scroll-snap-stop: normal !important;
+    overflow-x: clip !important;
+    overflow-y: visible !important;
+    touch-action: pan-y;
+}
+
+html.v4m-active #portfolio .hrh-stage {
+    height: 100vh !important;
+    height: 100svh !important;
+    touch-action: pan-y;
+}
+
+html.v4m-active #portfolio .hrh-grid-wrap {
+    overflow-y: visible !important;
+    overscroll-behavior: auto !important;
+    justify-content: center !important;
+    padding: max(62px, calc(env(safe-area-inset-top, 0px) + 56px)) 12px max(34px, calc(env(safe-area-inset-bottom, 0px) + 28px)) !important;
+    touch-action: pan-y;
+}
+
+html.v4m-active #portfolio .hrh-grid-inner {
+    gap: 8px !important;
+}
+
+html.v4m-active #portfolio .hrh-grid-head {
+    gap: 6px !important;
+}
+
+html.v4m-active #portfolio .hrh-grid {
+    gap: 8px !important;
+}
+
+html.v4m-active #portfolio .hrh-card {
+    padding: 6px 6px 8px !important;
+    border-radius: 11px !important;
+    touch-action: pan-y;
+}
+
+html.v4m-active #portfolio .hrh-card-img {
+    aspect-ratio: 16 / 10 !important;
+}
+
+html.v4m-active #portfolio .hrh-card-cap {
+    padding: 6px 2px 0 !important;
+}
+
+@media (max-width: 719px) and (max-height: 680px) {
+    html.v4m-active #portfolio .hrh-grid-wrap {
+        padding: max(54px, calc(env(safe-area-inset-top, 0px) + 48px)) 10px max(26px, calc(env(safe-area-inset-bottom, 0px) + 20px)) !important;
+    }
+
+    html.v4m-active #portfolio .hrh-card-img {
+        aspect-ratio: 16 / 9 !important;
+    }
 }
 
 /* Pages 01, 03, 04 reserve zero bottom-dock gap now that mobile navigation lives in top-right MENU */

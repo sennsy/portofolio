@@ -1,0 +1,396 @@
+/* Scoped Tahap 2 styles for /v1 only.
+   All selectors are prefixed with v1- and nested inside html.v1-page / .v1-root.
+   Palette strictly monochrome: #0d0d0f / #0f0f10 / #141415 / #19191b / #232325 / #ededed / #a1a1a6. */
+
+/* ============================================================
+   1. LAYERED PARALLAX (Hero)
+   ============================================================ */
+
+.v1-root #hero {
+  position: relative;
+  overflow: clip;
+  background: linear-gradient(180deg, #0b0b0c 0%, #141415 58%, #0f0f10 100%);
+}
+
+/* Make the Elias hero wrapper transparent only on /v1 so the parallax
+   backdrop shows cleanly behind the native wordmark & portrait */
+.v1-root #hero [data-slot="elias"] {
+  position: relative;
+  z-index: 3;
+  background-color: transparent !important;
+}
+
+.v1-root #hero [data-slot="elias"]::before {
+  opacity: 0.22;
+}
+
+.v1-hero-parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* (a) Soft dark-to-grey gradient + inline SVG monochrome film grain */
+.v1-parallax-sky {
+  position: absolute;
+  inset: -6% 0;
+  background:
+    radial-gradient(62% 52% at 50% 24%, rgba(237, 237, 237, 0.08) 0%, rgba(20, 20, 21, 0) 68%),
+    linear-gradient(180deg, #0b0b0d 0%, #17171a 52%, #0e0e10 100%);
+  will-change: transform;
+}
+
+.v1-parallax-grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.075;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* (c) Giant monochrome outline typography from existing words */
+.v1-parallax-outline-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2vh;
+  will-change: transform;
+}
+
+.v1-parallax-outline-word {
+  font-family: 'Poppins', 'Inter', sans-serif;
+  font-weight: 800;
+  font-size: clamp(4.2rem, 16vw, 15.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(237, 237, 237, 0.19);
+  opacity: 0.9;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* (b) 3 monochrome SVG mountain silhouettes + mist bands */
+.v1-mountain-layer {
+  position: absolute;
+  left: -4%;
+  right: -4%;
+  bottom: -2%;
+  width: 108%;
+  will-change: transform;
+}
+
+.v1-mountain-layer svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.v1-mountain-far {
+  bottom: 14%;
+  opacity: 0.9;
+}
+
+.v1-mountain-mid {
+  bottom: 6%;
+  opacity: 0.95;
+}
+
+.v1-mountain-near {
+  bottom: -2%;
+  opacity: 1;
+}
+
+.v1-mist-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: clamp(72px, 16vh, 180px);
+  background: linear-gradient(
+    180deg,
+    rgba(237, 237, 237, 0) 0%,
+    rgba(237, 237, 237, 0.055) 48%,
+    rgba(237, 237, 237, 0) 100%
+  );
+  will-change: transform;
+}
+
+.v1-mist-far {
+  bottom: 19%;
+}
+
+.v1-mist-mid {
+  bottom: 9%;
+}
+
+/* (e) Floating gallery tiles at varied depths with subtle rotation */
+.v1-parallax-tiles {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.v1-parallax-tile {
+  position: absolute;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(237, 237, 237, 0.14);
+  background: #19191b;
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52);
+  will-change: transform;
+}
+
+.v1-parallax-sky,
+.v1-parallax-outline-wrap,
+.v1-mountain-layer,
+.v1-mist-band,
+.v1-parallax-tile {
+  translate: var(--v1-mx, 0px) var(--v1-my, 0px);
+}
+
+.v1-parallax-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(100%) contrast(1.06) brightness(0.72);
+}
+
+.v1-tile-1 {
+  top: 17%;
+  left: 4%;
+  width: clamp(78px, 9.5vw, 136px);
+  aspect-ratio: 3 / 4;
+  transform: rotate(-7deg);
+  opacity: 0.34;
+}
+
+.v1-tile-2 {
+  top: 20%;
+  right: 5%;
+  width: clamp(82px, 10vw, 146px);
+  aspect-ratio: 4 / 5;
+  transform: rotate(6deg);
+  opacity: 0.32;
+}
+
+.v1-tile-3 {
+  bottom: 20%;
+  left: 9%;
+  width: clamp(70px, 8.2vw, 118px);
+  aspect-ratio: 3 / 4;
+  transform: rotate(5deg);
+  opacity: 0.28;
+}
+
+.v1-tile-4 {
+  bottom: 17%;
+  right: 8%;
+  width: clamp(92px, 12vw, 178px);
+  aspect-ratio: 16 / 9;
+  transform: rotate(-5deg);
+  opacity: 0.3;
+}
+
+.v1-root #hero [data-build-slot="wordmark"],
+.v1-root #hero [data-build-slot="portrait"] {
+  will-change: transform;
+}
+
+/* Subtle bottom blend from Hero into Sideways Text band */
+.v1-hero-bottom-fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 110px;
+  background: linear-gradient(180deg, rgba(15, 15, 16, 0) 0%, #141415 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ============================================================
+   2. SIDEWAYS TEXT (Pita kata) + Tilted Sticker Chips
+   ============================================================ */
+
+.v1-sideways-band {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  overflow: clip;
+  padding: clamp(46px, 8svh, 96px) 0;
+  background: linear-gradient(180deg, #141415 0%, #0f0f10 50%, #141415 100%);
+  border-top: 1px solid rgba(237, 237, 237, 0.06);
+  border-bottom: 1px solid rgba(237, 237, 237, 0.06);
+  user-select: none;
+}
+
+.v1-sideways-rows {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4vw, 18px);
+}
+
+.v1-sideways-row {
+  width: 100%;
+  overflow: visible;
+  will-change: transform;
+}
+
+.v1-sideways-track {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(26px, 4vw, 62px);
+  width: max-content;
+  will-change: transform;
+}
+
+.v1-sw-word {
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(3.1rem, 11.5vw, 11rem);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.98;
+  white-space: nowrap;
+}
+
+.v1-sw-solid {
+  color: rgba(237, 237, 237, 0.14);
+}
+
+.v1-sw-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.4px rgba(237, 237, 237, 0.34);
+}
+
+.v1-sw-dot {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(1rem, 2vw, 1.75rem);
+  color: rgba(161, 161, 166, 0.45);
+  align-self: center;
+}
+
+/* Tilted monochrome sticker chips floating around the sideways band */
+.v1-stickers-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.v1-sticker {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 6px;
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.28);
+  color: #ededed;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: clamp(0.62rem, 0.85vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+  will-change: transform;
+}
+
+.v1-sticker-1 {
+  top: 16%;
+  left: 6%;
+  rotate: -8deg;
+}
+
+.v1-sticker-2 {
+  top: 22%;
+  right: 9%;
+  rotate: 7deg;
+}
+
+.v1-sticker-3 {
+  bottom: 18%;
+  left: 19%;
+  rotate: 6deg;
+}
+
+.v1-sticker-4 {
+  bottom: 16%;
+  right: 22%;
+  rotate: -6deg;
+}
+
+.v1-sticker-5 {
+  top: 48%;
+  left: 47%;
+  translate: -50% -50%;
+  rotate: -4deg;
+  background: #ededed;
+  color: #0f0f10;
+  border-color: #ededed;
+}
+
+/* Mobile tuning: smaller parallax tiles & lighter stickers, zero horizontal overflow */
+@media (max-width: 768px) {
+  .v1-mountain-far {
+    bottom: 20%;
+  }
+
+  .v1-mountain-mid {
+    bottom: 10%;
+  }
+
+  .v1-tile-1 {
+    top: 14%;
+    left: 2%;
+    opacity: 0.22;
+  }
+
+  .v1-tile-2 {
+    top: 18%;
+    right: 2%;
+    opacity: 0.2;
+  }
+
+  .v1-tile-3,
+  .v1-tile-4 {
+    opacity: 0.16;
+  }
+
+  .v1-sideways-band {
+    padding: 40px 0;
+  }
+
+  .v1-sticker {
+    padding: 4px 9px;
+    font-size: 0.58rem;
+  }
+
+  .v1-sticker-3,
+  .v1-sticker-4 {
+    display: none;
+  }
+}
+
+/* Respect prefers-reduced-motion: completely static, clean readable layout */
+@media (prefers-reduced-motion: reduce) {
+  .v1-sideways-track {
+    transform: translateX(0) !important;
+  }
+
+  .v1-hero-parallax *,
+  .v1-sideways-band * {
+    will-change: auto !important;
+  }
+}

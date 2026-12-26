@@ -22,10 +22,6 @@ import {
   getEffectiveReducedMotion,
 } from './v4-debug-overlay'
 import { createMobileFx, type MobileFxController } from './v4m-mobile-fx'
-import {
-  createNoiseDissolveController,
-  type NoiseDissolveController,
-} from './v4-noise-dissolve'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -163,7 +159,7 @@ export function V4PageSnap() {
       win.__v2Lenis = null
       win.__v4SnapMech = reduced
         ? 'mobile normal (reduced)'
-        : '#v4m-scroller css mandatory'
+        : '#v4m-scroller parallax + proximity'
 
       // Wrap the 4 page nodes inside a single dedicated #v4m-scroller container
       const pageNodes = V4_PAGES.map((p) => document.getElementById(p.elementId)).filter(
@@ -205,23 +201,141 @@ export function V4PageSnap() {
         ScrollTrigger.defaults({ scroller })
       }
 
-      // Tahap 3: Mobile enter/leave + ambient FX (skipped when reduced motion active)
+      // Mobile enter/leave + ambient FX (skipped when reduced motion active)
       let mobileFx: MobileFxController | null = null
-      let mobileNoise: NoiseDissolveController | null = null
-      const triggerMobileHeroPortfolioTear = (fromIdx: number, toIdx: number) => {
-        if (reduced || isIntroLocked()) return
-        const isPair =
-          (fromIdx === 0 && toIdx === 1) || (fromIdx === 1 && toIdx === 0)
-        if (!isPair) return
-        if (!mobileNoise) {
-          mobileNoise = createNoiseDissolveController({ isMobile: true })
-        }
-        mobileNoise.play(toIdx > fromIdx ? 1 : -1)
-      }
       const ensureMobileFx = () => {
         if (!reduced && scroller && !mobileFx && !isIntroLocked()) {
           mobileFx = createMobileFx(scroller)
         }
+      }
+
+      // Smooth GPU parallax transition between #hero and #portfolio (replaces broken noise dissolve)
+      const heroEl = document.getElementById('hero')
+      const portfolioEl = document.getElementById('portfolio')
+      const getParallaxEls = () => ({
+        wordmark: heroEl?.querySelector<HTMLElement>('[data-build-slot="wordmark"]') ?? null,
+        portrait: heroEl?.querySelector<HTMLElement>('[data-build-slot="portrait"]') ?? null,
+        footer: heroEl?.querySelector<HTMLElement>('[data-mobile-hero-footer]') ?? null,
+        portView: portfolioEl?.querySelector<HTMLElement>('.hrh-view') ?? null,
+        portEyebrow: portfolioEl?.querySelector<HTMLElement>('.hrh-eyebrow') ?? null,
+        portFoot: portfolioEl?.querySelector<HTMLElement>('.hrh-foot') ?? null,
+      })
+
+      let parallaxActive = false
+      const resetParallaxEls = () => {
+        const els = getParallaxEls()
+        if (els.wordmark) {
+          els.wordmark.style.transform = ''
+          els.wordmark.style.opacity = ''
+          els.wordmark.style.willChange = ''
+        }
+        if (els.portrait) {
+          els.portrait.style.transform = ''
+          els.portrait.style.willChange = ''
+        }
+        if (els.footer) {
+          els.footer.style.transform = ''
+          els.footer.style.opacity = ''
+          els.footer.style.willChange = ''
+        }
+        if (els.portView) {
+          els.portView.style.transform = ''
+          els.portView.style.willChange = ''
+        }
+        if (els.portEyebrow) {
+          els.portEyebrow.style.transform = ''
+        }
+        if (els.portFoot) {
+          els.portFoot.style.transform = ''
+        }
+        parallaxActive = false
+      }
+
+      const updateMobileParallax = (scrollTop: number) => {
+        if (reduced || isIntroLocked() || !heroEl || !portfolioEl) return
+        const heroH = Math.max(1, heroEl.offsetHeight || scroller?.clientHeight || 1)
+        const rawP = scrollTop / heroH
+
+        if (rawP >= 1.02) {
+          if (parallaxActive) resetParallaxEls()
+          return
+        }
+
+        const p = Math.max(0, Math.min(1, rawP))
+        const els = getParallaxEls()
+
+        if (p <= 0.001) {
+          if (parallaxActive) resetParallaxEls()
+          return
+        }
+
+        parallaxActive = true
+
+        // Hero layers drift at different depths for smooth layered parallax
+        if (els.wordmark) {
+          els.wordmark.style.willChange = 'transform, opacity'
+          els.wordmark.style.transform = `translate3d(0, ${(-p * 44).toFixed(2)}px, 0)`
+          els.wordmark.style.opacity = (1 - p * 0.42).toFixed(3)
+        }
+        if (els.portrait) {
+          els.portrait.style.willChange = 'transform'
+          const scale = 1 - p * 0.045
+          els.portrait.style.transform = `translate3d(0, ${(p * 58).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
+        }
+        if (els.footer) {
+          els.footer.style.willChange = 'transform, opacity'
+          els.footer.style.transform = `translate3d(0, ${(-p * 26).toFixed(2)}px, 0)`
+          els.footer.style.opacity = (1 - p * 0.6).toFixed(3)
+        }
+
+        // Portfolio stage content glides gently into place (never clips or hides PORTOFOLIO KARYA.)
+        const portShift = (1 - p) * 34
+        if (els.portView) {
+          els.portView.style.willChange = 'transform'
+          els.portView.style.transform = `translate3d(0, ${portShift.toFixed(2)}px, 0)`
+        }
+        if (els.portEyebrow) {
+          els.portEyebrow.style.transform = `translate3d(0, ${(portShift * 0.7).toFixed(2)}px, 0)`
+        }
+        if (els.portFoot) {
+          els.portFoot.style.transform = `translate3d(0, ${(portShift * 0.5).toFixed(2)}px, 0)`
+        }
+      }
+
+      // Compute active mobile page accurately even when #portfolio is taller than 100svh
+      const findActivePageIndexMobile = (scrollTop: number): number => {
+        if (!scroller) return 0
+        const vh = scroller.clientHeight || window.innerHeight || 1
+        const probeY = scrollTop + vh * 0.42
+        let active = 0
+        for (let i = 0; i < V4_PAGES.length; i++) {
+          const el = document.getElementById(V4_PAGES[i].elementId)
+          if (!el) continue
+          if (probeY >= el.offsetTop) active = i
+        }
+        const maxScroll = Math.max(0, scroller.scrollHeight - vh)
+        if (maxScroll > 0 && scrollTop >= maxScroll - 24) active = V4_PAGES.length - 1
+        return active
+      }
+
+      let scrollRaf = 0
+      const onMobileScroll = () => {
+        if (!scroller || scrollRaf) return
+        scrollRaf = window.requestAnimationFrame(() => {
+          scrollRaf = 0
+          if (!scroller) return
+          const st = scroller.scrollTop
+          updateMobileParallax(st)
+          const idx = findActivePageIndexMobile(st)
+          const changed = emitPageChange(idx)
+          if (changed !== -1) {
+            setMobileState((prev) => ({ ...prev, idx }))
+          }
+        })
+      }
+
+      if (scroller) {
+        scroller.addEventListener('scroll', onMobileScroll, { passive: true })
       }
 
       const syncIntroLock = () => {
@@ -229,7 +343,10 @@ export function V4PageSnap() {
         if (scroller) {
           scroller.classList.toggle('is-locked', locked)
         }
-        if (!locked) ensureMobileFx()
+        if (!locked) {
+          ensureMobileFx()
+          if (scroller) updateMobileParallax(scroller.scrollTop)
+        }
         setMobileState({ active: true, idx: activeIndexRef.current, introLocked: locked })
       }
       syncIntroLock()
@@ -258,7 +375,6 @@ export function V4PageSnap() {
 
         const changed = emitPageChange(targetIdx)
         if (changed !== -1) {
-          triggerMobileHeroPortfolioTear(changed, targetIdx)
           setMobileState((prev) => ({ ...prev, idx: targetIdx }))
         }
         return true
@@ -267,25 +383,12 @@ export function V4PageSnap() {
       win.__v4GoTo = goToMobile
       win.__v4GetPageIndex = () => activeIndexRef.current
 
-      // Sync active tab & counter using IntersectionObserver (threshold: 0.6)
-      let io: IntersectionObserver | null = null
-      if (scroller && typeof IntersectionObserver !== 'undefined') {
-        io = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue
-              const idx = V4_PAGES.findIndex((p) => p.elementId === entry.target.id)
-              if (idx < 0) continue
-              const changed = emitPageChange(idx)
-              if (changed !== -1) {
-                triggerMobileHeroPortfolioTear(changed, idx)
-                setMobileState((prev) => ({ ...prev, idx }))
-              }
-            }
-          },
-          { root: scroller, threshold: 0.6 }
-        )
-        for (const node of pageNodes) io.observe(node)
+      // Sync initial active state right after mount
+      if (scroller) {
+        const initialIdx = findActivePageIndexMobile(scroller.scrollTop)
+        if (emitPageChange(initialIdx) !== -1) {
+          setMobileState((prev) => ({ ...prev, idx: initialIdx }))
+        }
       }
 
       // Legacy #anchor click intercept inside mobile
@@ -302,12 +405,12 @@ export function V4PageSnap() {
 
       return () => {
         window.clearTimeout(safetyTimer)
+        if (scrollRaf) window.cancelAnimationFrame(scrollRaf)
+        scroller?.removeEventListener('scroll', onMobileScroll)
+        resetParallaxEls()
         mobileFx?.destroy()
         mobileFx = null
-        mobileNoise?.destroy()
-        mobileNoise = null
         navRo?.disconnect()
-        io?.disconnect()
         window.removeEventListener('resize', measureNav)
         window.removeEventListener('immszkyy:intro-done', syncIntroLock)
         window.removeEventListener('v3:intro-reveal', syncIntroLock)

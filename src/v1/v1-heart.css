@@ -1,0 +1,72 @@
+/* Scoped Tahap 5 styles for the Fixed 3D Model on /v1 only.
+   Always non-interactive (pointer-events: none) and isolated inside .v1-root. */
+
+.v1-heart-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v1-heart-rig {
+  width: min(30vw, 420px);
+  height: min(30vw, 420px);
+  min-width: 190px;
+  min-height: 190px;
+  will-change: transform, opacity;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.v1-heart-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.v1-heart-baked-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.v1-heart-baked-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.v1-heart-baked-img.is-active {
+  opacity: 1;
+}
+
+.v1-heart-svg-fallback {
+  width: 84%;
+  height: 84%;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.55));
+}
+
+@media (max-width: 768px) {
+  .v1-heart-rig {
+    width: min(48vw, 220px);
+    height: min(48vw, 220px);
+    min-width: 140px;
+    min-height: 140px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v1-heart-rig {
+    opacity: 0.28 !important;
+    transform: translate3d(26vw, -22vh, 0) scale(0.62) !important;
+  }
+}

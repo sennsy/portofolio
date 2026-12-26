@@ -1,0 +1,454 @@
+/* Scoped Tahap 3 styles for /v1 only.
+   All selectors are prefixed with v1- and nested inside .v1-root.
+   Palette strictly monochrome: #0d0d0f / #0f0f10 / #141415 / #19191b / #232325 / #ededed / #a1a1a6 / #85858b. */
+
+/* ============================================================
+   5. PINNED HEADING (Tentang)
+   ============================================================ */
+
+.v1-root #tentang.v2-about-stage {
+  position: relative;
+  overflow-x: clip !important;
+  overflow-y: visible !important;
+  padding: clamp(72px, 12svh, 132px) 0;
+  background: #141415;
+}
+
+.v1-root #tentang .v2-about-pin {
+  min-height: 0 !important;
+  padding: 0 clamp(22px, 5vw, 64px) !important;
+  align-items: flex-start !important;
+  overflow: visible !important;
+}
+
+.v1-root #tentang .v2-about-content {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+/* Override original grid into a tall 2-col pinned-heading layout */
+.v1-root #tentang .v2-about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 96px);
+}
+
+.v1-about-heading-col {
+  position: relative;
+  z-index: 4;
+}
+
+.v1-about-heading-inner {
+  padding-top: 10px;
+}
+
+.v1-about-big-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2.8rem, 6.2vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+  color: #ededed;
+}
+
+.v1-about-heading-sub {
+  margin-top: 16px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #85858b;
+}
+
+.v1-about-scroll-col {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(48px, 8svh, 88px);
+  min-width: 0;
+}
+
+.v1-root #tentang .v2-about-text {
+  font-size: clamp(1.35rem, 2.4vw, 2.05rem);
+  line-height: 1.42;
+  max-width: 30ch;
+}
+
+.v1-root #tentang .v2-about-media {
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.v1-root #tentang .v2-skill-frame {
+  max-width: 100%;
+  width: 100%;
+}
+
+.v1-root #tentang .v2-skill-grid {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 2.8svh, 28px);
+  width: 100%;
+}
+
+/* Active (centered) skill bright, others gently dimmed */
+.v1-root #tentang .v2-skill-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: clamp(22px, 3svh, 30px) clamp(18px, 2.6vw, 28px);
+  border-radius: 14px;
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  opacity: 0.36;
+  transition: opacity 0.35s ease, border-color 0.35s ease, background-color 0.35s ease, transform 0.35s ease;
+}
+
+.v1-root #tentang .v2-skill-badge.is-v1-active {
+  opacity: 1;
+  background: #232325;
+  border-color: rgba(237, 237, 237, 0.38);
+  transform: translateX(6px);
+}
+
+.v1-root #tentang .v2-skill-badge.is-v1-active .v2-skill-badge-label {
+  color: #ffffff;
+}
+
+.v1-root #tentang .v2-skill-badge.is-v1-active .v2-skill-badge-idx,
+.v1-root #tentang .v2-skill-badge.is-v1-active .v2-skill-badge-level {
+  color: #ededed;
+}
+
+/* Mobile: small sticky heading at top, NO GSAP pin */
+@media (max-width: 768px) {
+  .v1-root #tentang.v2-about-stage {
+    padding: 56px 0 72px;
+  }
+
+  .v1-root #tentang .v2-about-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .v1-about-heading-col {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    padding: 16px 0 12px;
+    background: linear-gradient(180deg, #141415 76%, rgba(20, 20, 21, 0) 100%);
+  }
+
+  .v1-about-heading-inner {
+    padding-top: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .v1-about-big-title {
+    font-size: clamp(1.65rem, 7vw, 2.2rem);
+  }
+
+  .v1-about-heading-sub {
+    margin-top: 0;
+    font-size: 0.66rem;
+  }
+
+  .v1-root #tentang .v2-skill-badge.is-v1-active {
+    transform: none;
+  }
+}
+
+/* ============================================================
+   6. MANIFESTO — Line-by-line Reveal (lusion.co)
+   ============================================================ */
+
+.v1-manifesto-section {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: clamp(92px, 16svh, 176px) clamp(22px, 5vw, 64px);
+  background: #0f0f10;
+  border-top: 1px solid rgba(237, 237, 237, 0.08);
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+.v1-manifesto-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.v1-section-eyebrow {
+  display: inline-block;
+  margin-bottom: clamp(24px, 4svh, 40px);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #85858b;
+}
+
+.v1-manifesto-lines {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.4svh, 18px);
+}
+
+.v1-manifesto-line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.v1-manifesto-line-inner {
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1.9rem, 5.2vw, 4.65rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #ededed;
+  will-change: transform, opacity;
+}
+
+.v1-manifesto-line-mask:nth-child(2n) .v1-manifesto-line-inner {
+  color: #a1a1a6;
+}
+
+/* ============================================================
+   7. COFFEE CODING — Monochrome Browser Project Card (OSMIS)
+   ============================================================ */
+
+.v1-coffee-section {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: clamp(84px, 14svh, 148px) clamp(22px, 5vw, 64px);
+  background: #141415;
+}
+
+.v1-coffee-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.v1-coffee-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: clamp(32px, 5svh, 52px);
+}
+
+.v1-coffee-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2rem, 4.5vw, 3.6rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+  color: #ededed;
+}
+
+.v1-coffee-sub {
+  margin: 0;
+  font-family: 'Figtree', sans-serif;
+  font-size: 0.98rem;
+  color: #a1a1a6;
+  max-width: 40ch;
+}
+
+.v1-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  gap: clamp(20px, 3vw, 32px);
+}
+
+.v1-project-card {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #19191b;
+  border: 1px solid rgba(237, 237, 237, 0.12);
+  color: inherit;
+  transition: transform 0.3s ease, border-color 0.3s ease, background-color 0.3s ease;
+}
+
+.v1-project-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(237, 237, 237, 0.36);
+  background: #232325;
+}
+
+/* Code-built monochrome browser mockup preview */
+.v1-browser-frame {
+  background: #0f0f10;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.1);
+}
+
+.v1-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #141415;
+  border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+}
+
+.v1-browser-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.v1-browser-dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(237, 237, 237, 0.24);
+}
+
+.v1-browser-url {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #0f0f10;
+  border: 1px solid rgba(237, 237, 237, 0.08);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  color: #a1a1a6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.v1-browser-canvas {
+  padding: clamp(28px, 5vw, 48px) clamp(20px, 4vw, 36px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  gap: 24px;
+  align-items: center;
+  background:
+    radial-gradient(60% 70% at 85% 20%, rgba(237, 237, 237, 0.08) 0%, transparent 70%),
+    #0f0f10;
+}
+
+.v1-mock-badge {
+  display: inline-block;
+  margin-bottom: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #85858b;
+}
+
+.v1-mock-wordmark {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.95;
+  color: #ededed;
+}
+
+.v1-mock-caption {
+  margin: 10px 0 0;
+  font-family: 'Figtree', sans-serif;
+  font-size: 0.88rem;
+  color: #a1a1a6;
+}
+
+.v1-mock-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.v1-mock-cell {
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  border: 1px solid rgba(237, 237, 237, 0.1);
+  background: linear-gradient(145deg, rgba(237, 237, 237, 0.07), rgba(237, 237, 237, 0.01));
+}
+
+.v1-project-body {
+  padding: clamp(20px, 3vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.v1-project-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.v1-project-title {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ededed;
+}
+
+.v1-project-arrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ededed;
+}
+
+.v1-project-desc {
+  margin: 0;
+  font-family: 'Figtree', sans-serif;
+  font-size: 0.96rem;
+  line-height: 1.55;
+  color: #a1a1a6;
+  max-width: 56ch;
+}
+
+@media (max-width: 640px) {
+  .v1-browser-canvas {
+    grid-template-columns: 1fr;
+  }
+
+  .v1-mock-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Reduced motion: show all lines clearly with no dimmed lock */
+@media (prefers-reduced-motion: reduce) {
+  .v1-manifesto-line-inner {
+    opacity: 1 !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+
+  .v1-root #tentang .v2-skill-badge {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
