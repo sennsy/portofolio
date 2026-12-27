@@ -1,0 +1,2603 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="theme-color" content="#07090f" />
+  <title>Immszkyy — Antara Kopi, Lensa, dan Baris Kode</title>
+  <meta name="description" content="Cerita visual interaktif Immszkyy dalam dunia 3D senja: karya fotografi, video, antarmuka web, dan D' Alay Café." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" />
+
+  <style>
+    /* ================================================================
+       1. PALET WARNA & TIPOGRAFI (ubah cepat di sini)
+       ================================================================ */
+    :root {
+      --bg-void: #07090f;
+      --bg-slate: #111624;
+      --ink-light: #efeae1;
+      --ink-soft: #c7c0b5;
+      --ink-muted: #989186;
+      --accent-red: #e3342b;
+      --accent-amber: #f2b96c;
+      --hairline: rgba(239, 234, 225, 0.16);
+      --hairline-strong: rgba(239, 234, 225, 0.34);
+      --dock-bg: rgba(9, 12, 20, 0.86);
+
+      --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --topbar-h: 64px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-void);
+      color: var(--ink-light);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 1.5px solid var(--accent-amber);
+      outline-offset: 3px;
+    }
+
+    /* ================================================================
+       2. KANVAS 3D, SCRIM ARAH, VIGNETTE & GRAIN
+       ================================================================ */
+    #gl-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 42%, #1d2438 0%, #07090f 75%);
+    }
+
+    #gl-fallback {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: none;
+      background:
+        radial-gradient(68% 42% at 52% 80%, rgba(202, 128, 82, 0.28), transparent 72%),
+        linear-gradient(180deg, #0b101d 0%, #1c2235 46%, #4f3542 82%, #07090f 100%);
+    }
+
+    body.no-webgl #gl-fallback {
+      display: block;
+    }
+
+    /* Scrim sinematik dinamis yang menjaga kontras teks tanpa kotak blur */
+    #read-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.92;
+      transition: background 0.8s var(--ease-out);
+      background: linear-gradient(95deg, rgba(7, 9, 15, 0.84) 0%, rgba(7, 9, 15, 0.46) 44%, rgba(7, 9, 15, 0.08) 76%);
+    }
+
+    #read-scrim[data-align="right"] {
+      background: linear-gradient(265deg, rgba(7, 9, 15, 0.84) 0%, rgba(7, 9, 15, 0.48) 44%, rgba(7, 9, 15, 0.08) 76%);
+    }
+
+    #read-scrim[data-align="bottom"] {
+      background:
+        linear-gradient(to top, rgba(7, 9, 15, 0.88) 0%, rgba(7, 9, 15, 0.42) 38%, rgba(7, 9, 15, 0.08) 72%),
+        linear-gradient(to right, rgba(7, 9, 15, 0.56) 0%, transparent 56%);
+    }
+
+    #read-scrim[data-align="center"] {
+      background: radial-gradient(72% 62% at 50% 50%, rgba(7, 9, 15, 0.72) 0%, rgba(7, 9, 15, 0.34) 58%, rgba(7, 9, 15, 0.16) 100%);
+    }
+
+    #vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: radial-gradient(125% 100% at 50% 48%, transparent 40%, rgba(4, 6, 11, 0.62) 100%);
+    }
+
+    #grain {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      opacity: 0.04;
+      mix-blend-mode: overlay;
+      background-repeat: repeat;
+      background-size: 160px 160px;
+    }
+
+    /* ================================================================
+       3. TOP BAR 3-ZONA & GARIS PROGRES
+       ================================================================ */
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 40;
+      background: rgba(239, 234, 225, 0.08);
+      pointer-events: none;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-red);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      z-index: 32;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      padding: 0 clamp(20px, 4.5vw, 56px);
+      background: linear-gradient(to bottom, rgba(7, 9, 15, 0.72), transparent);
+      pointer-events: none;
+    }
+
+    .topbar > * {
+      pointer-events: auto;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.7);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(16px, 2.4vw, 32px);
+    }
+
+    .nav-link {
+      position: relative;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.18s var(--ease-out);
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -4px;
+      height: 1px;
+      background: var(--ink-light);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.2s var(--ease-out);
+    }
+
+    .nav-link:hover {
+      color: var(--ink-light);
+    }
+
+    .nav-link:hover::after {
+      transform: scaleX(1);
+    }
+
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 3px;
+      background: rgba(7, 9, 15, 0.65);
+      color: var(--ink-light);
+      font-size: 0.82rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), border-color 0.18s var(--ease-out);
+    }
+
+    .nav-cta:hover {
+      background: var(--ink-light);
+      color: var(--bg-void);
+      border-color: var(--ink-light);
+    }
+
+    /* ================================================================
+       4. JALUR SCROLL & PANEL ADEGAN TERBUKA (TANPA KOTAK BERAT)
+       ================================================================ */
+    #scroll-stage {
+      position: relative;
+      z-index: 8;
+      height: 680vh;
+    }
+
+    .scene-panels {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+    }
+
+    .scene-panel {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      padding: calc(var(--topbar-h) + 12px) clamp(20px, 5vw, 76px) 92px;
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+      visibility: hidden;
+      transition: opacity 0.48s var(--ease-out), transform 0.6s var(--ease-out), visibility 0.48s;
+      pointer-events: none;
+    }
+
+    .scene-panel.is-active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+      visibility: visible;
+    }
+
+    .scene-panel.is-active .panel-interactive {
+      pointer-events: auto;
+    }
+
+    .align-left {
+      justify-content: flex-start;
+    }
+
+    .align-right {
+      justify-content: flex-end;
+    }
+
+    .align-bottom {
+      align-items: flex-end;
+      padding-bottom: clamp(92px, 13vh, 132px);
+    }
+
+    .align-center {
+      justify-content: center;
+      text-align: center;
+    }
+
+    .story-col {
+      width: min(560px, 100%);
+    }
+
+    .story-col--wide {
+      width: min(620px, 100%);
+    }
+
+    .story-col--hero {
+      width: min(680px, 100%);
+    }
+
+    .chapter-kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--accent-amber);
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    .chapter-kicker .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink-soft);
+    }
+
+    .chapter-kicker .sep {
+      color: var(--ink-muted);
+    }
+
+    .align-center .chapter-kicker {
+      justify-content: center;
+    }
+
+    h1.display-title,
+    h2.display-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 300;
+      font-optical-sizing: auto;
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--ink-light);
+      text-wrap: balance;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.72);
+    }
+
+    h1.display-title {
+      font-size: clamp(2.35rem, 5.2vw, 4.45rem);
+    }
+
+    h2.display-title {
+      font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+    }
+
+    .display-title em {
+      font-style: italic;
+      color: var(--accent-amber);
+    }
+
+    .story-lead {
+      margin: 18px 0 0;
+      font-size: clamp(0.95rem, 1.15vw, 1.06rem);
+      font-weight: 400;
+      line-height: 1.68;
+      color: var(--ink-soft);
+      max-width: 54ch;
+      text-shadow: 0 1px 18px rgba(0, 0, 0, 0.92);
+    }
+
+    .align-center .story-lead {
+      margin-inline: auto;
+    }
+
+    .story-note {
+      margin: 14px 0 0;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: var(--ink-muted);
+      max-width: 50ch;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    .meta-inline {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .meta-inline .dot {
+      color: var(--accent-red);
+      user-select: none;
+    }
+
+    /* Tombol aksi bersih */
+    .actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .align-center .actions {
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 3px;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(7, 9, 15, 0.62);
+      color: var(--ink-light);
+      font-size: 0.88rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out), border-color 0.18s var(--ease-out);
+    }
+
+    .btn:hover {
+      background: var(--ink-light);
+      color: var(--bg-void);
+      border-color: var(--ink-light);
+    }
+
+    .btn--solid {
+      background: var(--ink-light);
+      color: var(--bg-void);
+      border-color: var(--ink-light);
+    }
+
+    .btn--solid:hover {
+      background: var(--accent-amber);
+      border-color: var(--accent-amber);
+      color: var(--bg-void);
+    }
+
+    .btn--text {
+      padding: 0 4px;
+      border: 0;
+      border-bottom: 1px solid var(--hairline-strong);
+      border-radius: 0;
+      background: transparent;
+      min-height: 40px;
+      color: var(--ink-soft);
+    }
+
+    .btn--text:hover {
+      background: transparent;
+      color: var(--ink-light);
+      border-bottom-color: var(--accent-amber);
+    }
+
+    /* Daftar editorial tanpa kotak (Adegan 02 & 05) */
+    .editorial-list {
+      margin: 22px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .editorial-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 14px;
+      align-items: baseline;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--hairline);
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.9);
+    }
+
+    .editorial-row .idx {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .editorial-row strong {
+      font-size: 0.96rem;
+      font-weight: 500;
+      color: var(--ink-light);
+    }
+
+    .editorial-row .sub {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .editorial-row .tail {
+      font-size: 0.8rem;
+      color: var(--accent-amber);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Indeks 6 karya interaktif (Adegan 03) */
+    .works-index {
+      margin: 20px 0 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .work-row a {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 11px 6px 11px 0;
+      border-bottom: 1px solid var(--hairline);
+      transition: padding-left 0.2s var(--ease-out), border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92);
+    }
+
+    .work-row a:hover,
+    .work-row a:focus-visible,
+    .work-row.is-focused a {
+      padding-left: 10px;
+      border-bottom-color: var(--accent-amber);
+    }
+
+    .work-row .idx {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .work-row .name {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 1.8vw, 1.38rem);
+      font-weight: 400;
+      color: var(--ink-light);
+    }
+
+    .work-row .cat {
+      font-size: 0.78rem;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+
+    .work-preview {
+      margin-top: 14px;
+      min-height: 2.6em;
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      line-height: 1.5;
+      text-shadow: 0 1px 14px rgba(0, 0, 0, 0.92);
+    }
+
+    .work-preview strong {
+      color: var(--accent-amber);
+      font-weight: 500;
+    }
+
+    /* Penanda progres balon (Adegan 04) */
+    .release-meter {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--ink-soft);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .release-bar {
+      width: 140px;
+      height: 2px;
+      background: rgba(239, 234, 225, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .release-bar > span {
+      position: absolute;
+      inset: 0;
+      background: var(--accent-red);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    /* Alur 3 langkah sederhana (Adegan 05) */
+    .process-line {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .process-item small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent-amber);
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .process-item b {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--ink-light);
+    }
+
+    .process-item span {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Email besar (Adegan 06) */
+    .email-trigger {
+      margin-top: 24px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 6px 2px 8px;
+      border: 0;
+      border-bottom: 1px solid var(--hairline-strong);
+      background: transparent;
+      color: var(--ink-light);
+      font-family: var(--font-display);
+      font-size: clamp(1.35rem, 3.3vw, 2.5rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out);
+      text-shadow: 0 2px 22px rgba(0, 0, 0, 0.85);
+    }
+
+    .email-trigger:hover {
+      border-bottom-color: var(--accent-amber);
+      color: var(--accent-amber);
+    }
+
+    .email-feedback {
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--accent-amber);
+      letter-spacing: 0.02em;
+    }
+
+    .quiet-footer {
+      margin-top: 26px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.9);
+    }
+
+    .quiet-footer a {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      color: var(--ink-soft);
+    }
+
+    .quiet-footer a:hover {
+      color: var(--ink-light);
+    }
+
+    /* ================================================================
+       5. DOCK NAVIGASI BAWAH TUNGGAL (RINGKAS, TANPA MENGHALANGI 3D)
+       ================================================================ */
+    .bottom-dock {
+      position: fixed;
+      bottom: clamp(12px, 2.4vh, 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      max-width: min(860px, 94vw);
+      padding: 6px 8px;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      background: var(--dock-bg);
+    }
+
+    .dock-chapters {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .dock-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+    }
+
+    .dock-btn .n {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.75;
+    }
+
+    .dock-btn:hover {
+      color: var(--ink-light);
+      background: rgba(239, 234, 225, 0.08);
+    }
+
+    .dock-btn.is-active {
+      color: var(--bg-void);
+      background: var(--ink-light);
+    }
+
+    .dock-btn.is-active .n {
+      opacity: 0.7;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      background: var(--hairline);
+      margin: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .dock-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      flex-shrink: 0;
+      transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+    }
+
+    .dock-arrow:hover:not(:disabled) {
+      color: var(--ink-light);
+      background: rgba(239, 234, 225, 0.1);
+    }
+
+    .dock-arrow:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    .dock-sound {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 0 11px;
+      border: 1px solid var(--hairline);
+      border-radius: 4px;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 0.76rem;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out), border-color 0.16s var(--ease-out);
+    }
+
+    .dock-sound:hover {
+      border-color: var(--hairline-strong);
+      color: var(--ink-light);
+    }
+
+    .dock-sound[aria-pressed="true"] {
+      border-color: var(--accent-amber);
+      color: var(--accent-amber);
+      background: rgba(242, 185, 108, 0.1);
+    }
+
+    /* Info singkat gulir pada bab 1 */
+    .dock-mobile-label {
+      display: none;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--ink-light);
+      padding: 0 6px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ================================================================
+       6. RESPONSIF HP & PREFERS-REDUCED-MOTION
+       ================================================================ */
+    @media (max-width: 820px) {
+      .nav-links {
+        display: none;
+      }
+
+      .dock-chapters {
+        display: none;
+      }
+
+      .dock-mobile-label {
+        display: inline-block;
+      }
+
+      .bottom-dock {
+        bottom: 12px;
+        padding: 4px 6px;
+        gap: 4px;
+      }
+
+      #read-scrim,
+      #read-scrim[data-align="right"],
+      #read-scrim[data-align="left"],
+      #read-scrim[data-align="bottom"] {
+        background: linear-gradient(to top, rgba(7, 9, 15, 0.92) 0%, rgba(7, 9, 15, 0.72) 48%, rgba(7, 9, 15, 0.18) 84%);
+      }
+
+      .scene-panel {
+        align-items: flex-end;
+        padding: calc(var(--topbar-h) + 8px) 18px 74px;
+      }
+
+      .align-left,
+      .align-right,
+      .align-center {
+        justify-content: flex-start;
+        text-align: left;
+      }
+
+      .align-center .chapter-kicker,
+      .align-center .actions {
+        justify-content: flex-start;
+      }
+
+      .align-center .story-lead {
+        margin-inline: 0;
+      }
+
+      .works-index {
+        max-height: 36vh;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .process-line {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .editorial-row {
+        grid-template-columns: 28px 1fr;
+      }
+
+      .editorial-row .tail {
+        grid-column: 2;
+        text-align: left;
+      }
+
+      .topbar {
+        height: 54px;
+      }
+
+      .nav-cta {
+        min-height: 36px;
+        padding: 0 12px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scene-panel {
+        transition: opacity 0.2s linear;
+        transform: none;
+      }
+
+      #read-scrim {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Lapisan 3D & atmosfer sinematik -->
+  <canvas id="gl-canvas" aria-hidden="true"></canvas>
+  <div id="gl-fallback" aria-hidden="true"></div>
+  <div id="vignette" aria-hidden="true"></div>
+  <div id="read-scrim" data-align="bottom" aria-hidden="true"></div>
+  <div id="grain" aria-hidden="true"></div>
+
+  <!-- Garis progres guliran tipis -->
+  <div class="progress-track" aria-hidden="true">
+    <div id="progress-fill" class="progress-fill"></div>
+  </div>
+
+  <!-- Navigasi atas bersih 3-zona -->
+  <header class="topbar">
+    <a href="#top" class="brand" id="brand-home">Immszkyy</a>
+    <nav class="nav-links" aria-label="Navigasi utama">
+      <a class="nav-link" href="#karya" data-jump-scene="2">Karya</a>
+      <a class="nav-link" href="/d-alay-cafe/">D' Alay Café</a>
+      <a class="nav-link" href="#layanan" data-jump-scene="4">Layanan</a>
+      <a class="nav-link" href="/">Beranda</a>
+    </nav>
+    <a class="nav-cta" id="top-wa" target="_blank" rel="noopener noreferrer">Ajak Ngobrol</a>
+  </header>
+
+  <!-- Teks cerita & portofolio langsung di atas dunia 3D -->
+  <main class="scene-panels" aria-live="polite">
+    <!-- Bab 01: Pembuka -->
+    <section class="scene-panel align-left align-bottom is-active" data-scene="0" data-scrim="bottom" aria-label="Pembuka">
+      <div class="story-col story-col--hero panel-interactive">
+        <p class="chapter-kicker"><span class="num">01</span><span class="sep">/</span><span id="s1-kicker"></span></p>
+        <h1 class="display-title" id="s1-title"></h1>
+        <p class="story-lead" id="s1-lead"></p>
+        <div class="actions">
+          <button type="button" class="btn btn--solid" data-jump-scene="2">Telusuri Karya</button>
+          <button type="button" class="btn btn--text" data-jump-scene="3">Lihat D' Alay Café</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bab 02: Orangnya & Cara Kerja -->
+    <section class="scene-panel align-right" data-scene="1" data-scrim="right" aria-label="Di balik meja">
+      <div class="story-col panel-interactive">
+        <p class="chapter-kicker"><span class="num">02</span><span class="sep">/</span><span id="s2-kicker"></span></p>
+        <h2 class="display-title" id="s2-title"></h2>
+        <p class="story-lead" id="s2-lead"></p>
+        <p class="story-note" id="s2-note"></p>
+        <div class="meta-inline" id="s2-crafts"></div>
+      </div>
+    </section>
+
+    <!-- Bab 03: Indeks 6 Karya Interaktif -->
+    <section class="scene-panel align-left" data-scene="2" data-scrim="left" aria-label="Karya pilihan">
+      <div class="story-col story-col--wide panel-interactive">
+        <p class="chapter-kicker"><span class="num">03</span><span class="sep">/</span><span id="s3-kicker"></span></p>
+        <h2 class="display-title" id="s3-title"></h2>
+        <ul class="works-index" id="s3-works"></ul>
+        <p class="work-preview" id="s3-preview"></p>
+      </div>
+    </section>
+
+    <!-- Bab 04: Momen Utama — D' Alay Café & Balon Dilepas -->
+    <section class="scene-panel align-right" data-scene="3" data-scrim="right" aria-label="D' Alay Café">
+      <div class="story-col panel-interactive">
+        <p class="chapter-kicker"><span class="num">04</span><span class="sep">/</span><span id="s4-kicker"></span></p>
+        <h2 class="display-title" id="s4-title"></h2>
+        <p class="story-lead" id="s4-lead"></p>
+        <div class="meta-inline" id="s4-highlights"></div>
+        <div class="release-meter">
+          <span>Lepas perlahan lewat guliran</span>
+          <div class="release-bar" aria-hidden="true"><span id="release-fill"></span></div>
+          <span id="release-pct">0%</span>
+        </div>
+        <div class="actions">
+          <a class="btn btn--solid" href="/d-alay-cafe/">Masuk ke D' Alay Café</a>
+          <a class="btn btn--text" id="s4-wa" target="_blank" rel="noopener noreferrer">Tanya konsep &amp; visual</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bab 05: Kolaborasi & Layanan -->
+    <section class="scene-panel align-left" data-scene="4" data-scrim="left" aria-label="Layanan">
+      <div class="story-col story-col--wide panel-interactive">
+        <p class="chapter-kicker"><span class="num">05</span><span class="sep">/</span><span id="s5-kicker"></span></p>
+        <h2 class="display-title" id="s5-title"></h2>
+        <ul class="editorial-list" id="s5-services"></ul>
+        <div class="process-line" id="s5-process"></div>
+      </div>
+    </section>
+
+    <!-- Bab 06: Kontak Langsung -->
+    <section class="scene-panel align-center" data-scene="5" data-scrim="center" aria-label="Kontak">
+      <div class="story-col panel-interactive">
+        <p class="chapter-kicker"><span class="num">06</span><span class="sep">/</span><span id="s6-kicker"></span></p>
+        <h2 class="display-title" id="s6-title"></h2>
+        <p class="story-lead" id="s6-lead"></p>
+        <div>
+          <button type="button" class="email-trigger" id="copy-email-btn" aria-label="Salin alamat email">
+            <span id="s6-email"></span>
+            <span class="email-feedback" id="copy-status">Salin</span>
+          </button>
+        </div>
+        <div class="actions">
+          <a class="btn btn--solid" id="s6-wa" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+          <a class="btn" id="s6-ig" target="_blank" rel="noopener noreferrer">Instagram</a>
+          <button type="button" class="btn btn--text" id="btn-replay">Mulai lagi dari awal</button>
+        </div>
+        <p class="quiet-footer">
+          © 2026 Immszkyy · <a href="/">Beranda utama</a> · <a href="/v1/">Arsip v1</a>
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dock bawah tunggal: navigasi bab + panah + suara hujan -->
+  <nav class="bottom-dock" aria-label="Kontrol adegan">
+    <button type="button" class="dock-arrow" id="btn-prev" aria-label="Adegan sebelumnya">←</button>
+    <span class="dock-mobile-label" id="mobile-label">01 / 06 · Pembuka</span>
+    <div class="dock-chapters" id="dock-chapters"></div>
+    <button type="button" class="dock-arrow" id="btn-next" aria-label="Adegan berikutnya">→</button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="dock-sound" id="btn-sound" aria-pressed="false" title="Nyalakan atau matikan suara hujan (tombol M)">
+      Suara: Mati
+    </button>
+  </nav>
+
+  <!-- Jalur tinggi untuk menggerakkan alur kamera 3D -->
+  <div id="scroll-stage" aria-hidden="true"></div>
+
+  <!-- Three.js r128 dari cdnjs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+  <script>
+    /* =====================================================================
+       KONFIGURASI UTAMA — UBAH TEKS, WARNA, & POSISI KAMERA DI SINI
+       ===================================================================== */
+    const CONFIG = {
+      // 1) Palet warna dunia 3D (kode hex)
+      colors: {
+        background: '#07090f',
+        fogDusk: '#161d2e',
+        fogDawn: '#2d2332',
+        skyTopDusk: '#090d18',
+        skyMidDusk: '#34273c',
+        skyHorizonDusk: '#b56e4d',
+        skyTopDawn: '#131d32',
+        skyMidDawn: '#573c4f',
+        skyHorizonDawn: '#e6a06e',
+        ground: '#0f141e',
+        path: '#222630',
+        puddle: '#1d293e',
+        wood: '#3e2c21',
+        woodDark: '#231812',
+        iron: '#191b22',
+        lampWarm: '#f2b96c',
+        lampCore: '#ffe5bd',
+        balloon: '#e3342b',
+        balloonGlow: '#911612',
+        clownSuit: '#2a3346',
+        clownAccent: '#d6cfc4',
+        treeFoliage: '#141e22',
+        ridge: '#121624',
+        firefly: '#ffe0a3',
+        rain: '#9cb3cf',
+      },
+
+      // 2) Enam posisi kamera [x, y, z] — satu titik untuk tiap adegan
+      cameraPoints: [
+        [-6.2, 2.35, 11.4], // 01 Pembuka: sudut lebar taman senja
+        [-2.1, 1.55, 4.7],  // 02 Di balik meja: lebih dekat ke bangku & figur
+        [2.6, 1.95, 4.2],   // 03 Karya pilihan: menatap jembatan & dua siluet
+        [-2.85, 1.35, -0.9],// 04 D' Alay Café: bawah ke atas mengikuti balon merah
+        [7.6, 4.85, -5.4],  // 05 Layanan: kamera terangkat saat hujan reda
+        [0.0, 2.25, 3.6],   // 06 Kontak: cakrawala terbuka & topi di bangku
+      ],
+
+      // 3) Enam arah pandang kamera [x, y, z] — satu titik untuk tiap adegan
+      lookPoints: [
+        [-0.3, 1.35, -0.6], // 01
+        [-0.45, 1.15, -0.3],// 02
+        [2.6, 1.45, -10.4], // 03
+        [0.25, 2.95, -1.6], // 04
+        [0.0, 2.0, -4.6],   // 05
+        [0.0, 2.6, -22.0],  // 06
+      ],
+
+      // 4) Kontak (tautan Instagram sengaja mengarah ke izmedtzz sesuai permintaan pemilik)
+      contact: {
+        brand: 'Immszkyy',
+        email: 'immszkyy@gmail.com',
+        whatsappUrl: 'https://wa.me/6281586917099?text=Halo%20Immszkyy,%20saya%20baru%20mampir%20ke%20v5%20dan%20mau%20ngobrol%20soal%20proyek.',
+        instagramHandle: '@immszkyy',
+        instagramUrl: 'https://www.instagram.com/izmedtzz/',
+      },
+
+      // 5) Label ringkas untuk navigasi bawah
+      chapters: [
+        { short: 'Pembuka' },
+        { short: 'Orangnya' },
+        { short: 'Karya' },
+        { short: "D' Alay" },
+        { short: 'Layanan' },
+        { short: 'Kontak' },
+      ],
+
+      // 6) Seluruh teks cerita — bahasa baru, hangat, tidak mengulang v1–v4
+      copy: {
+        s1: {
+          kicker: 'Catatan Malam dari Meja Kerja',
+          title: 'Gerimis turun. Di sini, <em>kopi, lensa, dan kode</em> bertemu.',
+          lead: 'Selamat datang di ruang pamer tiga dimensi milik Immszkyy. Tidak ada slide panjang — cukup gulir pelan, dan biarkan kamera mengajakmu menyusuri karya, kedai kecil, serta cerita di baliknya.',
+        },
+        s2: {
+          kicker: 'Orangnya',
+          title: 'Tangan yang menyeduh kopi, kepala yang betah depan <em>layar editor.</em>',
+          lead: 'Saya bekerja di persimpangan yang agak aneh tapi seru: siang mengurus racikan D’ Alay Café atau mendaki mencari cahaya pagi, malam merapikan potongan video dan baris kode sampai terasa pas di mata.',
+          note: 'Dan soal hati yang dulu pernah berantakan — tenang, bagian itu sudah lama berdamai. Sekarang sisanya tinggal kepekaan rasa yang bikin tiap bingkai lebih jujur.',
+          crafts: ['CapCut', 'Alight Motion', 'VS Code', 'Kamera & Cahaya', 'Rasa yang Tenang'],
+        },
+        s3: {
+          kicker: 'Pilihan dari Lapangan',
+          title: 'Enam jejak yang paling sering <em>kuceritakan ulang.</em>',
+          works: [
+            {
+              idx: '01',
+              name: "D' Alay Café",
+              cat: 'Kedai & Identitas',
+              href: '/d-alay-cafe/',
+              blurb: 'Tempat bermain rasa dengan 22 racikan kopi, kisah pendek di balik gelas, dan katalog menu digital sendiri.',
+              tint: '#f2b96c',
+            },
+            {
+              idx: '02',
+              name: 'Halaman & Interaksi Web',
+              cat: 'Kode Frontend',
+              href: '/v1/',
+              blurb: 'Merakit antarmuka yang ringan dibaca, cepat dibuka di ponsel, dan punya ritme gerak yang tidak berlebihan.',
+              tint: '#8cb8f5',
+            },
+            {
+              idx: '03',
+              name: 'Potret Prewedding',
+              cat: 'Fotografi',
+              href: '/v1/#karya',
+              blurb: 'Sesi santai tanpa pose kaku — mengejar tawa alami, sudut bersih, dan warna senja yang tetap enak dilihat bertahun-tahun.',
+              tint: '#e8a898',
+            },
+            {
+              idx: '04',
+              name: 'Jejak Puncak',
+              cat: 'Alam & Pendakian',
+              href: '/v1/#karya',
+              blurb: 'Menunggu kabut lewat di punggungan gunung, lalu pulang membawa gambar yang terasa dingin namun lega.',
+              tint: '#9dc4b4',
+            },
+            {
+              idx: '05',
+              name: 'Potongan Sinematik',
+              cat: 'Video & Motion',
+              href: '/v1/#karya',
+              blurb: 'Merangkai tempo musik, transisi halus, dan grading hangat lewat CapCut maupun keyframe Alight Motion.',
+              tint: '#e3342b',
+            },
+            {
+              idx: '06',
+              name: 'Arsip Rasa Personal',
+              cat: 'Cerita Singkat',
+              href: '/v1/#karya',
+              blurb: 'Ruang kecil buat karya yang tidak diminta klien — sekadar pengingat untuk tetap tulus pada proses sendiri.',
+              tint: '#d9c3f0',
+            },
+          ],
+        },
+        s4: {
+          kicker: 'Produk Unggulan',
+          title: "D' Alay Café — tempat rasa dilepas <em>tanpa beban.</em>",
+          lead: 'Di latar belakang, satu balon merah perlahan terlepas mengikuti guliranmu. Kira-kira begitu pula cara kedai ini dimulai: berhenti menahan ide di kepala, lalu meraciknya jadi sesuatu yang nyata — lengkap dengan 22 varian kopi dan katalog menu web interaktif.',
+          highlights: ['22 Racikan Kopi', 'Menu Web Mandiri', 'Identitas Visual & Poster', 'Kaos & Materi Feed'],
+        },
+        s5: {
+          kicker: 'Ruang Kolaborasi',
+          title: 'Hujan mulai reda. Mau <em>garap sesuatu</em> bareng?',
+          services: [
+            ['Editing Video & Motion', 'Reels, aftermovie, tipografi bergerak di CapCut & Alight Motion.', 'Video'],
+            ['Pemotretan Cerita', 'Prewedding, liputan ringan, sampai dokumentasi alam terbuka.', 'Foto'],
+            ['Website & Landing Page', 'Halaman cepat, rapi di HP maupun desktop, dibangun lewat VS Code.', 'Web'],
+            ['Arah Visual UMKM', 'Poster promosi, tampilan feed Instagram, thumbnail, dan grafis apparel.', 'Desain'],
+          ],
+          process: [
+            ['01', 'Obrolin dulu', 'Kirim ide atau contoh gaya lewat WhatsApp, santai saja.'],
+            ['02', 'Kerjain bertahap', 'Pratinjau dibuka lebih awal supaya revisi tetap ringan.'],
+            ['03', 'Siap dipakai', 'Hasil akhir dikirim rapi, siap unggah atau langsung tayang.'],
+          ],
+        },
+        s6: {
+          kicker: 'Pintu Masih Terbuka',
+          title: 'Kalau ada cerita yang ingin <em>diwujudkan,</em> sapa saja.',
+          lead: 'Baik untuk memesan karya, mengajak kolaborasi, atau sekadar tanya soal kopi di D’ Alay Café — balasan selalu datang langsung dari orang yang sama.',
+        },
+      },
+    };
+
+    /* =====================================================================
+       2. INISIALISASI KONTEN DARI CONFIG
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let onWorkAccentChange = () => {};
+
+    function populateContent() {
+      const c = CONFIG.copy;
+      document.getElementById('brand-home').textContent = CONFIG.contact.brand;
+      document.getElementById('top-wa').href = CONFIG.contact.whatsappUrl;
+
+      // Bab 01
+      document.getElementById('s1-kicker').textContent = c.s1.kicker;
+      document.getElementById('s1-title').innerHTML = c.s1.title;
+      document.getElementById('s1-lead').textContent = c.s1.lead;
+
+      // Bab 02
+      document.getElementById('s2-kicker').textContent = c.s2.kicker;
+      document.getElementById('s2-title').innerHTML = c.s2.title;
+      document.getElementById('s2-lead').textContent = c.s2.lead;
+      document.getElementById('s2-note').textContent = c.s2.note;
+      const craftsEl = document.getElementById('s2-crafts');
+      c.s2.crafts.forEach((label, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'dot';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '·';
+          craftsEl.appendChild(sep);
+        }
+        const span = document.createElement('span');
+        span.textContent = label;
+        craftsEl.appendChild(span);
+      });
+
+      // Bab 03 — Indeks interaktif yang terhubung dengan sorotan cahaya 3D
+      document.getElementById('s3-kicker').textContent = c.s3.kicker;
+      document.getElementById('s3-title').innerHTML = c.s3.title;
+      const worksList = document.getElementById('s3-works');
+      const previewEl = document.getElementById('s3-preview');
+
+      function showPreview(work, li) {
+        worksList.querySelectorAll('.work-row').forEach((el) => el.classList.remove('is-focused'));
+        li.classList.add('is-focused');
+        previewEl.innerHTML = `<strong>${escapeHtml(work.name)}</strong> — ${escapeHtml(work.blurb)}`;
+        onWorkAccentChange(work.tint);
+      }
+
+      c.s3.works.forEach((w, i) => {
+        const li = document.createElement('li');
+        li.className = 'work-row' + (i === 0 ? ' is-focused' : '');
+        li.innerHTML = `<a href="${escapeHtml(w.href)}"><span class="idx">${escapeHtml(w.idx)}</span><span class="name">${escapeHtml(w.name)}</span><span class="cat">${escapeHtml(w.cat)}</span></a>`;
+        const link = li.querySelector('a');
+        link.addEventListener('mouseenter', () => showPreview(w, li));
+        link.addEventListener('focus', () => showPreview(w, li));
+        worksList.appendChild(li);
+        if (i === 0) {
+          previewEl.innerHTML = `<strong>${escapeHtml(w.name)}</strong> — ${escapeHtml(w.blurb)}`;
+        }
+      });
+
+      // Bab 04
+      document.getElementById('s4-kicker').textContent = c.s4.kicker;
+      document.getElementById('s4-title').innerHTML = c.s4.title;
+      document.getElementById('s4-lead').textContent = c.s4.lead;
+      document.getElementById('s4-wa').href = CONFIG.contact.whatsappUrl;
+      const hiEl = document.getElementById('s4-highlights');
+      c.s4.highlights.forEach((label, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement('span');
+          sep.className = 'dot';
+          sep.setAttribute('aria-hidden', 'true');
+          sep.textContent = '·';
+          hiEl.appendChild(sep);
+        }
+        const span = document.createElement('span');
+        span.textContent = label;
+        hiEl.appendChild(span);
+      });
+
+      // Bab 05
+      document.getElementById('s5-kicker').textContent = c.s5.kicker;
+      document.getElementById('s5-title').innerHTML = c.s5.title;
+      const srvEl = document.getElementById('s5-services');
+      c.s5.services.forEach(([title, sub, tag], idx) => {
+        const li = document.createElement('li');
+        li.className = 'editorial-row';
+        li.innerHTML = `<span class="idx">${String(idx + 1).padStart(2, '0')}</span><div><strong>${escapeHtml(title)}</strong><span class="sub">${escapeHtml(sub)}</span></div><span class="tail">${escapeHtml(tag)}</span>`;
+        srvEl.appendChild(li);
+      });
+      const procEl = document.getElementById('s5-process');
+      c.s5.process.forEach(([num, label, desc]) => {
+        const div = document.createElement('div');
+        div.className = 'process-item';
+        div.innerHTML = `<small>${escapeHtml(num)}</small><b>${escapeHtml(label)}</b><span>${escapeHtml(desc)}</span>`;
+        procEl.appendChild(div);
+      });
+
+      // Bab 06
+      document.getElementById('s6-kicker').textContent = c.s6.kicker;
+      document.getElementById('s6-title').innerHTML = c.s6.title;
+      document.getElementById('s6-lead').textContent = c.s6.lead;
+      document.getElementById('s6-email').textContent = CONFIG.contact.email;
+      document.getElementById('s6-wa').href = CONFIG.contact.whatsappUrl;
+      const ig = document.getElementById('s6-ig');
+      ig.href = CONFIG.contact.instagramUrl;
+      ig.textContent = `Instagram ${CONFIG.contact.instagramHandle}`;
+
+      // Tombol bab di dock bawah
+      const dock = document.getElementById('dock-chapters');
+      CONFIG.chapters.forEach((ch, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'dock-btn' + (idx === 0 ? ' is-active' : '');
+        btn.dataset.jumpScene = String(idx);
+        btn.setAttribute('aria-label', `Buka bab ${idx + 1}: ${ch.short}`);
+        btn.innerHTML = `<span class="n">${String(idx + 1).padStart(2, '0')}</span><span>${escapeHtml(ch.short)}</span>`;
+        dock.appendChild(btn);
+      });
+    }
+
+    function initGrain() {
+      const grainEl = document.getElementById('grain');
+      const cvs = document.createElement('canvas');
+      cvs.width = 120;
+      cvs.height = 120;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      const img = ctx.createImageData(120, 120);
+      for (let i = 0; i < img.data.length; i += 4) {
+        const v = Math.floor(Math.random() * 255);
+        img.data[i] = v;
+        img.data[i + 1] = v;
+        img.data[i + 2] = v;
+        img.data[i + 3] = 255;
+      }
+      ctx.putImageData(img, 0, 0);
+      grainEl.style.backgroundImage = `url(${cvs.toDataURL('image/png')})`;
+    }
+
+    /* =====================================================================
+       3. AUDIO HUJAN & NADA SENJA PROSEDURAL (Web Audio API, tanpa MP3)
+       ===================================================================== */
+    const AmbientAudio = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let rainGain = null;
+      let droneGain = null;
+      let isOn = false;
+
+      function ensureGraph() {
+        if (ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ctx = new AudioCtx();
+
+        masterGain = ctx.createGain();
+        masterGain.gain.value = 0.0001;
+        masterGain.connect(ctx.destination);
+
+        // Pink-ish noise untuk gerimis lembut
+        const bufSize = ctx.sampleRate * 2;
+        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.997 * b0 + white * 0.029;
+          b1 = 0.985 * b1 + white * 0.032;
+          b2 = 0.950 * b2 + white * 0.048;
+          data[i] = (b0 + b1 + b2 + white * 0.06) * 0.45;
+        }
+        const rainSource = ctx.createBufferSource();
+        rainSource.buffer = noiseBuf;
+        rainSource.loop = true;
+
+        const rainFilter = ctx.createBiquadFilter();
+        rainFilter.type = 'bandpass';
+        rainFilter.frequency.value = 1100;
+        rainFilter.Q.value = 0.65;
+
+        rainGain = ctx.createGain();
+        rainGain.gain.value = 0.35;
+
+        rainSource.connect(rainFilter);
+        rainFilter.connect(rainGain);
+        rainGain.connect(masterGain);
+        rainSource.start();
+
+        // Drone senja super lembut (D minor9 hangat)
+        droneGain = ctx.createGain();
+        droneGain.gain.value = 0.045;
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.value = 340;
+        lp.connect(droneGain);
+        droneGain.connect(masterGain);
+
+        [110.0, 164.81, 220.0].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          osc.type = i === 1 ? 'triangle' : 'sine';
+          osc.frequency.value = freq;
+          osc.detune.value = (i - 1) * 4;
+          osc.connect(lp);
+          osc.start();
+        });
+      }
+
+      function toggle() {
+        ensureGraph();
+        if (!ctx || !masterGain) return false;
+        if (ctx.state === 'suspended') ctx.resume();
+        isOn = !isOn;
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(isOn ? 0.55 : 0.0001, now, 0.25);
+        return isOn;
+      }
+
+      function updateRainMix(calm) {
+        if (!ctx || !rainGain || !droneGain) return;
+        const now = ctx.currentTime;
+        rainGain.gain.setTargetAtTime(Math.max(0.06, 0.38 * (1 - calm * 0.78)), now, 0.4);
+        droneGain.gain.setTargetAtTime(0.04 + calm * 0.035, now, 0.4);
+      }
+
+      return { toggle, updateRainMix };
+    })();
+
+    /* =====================================================================
+       4. HELPER SCROLL & KONTROL UI
+       ===================================================================== */
+    function clamp01(v) {
+      return Math.min(1, Math.max(0, v));
+    }
+
+    function smoothstep(edge0, edge1, x) {
+      const t = clamp01((x - edge0) / (edge1 - edge0));
+      return t * t * (3 - 2 * t);
+    }
+
+    function getScrollProgress() {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      return clamp01(window.scrollY / maxScroll);
+    }
+
+    const SCENE_STOPS = [0.0, 0.21, 0.42, 0.63, 0.82, 0.99];
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function jumpToScene(index) {
+      const clamped = Math.max(0, Math.min(CONFIG.chapters.length - 1, index));
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({
+        top: SCENE_STOPS[clamped] * maxScroll,
+        behavior: reducedMotion ? 'auto' : 'smooth',
+      });
+    }
+
+    populateContent();
+    initGrain();
+
+    const panels = Array.from(document.querySelectorAll('.scene-panel'));
+    const dockButtons = Array.from(document.querySelectorAll('.dock-btn'));
+    const progressFill = document.getElementById('progress-fill');
+    const readScrim = document.getElementById('read-scrim');
+    const mobileLabel = document.getElementById('mobile-label');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const btnSound = document.getElementById('btn-sound');
+    const releaseFill = document.getElementById('release-fill');
+    const releasePct = document.getElementById('release-pct');
+    let activeSceneIndex = -1;
+
+    function updateSceneUI(progress) {
+      progressFill.style.transform = `scaleX(${progress.toFixed(4)})`;
+
+      const releaseT = smoothstep(0.50, 0.78, progress);
+      releaseFill.style.transform = `scaleX(${releaseT.toFixed(3)})`;
+      releasePct.textContent = `${Math.round(releaseT * 100)}%`;
+
+      let idx = 0;
+      if (progress < 0.14) idx = 0;
+      else if (progress < 0.33) idx = 1;
+      else if (progress < 0.52) idx = 2;
+      else if (progress < 0.73) idx = 3;
+      else if (progress < 0.90) idx = 4;
+      else idx = 5;
+
+      if (idx !== activeSceneIndex) {
+        activeSceneIndex = idx;
+        panels.forEach((p, i) => p.classList.toggle('is-active', i === idx));
+        dockButtons.forEach((b, i) => {
+          const active = i === idx;
+          b.classList.toggle('is-active', active);
+          if (active) b.setAttribute('aria-current', 'step');
+          else b.removeAttribute('aria-current');
+        });
+        const align = panels[idx].dataset.scrim || 'bottom';
+        readScrim.dataset.align = align;
+        mobileLabel.textContent = `${String(idx + 1).padStart(2, '0')} / 06 · ${CONFIG.chapters[idx].short}`;
+        btnPrev.disabled = idx === 0;
+        btnNext.disabled = idx === CONFIG.chapters.length - 1;
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const target = e.target.closest('[data-jump-scene]');
+      if (target) {
+        e.preventDefault();
+        jumpToScene(Number(target.dataset.jumpScene));
+      }
+    });
+
+    document.getElementById('brand-home').addEventListener('click', (e) => {
+      e.preventDefault();
+      jumpToScene(0);
+    });
+
+    document.getElementById('btn-replay').addEventListener('click', () => jumpToScene(0));
+    btnPrev.addEventListener('click', () => jumpToScene(Math.max(0, activeSceneIndex - 1)));
+    btnNext.addEventListener('click', () => jumpToScene(Math.min(5, activeSceneIndex + 1)));
+
+    function toggleSoundUI() {
+      const on = AmbientAudio.toggle();
+      btnSound.setAttribute('aria-pressed', String(on));
+      btnSound.textContent = on ? 'Suara: Nyala' : 'Suara: Mati';
+    }
+    btnSound.addEventListener('click', toggleSoundUI);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'm' || e.key === 'M') {
+        toggleSoundUI();
+      } else if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        if (activeSceneIndex < 5) {
+          e.preventDefault();
+          jumpToScene(activeSceneIndex + 1);
+        }
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        if (activeSceneIndex > 0) {
+          e.preventDefault();
+          jumpToScene(activeSceneIndex - 1);
+        }
+      }
+    });
+
+    document.getElementById('copy-email-btn').addEventListener('click', async () => {
+      const status = document.getElementById('copy-status');
+      try {
+        await navigator.clipboard.writeText(CONFIG.contact.email);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = CONFIG.contact.email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      status.textContent = 'Tersalin';
+      setTimeout(() => { status.textContent = 'Salin'; }, 2200);
+    });
+
+    /* =====================================================================
+       5. DUNIA 3D THREE.JS (r128) — LOW-POLY SENJA, KIOS KOPI & BALON MERAH
+       ===================================================================== */
+    const canvas = document.getElementById('gl-canvas');
+    const isMobile = window.matchMedia('(max-width: 820px)').matches;
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: !isMobile, powerPreference: 'high-performance' });
+    } catch (err) {
+      document.body.classList.add('no-webgl');
+      console.warn('WebGL tidak tersedia, memakai latar gradasi cadangan.', err);
+    }
+
+    if (renderer) {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = !isMobile;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+
+      const scene = new THREE.Scene();
+      const fogDuskColor = new THREE.Color(CONFIG.colors.fogDusk);
+      const fogDawnColor = new THREE.Color(CONFIG.colors.fogDawn);
+      scene.background = new THREE.Color(CONFIG.colors.background);
+      scene.fog = new THREE.FogExp2(fogDuskColor.getHex(), 0.042);
+
+      let baseFov = isMobile ? 54 : 45;
+      const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 160);
+
+      // ---------- TEKSTUR PROSEDURAL RINGAN (CanvasTexture, tanpa file luar) ----------
+      function makeGlowTexture(innerHex, outerHex) {
+        const cvs = document.createElement('canvas');
+        cvs.width = 128;
+        cvs.height = 128;
+        const ctx = cvs.getContext('2d');
+        const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+        grad.addColorStop(0, innerHex);
+        grad.addColorStop(0.35, outerHex);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeContactShadowTexture() {
+        const cvs = document.createElement('canvas');
+        cvs.width = 64;
+        cvs.height = 64;
+        const ctx = cvs.getContext('2d');
+        const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+        grad.addColorStop(0, 'rgba(2,4,8,0.62)');
+        grad.addColorStop(0.55, 'rgba(2,4,8,0.22)');
+        grad.addColorStop(1, 'rgba(2,4,8,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(cvs);
+      }
+
+      function makeCobbleTexture() {
+        const cvs = document.createElement('canvas');
+        cvs.width = 256;
+        cvs.height = 256;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#20242f';
+        ctx.fillRect(0, 0, 256, 256);
+        for (let row = 0; row < 8; row++) {
+          const y = row * 32;
+          const offset = (row % 2) * 18;
+          for (let col = -1; col < 6; col++) {
+            const x = col * 52 + offset;
+            const shade = 36 + Math.floor(Math.random() * 20);
+            ctx.fillStyle = `rgb(${shade}, ${shade + 4}, ${shade + 12})`;
+            ctx.fillRect(x + 3, y + 3, 46, 26);
+          }
+        }
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(1.2, 8);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        return tex;
+      }
+
+      const warmGlowTex = makeGlowTexture('rgba(255,228,176,0.95)', 'rgba(242,185,108,0.28)');
+      const redGlowTex = makeGlowTexture('rgba(255,112,98,0.85)', 'rgba(227,52,43,0.25)');
+      const shadowTex = makeContactShadowTexture();
+      const cobbleTex = makeCobbleTexture();
+
+      function addContactShadow(x, z, sx, sz, opacity) {
+        const m = new THREE.Mesh(
+          new THREE.PlaneGeometry(sx, sz),
+          new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: opacity || 0.65, depthWrite: false })
+        );
+        m.rotation.x = -Math.PI / 2;
+        m.position.set(x, 0.022, z);
+        scene.add(m);
+      }
+
+      // ---------- JALUR KAMERA CatmullRomCurve3 ----------
+      const camCurve = new THREE.CatmullRomCurve3(
+        CONFIG.cameraPoints.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+        false,
+        'catmullrom',
+        0.45
+      );
+      const lookCurve = new THREE.CatmullRomCurve3(
+        CONFIG.lookPoints.map((p) => new THREE.Vector3(p[0], p[1], p[2])),
+        false,
+        'catmullrom',
+        0.45
+      );
+
+      // ---------- LANGIT SENJA -> FAJAR TENANG (ShaderMaterial) ----------
+      const skyUniforms = {
+        uTopA: { value: new THREE.Color(CONFIG.colors.skyTopDusk) },
+        uMidA: { value: new THREE.Color(CONFIG.colors.skyMidDusk) },
+        uHorA: { value: new THREE.Color(CONFIG.colors.skyHorizonDusk) },
+        uTopB: { value: new THREE.Color(CONFIG.colors.skyTopDawn) },
+        uMidB: { value: new THREE.Color(CONFIG.colors.skyMidDawn) },
+        uHorB: { value: new THREE.Color(CONFIG.colors.skyHorizonDawn) },
+        uBlend: { value: 0.0 },
+      };
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        uniforms: skyUniforms,
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTopA, uMidA, uHorA;
+          uniform vec3 uTopB, uMidB, uHorB;
+          uniform float uBlend;
+          varying vec3 vWorldPos;
+          void main() {
+            vec3 d = normalize(vWorldPos);
+            float h = d.y;
+            float horizonBand = smoothstep(-0.08, 0.16, h);
+            float midBand = smoothstep(0.08, 0.56, h);
+            vec3 topCol = mix(uTopA, uTopB, uBlend);
+            vec3 midCol = mix(uMidA, uMidB, uBlend);
+            vec3 horCol = mix(uHorA, uHorB, uBlend);
+            vec3 col = mix(horCol, midCol, horizonBand);
+            col = mix(col, topCol, midBand);
+            // Pendar matahari terbenam lembut di belakang pegunungan
+            float sunDir = max(0.0, dot(normalize(vec2(d.x, d.z)), normalize(vec2(-0.22, -0.97))));
+            float glow = pow(sunDir, 5.0) * smoothstep(0.32, -0.02, abs(h - 0.04));
+            col += horCol * glow * (0.38 + uBlend * 0.25);
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+      scene.add(new THREE.Mesh(new THREE.SphereGeometry(85, 24, 16), skyMat));
+
+      // Bintang samar yang muncul perlahan saat hujan mereda
+      const starCount = isMobile ? 90 : 180;
+      const starPos = new Float32Array(starCount * 3);
+      for (let i = 0; i < starCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = Math.random() * Math.PI * 0.42;
+        const r = 68;
+        starPos[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+        starPos[i * 3 + 1] = Math.cos(phi) * r + 4;
+        starPos[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
+      }
+      const starGeo = new THREE.BufferGeometry();
+      starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+      const starMat = new THREE.PointsMaterial({ color: '#f3efe6', size: 0.22, transparent: true, opacity: 0.08, depthWrite: false });
+      scene.add(new THREE.Points(starGeo, starMat));
+
+      // Bulan sabit asli berbasis CanvasTexture transparan (tanpa potongan warna langit palsu)
+      const moonTex = (() => {
+        const mc = document.createElement('canvas');
+        mc.width = 128;
+        mc.height = 128;
+        const mctx = mc.getContext('2d');
+        mctx.fillStyle = '#f8ecd7';
+        mctx.beginPath();
+        mctx.arc(64, 64, 46, 0, Math.PI * 2);
+        mctx.fill();
+        mctx.globalCompositeOperation = 'destination-out';
+        mctx.beginPath();
+        mctx.arc(82, 54, 42, 0, Math.PI * 2);
+        mctx.fill();
+        const t = new THREE.CanvasTexture(mc);
+        t.encoding = THREE.sRGBEncoding;
+        return t;
+      })();
+      const moon = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: moonTex, transparent: true, opacity: 0.94, depthWrite: false, fog: false })
+      );
+      moon.scale.set(3.6, 3.6, 1);
+      moon.position.set(-14, 16, -46);
+      scene.add(moon);
+      const moonHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: warmGlowTex, color: '#e8d7bc', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+      );
+      moonHalo.scale.set(9, 9, 1);
+      moonHalo.position.set(-14, 16, -46.2);
+      scene.add(moonHalo);
+
+      // ---------- SILUET PEGUNUNGAN DI KEJAUHAN (sentuhan Foto Gunung) ----------
+      const ridgeShape = new THREE.Shape();
+      ridgeShape.moveTo(-62, 0);
+      const peaks = [
+        [-48, 5.2], [-34, 3.0], [-22, 8.8], [-10, 4.6], [2, 7.2],
+        [14, 4.2], [27, 9.6], [40, 5.4], [52, 3.8], [62, 0],
+      ];
+      peaks.forEach(([px, py]) => ridgeShape.lineTo(px, py));
+      ridgeShape.lineTo(-62, 0);
+      const ridgeMesh = new THREE.Mesh(
+        new THREE.ShapeGeometry(ridgeShape),
+        new THREE.MeshBasicMaterial({ color: CONFIG.colors.ridge, fog: true })
+      );
+      ridgeMesh.position.set(0, -0.3, -38);
+      scene.add(ridgeMesh);
+
+      // ---------- PENCAHAYAAN UTAMA ----------
+      const hemi = new THREE.HemisphereLight('#6277a0', '#1c1518', 0.65);
+      scene.add(hemi);
+
+      const duskDir = new THREE.DirectionalLight('#e39566', 0.78);
+      duskDir.position.set(-16, 13, -24);
+      scene.add(duskDir);
+
+      // ---------- TANAH, JALAN BATU BASAH & GENANGAN ----------
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(68, 48),
+        new THREE.MeshStandardMaterial({ color: CONFIG.colors.ground, roughness: 0.84, metalness: 0.12 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.receiveShadow = true;
+      scene.add(ground);
+
+      const pathMat = new THREE.MeshStandardMaterial({
+        map: cobbleTex,
+        color: '#b8becc',
+        roughness: 0.42,
+        metalness: 0.24,
+        polygonOffset: true,
+        polygonOffsetFactor: -1,
+      });
+      const path = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 30), pathMat);
+      path.rotation.x = -Math.PI / 2;
+      path.position.set(1.5, 0.015, -5.0);
+      path.rotation.z = -0.14;
+      path.receiveShadow = true;
+      scene.add(path);
+
+      const puddleMat = new THREE.MeshStandardMaterial({
+        color: CONFIG.colors.puddle,
+        roughness: 0.08,
+        metalness: 0.82,
+        transparent: true,
+        opacity: 0.72,
+      });
+      const puddleConfigs = [
+        [-1.9, 1.8, 1.65, 1.05],
+        [0.95, -1.9, 1.25, 0.88],
+        [-0.35, 3.85, 0.95, 0.68],
+        [2.45, -5.4, 1.45, 0.92],
+      ];
+      puddleConfigs.forEach(([x, z, sx, sz]) => {
+        const p = new THREE.Mesh(new THREE.CircleGeometry(1, 20), puddleMat);
+        p.rotation.x = -Math.PI / 2;
+        p.scale.set(sx, sz, 1);
+        p.position.set(x, 0.02, z);
+        scene.add(p);
+      });
+
+      const ripples = [];
+      const rippleGeo = new THREE.RingGeometry(0.16, 0.19, 24);
+      for (let i = 0; i < 8; i++) {
+        const m = new THREE.MeshBasicMaterial({
+          color: '#bfd2e8',
+          transparent: true,
+          opacity: 0,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const r = new THREE.Mesh(rippleGeo, m);
+        r.rotation.x = -Math.PI / 2;
+        const pc = puddleConfigs[i % puddleConfigs.length];
+        r.position.set(pc[0] + (Math.random() - 0.5) * 0.85, 0.026, pc[1] + (Math.random() - 0.5) * 0.65);
+        scene.add(r);
+        ripples.push({ mesh: r, phase: Math.random() * 2.4, speed: 0.7 + Math.random() * 0.5 });
+      }
+
+      // ---------- MATERIAL BERSAMA ----------
+      const woodMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.wood, roughness: 0.56, metalness: 0.08 });
+      const woodDarkMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.woodDark, roughness: 0.82, metalness: 0.06 });
+      const ironMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.iron, roughness: 0.42, metalness: 0.72 });
+
+      // ---------- BANGKU TAMAN, TOPENG & BUNGA KERTAS ----------
+      const bench = new THREE.Group();
+      [-0.18, 0.0, 0.18].forEach((sz) => {
+        const slat = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.065, 0.14), woodMat);
+        slat.position.set(0, 0.48, sz);
+        slat.castShadow = true;
+        slat.receiveShadow = true;
+        bench.add(slat);
+      });
+      [0.72, 0.92].forEach((sy) => {
+        const bSlat = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.14, 0.06), woodMat);
+        bSlat.position.set(0, sy, -0.27);
+        bSlat.rotation.x = -0.14;
+        bSlat.castShadow = true;
+        bench.add(bSlat);
+      });
+      [-1.06, 1.06].forEach((lx) => {
+        const fLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.48, 0.08), ironMat);
+        fLeg.position.set(lx, 0.24, 0.22);
+        bench.add(fLeg);
+        const bLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.96, 0.08), ironMat);
+        bLeg.position.set(lx, 0.48, -0.25);
+        bench.add(bLeg);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.56), ironMat);
+        arm.position.set(lx, 0.68, 0.0);
+        bench.add(arm);
+      });
+      bench.position.set(-0.35, 0, -0.25);
+      bench.rotation.y = 0.22;
+      scene.add(bench);
+      addContactShadow(-0.35, -0.25, 3.1, 1.3, 0.7);
+
+      // Topeng senyum putih & bunga kertas di bangku
+      const maskGroup = new THREE.Group();
+      const maskMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI, 0, Math.PI * 0.72),
+        new THREE.MeshStandardMaterial({ color: '#ede7dc', roughness: 0.34, side: THREE.DoubleSide })
+      );
+      maskMesh.rotation.set(-0.4, 0.4, 0.2);
+      maskGroup.add(maskMesh);
+      const maskSmile = new THREE.Mesh(
+        new THREE.TorusGeometry(0.06, 0.009, 6, 12, Math.PI),
+        new THREE.MeshBasicMaterial({ color: CONFIG.colors.balloon })
+      );
+      maskSmile.position.set(0.02, 0.01, 0.12);
+      maskSmile.rotation.z = Math.PI;
+      maskGroup.add(maskSmile);
+      maskGroup.position.set(0.72, 0.54, 0.04);
+      maskGroup.rotation.y = -0.5;
+      bench.add(maskGroup);
+
+      const flower = new THREE.Group();
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.008, 0.01, 0.3, 6),
+        new THREE.MeshStandardMaterial({ color: '#2b4738', roughness: 0.8 })
+      );
+      stem.rotation.z = 1.38;
+      flower.add(stem);
+      const petal = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.056, 0),
+        new THREE.MeshStandardMaterial({ color: '#e2d7c7', roughness: 0.62 })
+      );
+      petal.position.set(0.14, 0.02, 0);
+      flower.add(petal);
+      flower.position.set(0.46, 0.54, 0.1);
+      flower.rotation.y = 0.6;
+      bench.add(flower);
+
+      // ---------- KIOS KOPI MINI HANGAT (sentuhan D' Alay Café) ----------
+      const kiosk = new THREE.Group();
+      const kBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 1.55), woodDarkMat);
+      kBase.position.y = 0.525;
+      kBase.castShadow = true;
+      kBase.receiveShadow = true;
+      kiosk.add(kBase);
+
+      const kCounter = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.08, 1.72), woodMat);
+      kCounter.position.y = 1.08;
+      kiosk.add(kCounter);
+
+      [[-1.18, -0.68], [1.18, -0.68], [-1.18, 0.68], [1.18, 0.68]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.25, 0.09), woodMat);
+        post.position.set(px, 1.72, pz);
+        kiosk.add(post);
+      });
+
+      const kRoof = new THREE.Mesh(
+        new THREE.ConeGeometry(2.35, 0.85, 4),
+        new THREE.MeshStandardMaterial({ color: '#4c2623', roughness: 0.78 })
+      );
+      kRoof.position.y = 2.75;
+      kRoof.rotation.y = Math.PI / 4;
+      kiosk.add(kRoof);
+
+      // Jendela hangat dalam kios
+      const kWindow = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.1, 0.95),
+        new THREE.MeshBasicMaterial({ color: '#f3be72' })
+      );
+      kWindow.position.set(0, 1.62, -0.6);
+      kiosk.add(kWindow);
+
+      // Cangkir kecil di meja kios
+      const cup = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.045, 0.11, 10),
+        new THREE.MeshStandardMaterial({ color: '#efeae1', roughness: 0.35 })
+      );
+      cup.position.set(0.35, 1.17, 0.52);
+      kiosk.add(cup);
+
+      const kioskLight = new THREE.PointLight('#f3be72', 2.2, 10, 1.8);
+      kioskLight.position.set(0, 1.75, 0.8);
+      kiosk.add(kioskLight);
+
+      const kioskHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: warmGlowTex, color: '#f2b96c', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      kioskHalo.scale.set(4.6, 3.2, 1);
+      kioskHalo.position.set(0, 1.65, 0.5);
+      kiosk.add(kioskHalo);
+
+      kiosk.position.set(-7.6, 0, -10.8);
+      kiosk.rotation.y = 0.52;
+      scene.add(kiosk);
+      addContactShadow(-7.6, -10.8, 3.8, 2.5, 0.6);
+
+      // ---------- LAMPU JALAN TUNGSTEN + HALO SPRITE ----------
+      function buildLamp(x, z, intensity) {
+        const g = new THREE.Group();
+        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.24, 8), ironMat);
+        foot.position.y = 0.12;
+        g.add(foot);
+
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.068, 4.05, 8), ironMat);
+        pole.position.y = 2.15;
+        pole.castShadow = true;
+        g.add(pole);
+
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.18, 8), ironMat);
+        cap.position.y = 4.3;
+        g.add(cap);
+
+        const bulb = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.14, 1),
+          new THREE.MeshBasicMaterial({ color: CONFIG.colors.lampCore })
+        );
+        bulb.position.y = 4.12;
+        g.add(bulb);
+
+        const halo = new THREE.Sprite(
+          new THREE.SpriteMaterial({ map: warmGlowTex, color: CONFIG.colors.lampWarm, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false })
+        );
+        halo.scale.set(2.4, 2.4, 1);
+        halo.position.y = 4.12;
+        g.add(halo);
+
+        const light = new THREE.PointLight(CONFIG.colors.lampWarm, intensity, 15, 1.75);
+        light.position.set(0, 3.96, 0);
+        if (!isMobile && intensity > 2.3) {
+          light.castShadow = true;
+          light.shadow.mapSize.set(512, 512);
+        }
+        g.add(light);
+
+        const cone = new THREE.Mesh(
+          new THREE.ConeGeometry(1.85, 4.1, 16, 1, true),
+          new THREE.MeshBasicMaterial({ color: CONFIG.colors.lampWarm, transparent: true, opacity: 0.042, side: THREE.DoubleSide, depthWrite: false })
+        );
+        cone.position.y = 2.08;
+        g.add(cone);
+
+        g.position.set(x, 0, z);
+        scene.add(g);
+        addContactShadow(x, z, 0.9, 0.9, 0.55);
+        return { light, halo, baseIntensity: intensity };
+      }
+
+      const mainLamp = buildLamp(-2.15, -1.15, 3.2);
+      const bridgeLamp = buildLamp(4.8, -10.8, 2.8);
+      const backLamp = buildLamp(-4.2, -12.0, 1.5);
+
+      // Lampu aksen lembut yang berubah warna saat user menyorot karya di Bab 03
+      const accentLightTarget = new THREE.Color(CONFIG.colors.lampWarm);
+      const accentLight = new THREE.PointLight(CONFIG.colors.lampWarm, 1.2, 16, 1.5);
+      accentLight.position.set(2.4, 3.2, -9.2);
+      scene.add(accentLight);
+      onWorkAccentChange = (hex) => {
+        accentLightTarget.set(hex);
+      };
+
+      // ---------- JEMBATAN KAYU & DUA SILUET BERPAYUNG ----------
+      const bridge = new THREE.Group();
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.2, 2.35), woodMat);
+      deck.position.y = 0.38;
+      deck.receiveShadow = true;
+      bridge.add(deck);
+      [-1.1, 1.1].forEach((rz) => {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.08, 0.08), woodMat);
+        rail.position.set(0, 1.06, rz);
+        bridge.add(rail);
+        [-2.7, -1.35, 0, 1.35, 2.7].forEach((px) => {
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 0.1), woodMat);
+          post.position.set(px, 0.72, rz);
+          bridge.add(post);
+        });
+      });
+      bridge.position.set(2.9, 0, -10.6);
+      bridge.rotation.y = 0.18;
+      scene.add(bridge);
+
+      function buildSilhouette(coatColor, heightScale) {
+        const person = new THREE.Group();
+        const mat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.7 });
+        const legL = new THREE.Group();
+        const legLM = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.14), mat);
+        legLM.position.y = -0.32;
+        legL.add(legLM);
+        legL.position.set(-0.1, 0.65, 0);
+        person.add(legL);
+
+        const legR = new THREE.Group();
+        const legRM = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.14), mat);
+        legRM.position.y = -0.32;
+        legR.add(legRM);
+        legR.position.set(0.1, 0.65, 0);
+        person.add(legR);
+
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.72, 7), mat);
+        torso.position.y = 1.0;
+        person.add(torso);
+
+        const head = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.16, 1),
+          new THREE.MeshStandardMaterial({ color: '#2a2f3d', roughness: 0.6 })
+        );
+        head.position.y = 1.54;
+        person.add(head);
+
+        person.scale.setScalar(heightScale);
+        return { group: person, legL, legR };
+      }
+
+      const couple = new THREE.Group();
+      const silA = buildSilhouette('#1f2636', 1.0);
+      silA.group.position.set(-0.24, 0, 0);
+      couple.add(silA.group);
+      const silB = buildSilhouette('#382f42', 0.92);
+      silB.group.position.set(0.24, 0, 0.05);
+      couple.add(silB.group);
+
+      const umbrella = new THREE.Mesh(
+        new THREE.ConeGeometry(0.96, 0.36, 10, 1, true),
+        new THREE.MeshStandardMaterial({ color: '#eac080', roughness: 0.38, side: THREE.DoubleSide })
+      );
+      umbrella.position.set(0, 1.98, 0);
+      couple.add(umbrella);
+      const uStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 6), ironMat);
+      uStem.position.set(0, 1.54, 0);
+      couple.add(uStem);
+      const coupleLight = new THREE.PointLight('#f5cb88', 1.65, 6, 2);
+      coupleLight.position.set(0, 1.75, 0.1);
+      couple.add(coupleLight);
+
+      couple.position.set(1.6, 0.48, -10.4);
+      couple.rotation.y = Math.PI * 0.46;
+      scene.add(couple);
+
+      // ---------- POHON LOW-POLY (dengan variasi skala & bayangan dasar) ----------
+      const treeMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.treeFoliage, roughness: 0.92 });
+      const trunkMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.woodDark, roughness: 0.95 });
+      const treeSpots = [
+        [-6.6, -5.2, 1.12], [-9.2, -1.0, 0.94], [7.0, -4.0, 1.18], [8.8, -12.6, 1.32],
+        [-3.4, -17.0, 1.24], [1.6, -19.6, 1.42], [6.4, -18.8, 1.12], [-8.8, -19.4, 1.35],
+        [11.4, -8.8, 1.08], [-12.4, -7.8, 1.22], [10.4, -1.8, 0.88], [-11.5, -15.5, 1.28],
+      ];
+      treeSpots.forEach(([x, z, s], i) => {
+        const t = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.21, 1.55, 6), trunkMat);
+        trunk.position.y = 0.775;
+        t.add(trunk);
+        const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.12, 2.35, 6), treeMat);
+        f1.position.y = 2.45;
+        f1.rotation.y = i * 0.5;
+        t.add(f1);
+        const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.84, 1.95, 6), treeMat);
+        f2.position.y = 3.55;
+        f2.rotation.y = i * 0.8 + 0.4;
+        t.add(f2);
+        t.position.set(x, 0, z);
+        t.scale.setScalar(s);
+        scene.add(t);
+        addContactShadow(x, z, 2.1 * s, 2.1 * s, 0.45);
+      });
+
+      // ---------- FIGUR BADUT LOW-POLY (metafora visual latar) ----------
+      const clown = new THREE.Group();
+      const suitMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.clownSuit, roughness: 0.72 });
+      const accentMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.clownAccent, roughness: 0.6 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: '#ddd8ce', roughness: 0.56 });
+      const redMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.balloon, roughness: 0.3 });
+
+      const cLegL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), suitMat);
+      cLegL.position.set(-0.12, 0.33, 0);
+      cLegL.castShadow = true;
+      clown.add(cLegL);
+
+      const cLegR = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), suitMat);
+      cLegR.position.set(0.12, 0.33, 0);
+      cLegR.castShadow = true;
+      clown.add(cLegR);
+
+      [-0.12, 0.12].forEach((sx) => {
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.12, 0.38), redMat);
+        shoe.position.set(sx, 0.06, 0.1);
+        clown.add(shoe);
+      });
+
+      const torsoPivot = new THREE.Group();
+      torsoPivot.position.set(0, 0.66, 0);
+      const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.31, 0.82, 8), suitMat);
+      cBody.position.y = 0.4;
+      cBody.castShadow = true;
+      torsoPivot.add(cBody);
+
+      [0.54, 0.34].forEach((by) => {
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), redMat);
+        btn.position.set(0, by, 0.25);
+        torsoPivot.add(btn);
+      });
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.068, 6, 12), accentMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.y = 0.78;
+      torsoPivot.add(collar);
+
+      const headPivot = new THREE.Group();
+      headPivot.position.set(0, 0.84, 0);
+      const cHead = new THREE.Mesh(new THREE.IcosahedronGeometry(0.21, 1), skinMat);
+      cHead.position.y = 0.2;
+      cHead.castShadow = true;
+      headPivot.add(cHead);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), redMat);
+      nose.position.set(0, 0.19, 0.2);
+      headPivot.add(nose);
+
+      // Topi kerucut (diletakkan di bangku pada Bab 06)
+      const hatOnHead = new THREE.Group();
+      const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 7), redMat);
+      hatCone.position.y = 0.21;
+      hatOnHead.add(hatCone);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), accentMat);
+      pom.position.y = 0.43;
+      hatOnHead.add(pom);
+      hatOnHead.position.set(0.04, 0.34, -0.02);
+      hatOnHead.rotation.z = -0.18;
+      headPivot.add(hatOnHead);
+      torsoPivot.add(headPivot);
+
+      const hatOnBench = hatOnHead.clone();
+      hatOnBench.position.set(-0.88, 0.56, 0.04);
+      hatOnBench.rotation.set(0.25, 0.3, -1.25);
+      hatOnBench.visible = false;
+      bench.add(hatOnBench);
+
+      const armR = new THREE.Group();
+      armR.position.set(0.28, 0.72, 0);
+      const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.54, 0.13), suitMat);
+      armRMesh.position.y = -0.23;
+      armR.add(armRMesh);
+      const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 6, 10), accentMat);
+      cuffR.rotation.x = Math.PI / 2;
+      cuffR.position.y = -0.49;
+      armR.add(cuffR);
+      torsoPivot.add(armR);
+
+      const armL = new THREE.Group();
+      armL.position.set(-0.28, 0.72, 0);
+      const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.54, 0.13), suitMat);
+      armLMesh.position.y = -0.23;
+      armL.add(armLMesh);
+      const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 6, 10), accentMat);
+      cuffL.rotation.x = Math.PI / 2;
+      cuffL.position.y = -0.49;
+      armL.add(cuffL);
+      const handL = new THREE.Object3D();
+      handL.position.set(0, -0.52, 0.05);
+      armL.add(handL);
+      torsoPivot.add(armL);
+
+      clown.add(torsoPivot);
+      clown.position.set(-0.55, 0, 0.15);
+      clown.rotation.y = 0.25;
+      scene.add(clown);
+      addContactShadow(-0.55, 0.15, 1.3, 1.1, 0.72);
+
+      // ---------- BALON MERAH & TALI 16-SEGMEN DINAMIS ----------
+      const balloonGroup = new THREE.Group();
+      const balloonMat = new THREE.MeshStandardMaterial({
+        color: CONFIG.colors.balloon,
+        emissive: CONFIG.colors.balloonGlow,
+        emissiveIntensity: 0.48,
+        roughness: 0.22,
+        metalness: 0.14,
+      });
+      const balloonBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 16), balloonMat);
+      balloonBody.scale.set(0.94, 1.16, 0.94);
+      balloonGroup.add(balloonBody);
+      const knot = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.085, 6), balloonMat);
+      knot.position.y = -0.34;
+      balloonGroup.add(knot);
+
+      const balloonHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({ map: redGlowTex, color: CONFIG.colors.balloon, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      balloonHalo.scale.set(1.9, 1.9, 1);
+      balloonGroup.add(balloonHalo);
+
+      const balloonGlow = new THREE.PointLight(CONFIG.colors.balloon, 1.5, 7, 2);
+      balloonGlow.position.set(0, -0.05, 0.18);
+      balloonGroup.add(balloonGlow);
+      scene.add(balloonGroup);
+
+      const SEGMENTS = 16;
+      const stringPositions = new Float32Array((SEGMENTS + 1) * 3);
+      const stringGeo = new THREE.BufferGeometry();
+      stringGeo.setAttribute('position', new THREE.BufferAttribute(stringPositions, 3));
+      const stringMat = new THREE.LineBasicMaterial({ color: '#e6e0d6', transparent: true, opacity: 0.78 });
+      scene.add(new THREE.Line(stringGeo, stringMat));
+
+      // ---------- HUJAN GERIMIS (LineSegments) ----------
+      const rainCount = isMobile ? 250 : 480;
+      const rainPositions = new Float32Array(rainCount * 6);
+      const rainSeeds = [];
+      for (let i = 0; i < rainCount; i++) {
+        rainSeeds.push({
+          x: (Math.random() - 0.5) * 36,
+          y: Math.random() * 16,
+          z: (Math.random() - 0.5) * 36 - 4,
+          speed: 9.8 + Math.random() * 4.5,
+          len: 0.44 + Math.random() * 0.28,
+        });
+      }
+      const rainGeo = new THREE.BufferGeometry();
+      rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPositions, 3));
+      const rainMat = new THREE.LineBasicMaterial({
+        color: CONFIG.colors.rain,
+        transparent: true,
+        opacity: reducedMotion ? 0 : 0.34,
+        depthWrite: false,
+      });
+      scene.add(new THREE.LineSegments(rainGeo, rainMat));
+
+      // ---------- KUNANG-KUNANG / PARTIKEL HANGAT ----------
+      const sparkCount = isMobile ? 42 : 84;
+      const sparkPos = new Float32Array(sparkCount * 3);
+      const sparkMeta = [];
+      for (let i = 0; i < sparkCount; i++) {
+        const sx = (Math.random() - 0.5) * 26;
+        const sy = 0.6 + Math.random() * 5.6;
+        const sz = (Math.random() - 0.5) * 24 - 6;
+        sparkPos[i * 3] = sx;
+        sparkPos[i * 3 + 1] = sy;
+        sparkPos[i * 3 + 2] = sz;
+        sparkMeta.push({ x: sx, y: sy, z: sz, phase: Math.random() * Math.PI * 2, spd: 0.28 + Math.random() * 0.36 });
+      }
+      const sparkGeo = new THREE.BufferGeometry();
+      sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
+      const sparkMat = new THREE.PointsMaterial({
+        map: warmGlowTex,
+        color: CONFIG.colors.firefly,
+        size: 0.28,
+        transparent: true,
+        opacity: 0.26,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      });
+      scene.add(new THREE.Points(sparkGeo, sparkMat));
+
+      // ---------- PARALLAX KURSOR HALUS (DESKTOP) ----------
+      let pointerX = 0;
+      let pointerY = 0;
+      let smoothPtrX = 0;
+      let smoothPtrY = 0;
+      if (!isMobile && !reducedMotion) {
+        window.addEventListener('pointermove', (e) => {
+          pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+          pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+        }, { passive: true });
+      }
+
+      // ---------- LOOP ANIMASI (ZERO GC) ----------
+      const clock = new THREE.Clock();
+      const handWorld = new THREE.Vector3();
+      const targetPos = new THREE.Vector3();
+      const targetLook = new THREE.Vector3();
+      const currentPos = new THREE.Vector3().copy(camCurve.getPointAt(0));
+      const currentLook = new THREE.Vector3().copy(lookCurve.getPointAt(0));
+      const _fogColor = new THREE.Color();
+      let smoothedProgress = getScrollProgress();
+      let lastFov = baseFov;
+
+      camera.position.copy(currentPos);
+      camera.lookAt(currentLook);
+      updateSceneUI(smoothedProgress);
+
+      function renderFrame() {
+        const dt = Math.min(0.05, clock.getDelta());
+        const t = clock.elapsedTime;
+        const rawProgress = getScrollProgress();
+        const damp = reducedMotion ? 1.0 : (1 - Math.exp(-5.0 * dt));
+
+        smoothedProgress = clamp01(smoothedProgress + (rawProgress - smoothedProgress) * damp);
+        updateSceneUI(smoothedProgress);
+
+        smoothPtrX += (pointerX - smoothPtrX) * damp * 0.7;
+        smoothPtrY += (pointerY - smoothPtrY) * damp * 0.7;
+
+        camCurve.getPointAt(smoothedProgress, targetPos);
+        lookCurve.getPointAt(smoothedProgress, targetLook);
+
+        if (!reducedMotion) {
+          targetPos.y += Math.sin(t * 0.52) * 0.04;
+          targetPos.x += Math.cos(t * 0.34) * 0.03 + smoothPtrX * 0.28;
+          targetPos.y -= smoothPtrY * 0.14;
+          targetLook.x += smoothPtrX * 0.22;
+          targetLook.y -= smoothPtrY * 0.12;
+        }
+
+        currentPos.lerp(targetPos, damp);
+        currentLook.lerp(targetLook, damp);
+        camera.position.copy(currentPos);
+        camera.lookAt(currentLook);
+
+        // FOV sedikit melebar pada pergerakan dramatis (Bab 03 -> 05)
+        const velocity = Math.min(1, Math.abs(rawProgress - smoothedProgress) * 14);
+        const desiredFov = baseFov + (reducedMotion ? 0 : velocity * 4.0);
+        if (Math.abs(desiredFov - lastFov) > 0.02) {
+          lastFov += (desiredFov - lastFov) * damp;
+          camera.fov = lastFov;
+          camera.updateProjectionMatrix();
+        }
+
+        // Transisi langit, kabut & bintang dari gerimis senja ke fajar tenang
+        const calm = smoothstep(0.62, 0.94, smoothedProgress);
+        skyUniforms.uBlend.value = calm;
+        _fogColor.copy(fogDuskColor).lerp(fogDawnColor, calm);
+        scene.fog.color.copy(_fogColor);
+        scene.fog.density = 0.043 - calm * 0.019;
+        hemi.intensity = 0.65 + calm * 0.25;
+        starMat.opacity = 0.06 + calm * 0.65;
+        AmbientAudio.updateRainMix(calm);
+
+        // Warna sorotan karya di Bab 03
+        accentLight.color.lerp(accentLightTarget, damp * 0.9);
+        const workFocus = smoothstep(0.30, 0.42, smoothedProgress) * (1 - smoothstep(0.54, 0.66, smoothedProgress));
+        accentLight.intensity = 0.6 + workFocus * 1.9;
+
+        // Kedipan lembut lampu jalan
+        if (!reducedMotion) {
+          mainLamp.light.intensity = mainLamp.baseIntensity + Math.sin(t * 2.0) * 0.1;
+          bridgeLamp.light.intensity = bridgeLamp.baseIntensity + Math.cos(t * 1.7) * 0.08;
+          backLamp.light.intensity = backLamp.baseIntensity + Math.sin(t * 1.4 + 1) * 0.06;
+        }
+
+        // Napas halus & gerak kepala figur latar
+        if (!reducedMotion) {
+          torsoPivot.rotation.z = Math.sin(t * 1.1) * 0.014;
+          torsoPivot.position.y = 0.66 + Math.sin(t * 1.6) * 0.008;
+        }
+        const lookDown = smoothstep(0.12, 0.26, smoothedProgress) * (1 - smoothstep(0.44, 0.56, smoothedProgress));
+        const lookUp = smoothstep(0.52, 0.72, smoothedProgress) * (1 - smoothstep(0.84, 0.96, smoothedProgress));
+        headPivot.rotation.x = lookDown * 0.24 - lookUp * 0.36;
+
+        // Topi dilepas & diletakkan di bangku pada Bab 06
+        const hatOff = smoothedProgress > 0.87;
+        hatOnHead.visible = !hatOff;
+        hatOnBench.visible = hatOff;
+
+        // Momen utama: pelepasan balon merah terikat scroll (0.50 -> 0.78 -> 1.0)
+        const releaseT = smoothstep(0.50, 0.78, smoothedProgress);
+        const floatAfter = smoothstep(0.78, 1.0, smoothedProgress);
+        armL.rotation.x = -0.35 - releaseT * 1.08 + floatAfter * 0.85;
+        armL.rotation.z = -0.1 - releaseT * 0.22;
+
+        clown.updateMatrixWorld(true);
+        handL.getWorldPosition(handWorld);
+
+        const swayX = reducedMotion ? 0 : Math.sin(t * 1.05) * (0.14 + releaseT * 0.28);
+        const swayZ = reducedMotion ? 0 : Math.cos(t * 0.8) * 0.1;
+        const balloonRise = releaseT * 5.6 + floatAfter * 10.6;
+        const balloonDriftX = releaseT * 1.15 + floatAfter * 2.4;
+        const balloonDriftZ = -releaseT * 1.8 - floatAfter * 5.8;
+
+        balloonGroup.position.set(
+          handWorld.x - 0.18 + swayX + balloonDriftX,
+          handWorld.y + 1.56 + balloonRise,
+          handWorld.z + swayZ + balloonDriftZ
+        );
+        balloonGroup.rotation.z = reducedMotion ? 0 : Math.sin(t * 1.2) * 0.08;
+        balloonGlow.intensity = Math.max(0.15, 1.5 * (1 - floatAfter * 0.82));
+        balloonHalo.material.opacity = Math.max(0.1, 0.52 * (1 - floatAfter * 0.7));
+
+        // Tali balon 16 segmen
+        const posArr = stringGeo.attributes.position.array;
+        const startX = handWorld.x;
+        const startY = handWorld.y;
+        const startZ = handWorld.z;
+        const endX = balloonGroup.position.x;
+        const endY = balloonGroup.position.y - 0.34;
+        const endZ = balloonGroup.position.z;
+        const looseLift = releaseT * 3.5 + floatAfter * 10.0;
+        for (let i = 0; i <= SEGMENTS; i++) {
+          const u = i / SEGMENTS;
+          const wave = reducedMotion ? 0 : Math.sin(u * Math.PI * 2 + t * 2.1) * 0.05 * (1 - u);
+          posArr[i * 3] = startX + (endX - startX) * u + wave + balloonDriftX * (1 - u) * looseLift * 0.04;
+          posArr[i * 3 + 1] = startY + looseLift * (1 - u * 0.88) + (endY - (startY + looseLift * 0.12)) * u;
+          posArr[i * 3 + 2] = startZ + (endZ - startZ) * u;
+        }
+        stringGeo.attributes.position.needsUpdate = true;
+
+        // Dua siluet berjalan pelan melintasi jembatan
+        const walkP = smoothstep(0.22, 0.72, smoothedProgress);
+        couple.position.x = 0.8 + walkP * 4.3;
+        couple.position.z = -10.4 + Math.sin(walkP * Math.PI) * 0.12;
+        if (!reducedMotion) {
+          const swing = Math.sin(t * 2.4) * 0.17;
+          silA.legL.rotation.x = swing;
+          silA.legR.rotation.x = -swing;
+          silB.legL.rotation.x = -swing;
+          silB.legR.rotation.x = swing;
+        }
+
+        // Hujan mereda menjelang akhir
+        const rainIntensity = reducedMotion ? 0 : Math.max(0.14, 1 - calm * 0.86);
+        rainMat.opacity = 0.34 * rainIntensity;
+        if (!reducedMotion) {
+          const rArr = rainGeo.attributes.position.array;
+          for (let i = 0; i < rainCount; i++) {
+            const s = rainSeeds[i];
+            s.y -= s.speed * dt;
+            s.x += 1.35 * dt;
+            if (s.y < -0.2) {
+              s.y = 14 + Math.random() * 4;
+              s.x = (Math.random() - 0.5) * 36;
+            }
+            const o = i * 6;
+            rArr[o] = s.x;
+            rArr[o + 1] = s.y;
+            rArr[o + 2] = s.z;
+            rArr[o + 3] = s.x + 0.08;
+            rArr[o + 4] = s.y - s.len;
+            rArr[o + 5] = s.z;
+          }
+          rainGeo.attributes.position.needsUpdate = true;
+
+          ripples.forEach((rp) => {
+            const cyc = ((t * rp.speed + rp.phase) % 2.4) / 2.4;
+            const sc = 0.4 + cyc * 2.2;
+            rp.mesh.scale.set(sc, sc, 1);
+            rp.mesh.material.opacity = (1 - cyc) * 0.24 * rainIntensity;
+          });
+
+          const sArr = sparkGeo.attributes.position.array;
+          for (let i = 0; i < sparkCount; i++) {
+            const sm = sparkMeta[i];
+            sArr[i * 3] = sm.x + Math.sin(t * sm.spd + sm.phase) * 0.38;
+            sArr[i * 3 + 1] = sm.y + Math.cos(t * sm.spd * 0.8 + sm.phase) * 0.3 + calm * 0.45;
+            sArr[i * 3 + 2] = sm.z;
+          }
+          sparkGeo.attributes.position.needsUpdate = true;
+        }
+        sparkMat.opacity = 0.24 + calm * 0.52;
+
+        renderer.render(scene, camera);
+        requestAnimationFrame(renderFrame);
+      }
+
+      window.addEventListener('resize', () => {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        baseFov = w <= 820 ? 54 : 45;
+        lastFov = baseFov;
+        camera.aspect = w / h;
+        camera.fov = baseFov;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w <= 820 ? 1.5 : 2));
+      });
+
+      canvas.addEventListener('webglcontextlost', (e) => {
+        e.preventDefault();
+        document.body.classList.add('no-webgl');
+      });
+
+      canvas.addEventListener('webglcontextrestored', () => {
+        document.body.classList.remove('no-webgl');
+      });
+
+      requestAnimationFrame(renderFrame);
+    }
+  </script>
+</body>
+</html>

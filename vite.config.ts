@@ -52,6 +52,7 @@ export default defineConfig({
         v2: path.resolve(rootDir, 'v2/index.html'),
         v3: path.resolve(rootDir, 'v3/index.html'),
         v4: path.resolve(rootDir, 'v4/index.html'),
+        v5: path.resolve(rootDir, 'v5/index.html'),
       },
     },
   },

@@ -58,6 +58,18 @@
     {
       "source": "/v4/:path((?!assets/|landing-pages/).*)",
       "destination": "/v4/index.html"
+    },
+    {
+      "source": "/v5",
+      "destination": "/v5/index.html"
+    },
+    {
+      "source": "/v5/",
+      "destination": "/v5/index.html"
+    },
+    {
+      "source": "/v5/:path((?!assets/).*)",
+      "destination": "/v5/index.html"
     }
   ]
 }
