@@ -1087,6 +1087,23 @@
         rain: '#9cb3cf',
       },
 
+      // 1b) Pengaturan 11 teknik rendering & post-processing
+      render: {
+        bumpScaleGround: 0.085,
+        bumpScalePath: 0.16,
+        bumpScaleWood: 0.065,
+        bumpScaleFabric: 0.032,
+        aoIntensity: 0.85,
+        fresnelStrength: 0.72,
+        sssStrength: 1.15,
+        reflectionStrength: 0.78,
+        fogDensityBase: 0.041,
+        heightFogStrength: 0.55,
+        bloomThreshold: 0.54,
+        bloomStrength: 0.62,
+        exposure: 1.12,
+      },
+
       // 2) Enam posisi kamera [x, y, z] — satu titik untuk tiap adegan
       cameraPoints: [
         [-6.2, 2.35, 11.4], // 01 Pembuka: sudut lebar taman senja
@@ -1595,10 +1612,15 @@
     });
 
     /* =====================================================================
-       5. DUNIA 3D THREE.JS (r128) — LOW-POLY SENJA, KIOS KOPI & BALON MERAH
+       5. DUNIA 3D THREE.JS (r128) — 11 TEKNIK RENDERING SINEMATIK MANDIRI
+       01 Procedural Noise · 02 Bump Mapping · 03 Roughness Map
+       04 Ambient Occlusion · 05 Directional Shadow · 06 Subsurface Scattering
+       07 Planar Reflection · 08 Fresnel Rim · 09 Distance Fog
+       10 Emissive Bloom · 11 ACES Tone Mapping
        ===================================================================== */
     const canvas = document.getElementById('gl-canvas');
     const isMobile = window.matchMedia('(max-width: 820px)').matches;
+    const RCFG = CONFIG.render;
 
     let renderer;
     try {
@@ -1609,24 +1631,307 @@
     }
 
     if (renderer) {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+      const getDpr = (w) => Math.min(window.devicePixelRatio || 1, w <= 820 ? 1.5 : 2);
+      renderer.setPixelRatio(getDpr(window.innerWidth));
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.shadowMap.enabled = !isMobile;
+      // 05 Directional Shadow (PCFSoftShadowMap, update 1x per frame)
+      renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      renderer.outputEncoding = THREE.sRGBEncoding;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.shadowMap.needsUpdate = true;
+
+      // 10 Emissive Bloom + 11 ACES Tone Mapping (multi-pass mandiri tanpa addon luar)
+      let usePostProcess = true;
+      const rtOpts = {
+        minFilter: THREE.LinearFilter,
+        magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat,
+        type: THREE.UnsignedByteType,
+        depthBuffer: true,
+        stencilBuffer: false,
+      };
+      let sceneRT, bloomRT1, bloomRT2, reflRT;
+      const PLANE_Y = 0.02;
+
+      try {
+        const pw = Math.max(1, Math.floor(window.innerWidth * renderer.getPixelRatio()));
+        const ph = Math.max(1, Math.floor(window.innerHeight * renderer.getPixelRatio()));
+        const bw = Math.max(2, Math.floor(pw * 0.5));
+        const bh = Math.max(2, Math.floor(ph * 0.5));
+        const rw = isMobile ? 256 : 512;
+        sceneRT = new THREE.WebGLRenderTarget(pw, ph, rtOpts);
+        bloomRT1 = new THREE.WebGLRenderTarget(bw, bh, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false });
+        bloomRT2 = new THREE.WebGLRenderTarget(bw, bh, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: false });
+        reflRT = new THREE.WebGLRenderTarget(rw, rw, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, format: THREE.RGBAFormat, depthBuffer: true });
+        sceneRT.texture.encoding = THREE.LinearEncoding;
+        reflRT.texture.encoding = THREE.LinearEncoding;
+        // Saat post-process aktif: render linear ke sceneRT, lalu ACES + sRGB dilakukan tepat sekali di composite pass
+        renderer.outputEncoding = THREE.LinearEncoding;
+        renderer.toneMapping = THREE.NoToneMapping;
+      } catch (e) {
+        usePostProcess = false;
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = RCFG.exposure;
+      }
+
+      const toLinearIfPP = (hex) => {
+        const c = new THREE.Color(hex);
+        if (usePostProcess) c.convertSRGBToLinear();
+        return c;
+      };
 
       const scene = new THREE.Scene();
-      const fogDuskColor = new THREE.Color(CONFIG.colors.fogDusk);
-      const fogDawnColor = new THREE.Color(CONFIG.colors.fogDawn);
-      scene.background = new THREE.Color(CONFIG.colors.background);
-      scene.fog = new THREE.FogExp2(fogDuskColor.getHex(), 0.042);
+      const fogDuskColor = toLinearIfPP(CONFIG.colors.fogDusk);
+      const fogDawnColor = toLinearIfPP(CONFIG.colors.fogDawn);
+      scene.background = toLinearIfPP(CONFIG.colors.background);
+      // 09 Distance Fog (FogExp2 + GLSL height fog)
+      scene.fog = new THREE.FogExp2(fogDuskColor.getHex(), RCFG.fogDensityBase);
+      scene.fog.color.copy(fogDuskColor);
 
       let baseFov = isMobile ? 54 : 45;
       const camera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 160);
+      const reflCamera = new THREE.PerspectiveCamera(baseFov, window.innerWidth / window.innerHeight, 0.1, 160);
+      const reflMatrix = new THREE.Matrix4();
 
-      // ---------- TEKSTUR PROSEDURAL RINGAN (CanvasTexture, tanpa file luar) ----------
+      // =================================================================
+      // 01 PROCEDURAL NOISE (2D Value Noise + 4-Octave FBM di JS & GLSL)
+      // =================================================================
+      const GLSL_NOISE_CHUNK = `
+        float pHash21(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
+        }
+        float pValueNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = pHash21(i);
+          float b = pHash21(i + vec2(1.0, 0.0));
+          float c = pHash21(i + vec2(0.0, 1.0));
+          float d = pHash21(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+        float pFbm(vec2 p) {
+          float v = 0.0;
+          float amp = 0.5;
+          mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+          for (int i = 0; i < 4; i++) {
+            v += amp * pValueNoise(p);
+            p = rot * p * 2.02 + vec2(11.3, 7.1);
+            amp *= 0.5;
+          }
+          return v;
+        }
+      `;
+
+      function hash2D(ix, iy, seed) {
+        const s = Math.sin(ix * 127.1 + iy * 311.7 + seed * 74.7) * 43758.5453123;
+        return s - Math.floor(s);
+      }
+
+      function valueNoiseTileable(x, y, period, seed) {
+        const xi = Math.floor(x);
+        const yi = Math.floor(y);
+        const xf = x - xi;
+        const yf = y - yi;
+        const u = xf * xf * (3 - 2 * xf);
+        const v = yf * yf * (3 - 2 * yf);
+        const x0 = ((xi % period) + period) % period;
+        const y0 = ((yi % period) + period) % period;
+        const x1 = (x0 + 1) % period;
+        const y1 = (y0 + 1) % period;
+        const a = hash2D(x0, y0, seed);
+        const b = hash2D(x1, y0, seed);
+        const c = hash2D(x0, y1, seed);
+        const d = hash2D(x1, y1, seed);
+        return (a + (b - a) * u) + ((c - a) + (a - b - c + d) * u) * v;
+      }
+
+      function fbmTileable(u, v, baseFreq, octaves, seed) {
+        let sum = 0;
+        let amp = 0.5;
+        let norm = 0;
+        let freq = baseFreq;
+        for (let o = 0; o < octaves; o++) {
+          sum += valueNoiseTileable(u * freq, v * freq, freq, seed + o * 19.3) * amp;
+          norm += amp;
+          freq *= 2;
+          amp *= 0.5;
+        }
+        return sum / norm;
+      }
+
+      function makeDataTextureFromFn(size, rx, ry, isColor, fn) {
+        const cvs = document.createElement('canvas');
+        cvs.width = size;
+        cvs.height = size;
+        const ctx = cvs.getContext('2d');
+        const img = ctx.createImageData(size, size);
+        const d = img.data;
+        for (let y = 0; y < size; y++) {
+          const v = y / size;
+          for (let x = 0; x < size; x++) {
+            const u = x / size;
+            const out = fn(u, v);
+            const i = (y * size + x) * 4;
+            d[i] = Math.max(0, Math.min(255, Math.round(out[0])));
+            d[i + 1] = Math.max(0, Math.min(255, Math.round(out[1])));
+            d[i + 2] = Math.max(0, Math.min(255, Math.round(out[2])));
+            d[i + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(rx, ry);
+        tex.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
+        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+        return tex;
+      }
+
+      // Helper wajib Three.js r128: salin uv ke uv2 agar aoMap aktif
+      function ensureUv2(geo) {
+        if (geo.attributes.uv && !geo.attributes.uv2) {
+          geo.setAttribute('uv2', new THREE.BufferAttribute(geo.attributes.uv.array.slice(), 2));
+        }
+        return geo;
+      }
+
+      // ---------- 02 BUMP + 03 ROUGHNESS + 04 AO TEXTURE SET ----------
+      const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      const TS = isMobile ? 128 : 256;
+
+      // Tanah taman basah berbasis FBM
+      const groundBumpTex = makeDataTextureFromFn(TS, 7, 7, false, (u, v) => {
+        const n = fbmTileable(u, v, 6, 4, 3.1);
+        const g = Math.floor(n * 255);
+        return [g, g, g];
+      });
+      const groundRoughTex = makeDataTextureFromFn(TS, 7, 7, false, (u, v) => {
+        const n = fbmTileable(u, v, 4, 4, 17.5);
+        // Area rendah = lebih basah (roughness rendah ~0.25), gundukan = matte (~0.92)
+        const r = n < 0.44 ? 62 + n * 80 : 170 + (n - 0.44) * 145;
+        return [r, r, r];
+      });
+      const groundAoTex = makeDataTextureFromFn(TS, 7, 7, false, (u, v) => {
+        const n = fbmTileable(u, v, 5, 3, 29.0);
+        const a = 155 + n * 100;
+        return [a, a, a];
+      });
+
+      // Jalan batu basah (color + bump + roughness + crevice AO)
+      function makeCobblePBR(size) {
+        const cAlb = document.createElement('canvas');
+        const cBmp = document.createElement('canvas');
+        const cRgh = document.createElement('canvas');
+        const cAo = document.createElement('canvas');
+        [cAlb, cBmp, cRgh, cAo].forEach((c) => { c.width = size; c.height = size; });
+        const xAlb = cAlb.getContext('2d');
+        const xBmp = cBmp.getContext('2d');
+        const xRgh = cRgh.getContext('2d');
+        const xAo = cAo.getContext('2d');
+
+        // Mortar celah antar batu (gelap, cekung, matte/AO dalam)
+        xAlb.fillStyle = '#151923';
+        xAlb.fillRect(0, 0, size, size);
+        xBmp.fillStyle = '#202020';
+        xBmp.fillRect(0, 0, size, size);
+        xRgh.fillStyle = '#555555'; // air menggenang di sela batu
+        xRgh.fillRect(0, 0, size, size);
+        xAo.fillStyle = '#5c5c5c'; // occlusion dalam di nat batu
+        xAo.fillRect(0, 0, size, size);
+
+        const rows = 8;
+        const cols = 4;
+        const rh = size / rows;
+        const cw = size / cols;
+        for (let r = 0; r < rows; r++) {
+          const offset = (r % 2) * (cw * 0.5);
+          for (let col = -1; col <= cols; col++) {
+            const px = col * cw + offset + 3;
+            const py = r * rh + 3;
+            const bw = cw - 6;
+            const bh = rh - 6;
+            const seedVal = hash2D(col + 10, r + 5, 41.2);
+            const wet = fbmTileable((col + 0.5) / cols, (r + 0.5) / rows, 3, 3, 7.7);
+            const shade = 44 + Math.floor(seedVal * 26);
+
+            xAlb.fillStyle = `rgb(${shade}, ${shade + 4}, ${shade + 12})`;
+            xAlb.fillRect(px, py, bw, bh);
+
+            const bVal = 175 + Math.floor(seedVal * 65);
+            xBmp.fillStyle = `rgb(${bVal}, ${bVal}, ${bVal})`;
+            xBmp.fillRect(px, py, bw, bh);
+
+            // Roughness lebih licin pada zona basah
+            const rVal = wet < 0.48 ? 48 + Math.floor(seedVal * 42) : 138 + Math.floor(seedVal * 62);
+            xRgh.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
+            xRgh.fillRect(px, py, bw, bh);
+
+            xAo.fillStyle = '#ececec';
+            xAo.fillRect(px + 2, py + 2, bw - 4, bh - 4);
+          }
+        }
+
+        // Lapis micro-noise ke bump agar batu terasa kasar alami
+        const bmpData = xBmp.getImageData(0, 0, size, size);
+        for (let i = 0; i < bmpData.data.length; i += 4) {
+          const px = (i / 4) % size;
+          const py = Math.floor((i / 4) / size);
+          const grain = (fbmTileable(px / size, py / size, 12, 2, 99.1) - 0.5) * 34;
+          const v = Math.max(0, Math.min(255, bmpData.data[i] + grain));
+          bmpData.data[i] = bmpData.data[i + 1] = bmpData.data[i + 2] = v;
+        }
+        xBmp.putImageData(bmpData, 0, 0);
+
+        const setup = (cvs, isColor) => {
+          const tex = new THREE.CanvasTexture(cvs);
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(1.2, 8);
+          tex.encoding = isColor ? THREE.sRGBEncoding : THREE.LinearEncoding;
+          tex.anisotropy = maxAniso;
+          return tex;
+        };
+        return {
+          map: setup(cAlb, true),
+          bumpMap: setup(cBmp, false),
+          roughnessMap: setup(cRgh, false),
+          aoMap: setup(cAo, false),
+        };
+      }
+      const cobblePBR = makeCobblePBR(TS);
+
+      // Kayu serat prosedural (bangku, jembatan, kios)
+      const woodBumpTex = makeDataTextureFromFn(TS, 2, 1, false, (u, v) => {
+        const ring = Math.sin((v * 14 + fbmTileable(u, v, 4, 3, 5.2) * 3.2) * Math.PI);
+        const fine = fbmTileable(u, v, 8, 2, 14.0);
+        const g = Math.floor((0.5 + ring * 0.28 + (fine - 0.5) * 0.28) * 255);
+        return [g, g, g];
+      });
+      const woodRoughTex = makeDataTextureFromFn(TS, 2, 1, false, (u, v) => {
+        const n = fbmTileable(u, v, 6, 3, 21.8);
+        const g = Math.floor((0.36 + n * 0.48) * 255);
+        return [g, g, g];
+      });
+      const woodAoTex = makeDataTextureFromFn(TS, 2, 1, false, (u, v) => {
+        const edge = Math.min(v, 1 - v) * 2.0;
+        const n = fbmTileable(u, v, 4, 2, 33.4);
+        const a = Math.floor((0.62 + Math.min(1, edge * 1.8) * 0.28 + n * 0.1) * 255);
+        return [a, a, a];
+      });
+
+      // Kain tenun halus untuk kostum badut
+      const fabricBumpTex = makeDataTextureFromFn(128, 3, 3, false, (u, v) => {
+        const weave = (Math.sin(u * Math.PI * 32) * Math.sin(v * Math.PI * 32)) * 0.22;
+        const n = fbmTileable(u, v, 8, 2, 62.1) * 0.4;
+        const g = Math.floor((0.5 + weave + n - 0.2) * 255);
+        return [g, g, g];
+      });
+
       function makeGlowTexture(innerHex, outerHex) {
         const cvs = document.createElement('canvas');
         cvs.width = 128;
@@ -1649,53 +1954,124 @@
         cvs.height = 64;
         const ctx = cvs.getContext('2d');
         const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-        grad.addColorStop(0, 'rgba(2,4,8,0.62)');
-        grad.addColorStop(0.55, 'rgba(2,4,8,0.22)');
+        grad.addColorStop(0, 'rgba(2,4,8,0.72)');
+        grad.addColorStop(0.48, 'rgba(2,4,8,0.28)');
         grad.addColorStop(1, 'rgba(2,4,8,0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, 64, 64);
         return new THREE.CanvasTexture(cvs);
       }
 
-      function makeCobbleTexture() {
-        const cvs = document.createElement('canvas');
-        cvs.width = 256;
-        cvs.height = 256;
-        const ctx = cvs.getContext('2d');
-        ctx.fillStyle = '#20242f';
-        ctx.fillRect(0, 0, 256, 256);
-        for (let row = 0; row < 8; row++) {
-          const y = row * 32;
-          const offset = (row % 2) * 18;
-          for (let col = -1; col < 6; col++) {
-            const x = col * 52 + offset;
-            const shade = 36 + Math.floor(Math.random() * 20);
-            ctx.fillStyle = `rgb(${shade}, ${shade + 4}, ${shade + 12})`;
-            ctx.fillRect(x + 3, y + 3, 46, 26);
-          }
-        }
-        const tex = new THREE.CanvasTexture(cvs);
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(1.2, 8);
-        tex.encoding = THREE.sRGBEncoding;
-        tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-        return tex;
-      }
-
       const warmGlowTex = makeGlowTexture('rgba(255,228,176,0.95)', 'rgba(242,185,108,0.28)');
-      const redGlowTex = makeGlowTexture('rgba(255,112,98,0.85)', 'rgba(227,52,43,0.25)');
+      const redGlowTex = makeGlowTexture('rgba(255,112,98,0.88)', 'rgba(227,52,43,0.26)');
       const shadowTex = makeContactShadowTexture();
-      const cobbleTex = makeCobbleTexture();
 
-      function addContactShadow(x, z, sx, sz, opacity) {
+      // Grup khusus agar mudah disembunyikan saat pass Planar Reflection
+      const aoDiscGroup = new THREE.Group();
+      scene.add(aoDiscGroup);
+
+      function addContactAO(x, z, sx, sz, opacity) {
         const m = new THREE.Mesh(
           new THREE.PlaneGeometry(sx, sz),
-          new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: opacity || 0.65, depthWrite: false })
+          new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: opacity || 0.72, depthWrite: false })
         );
         m.rotation.x = -Math.PI / 2;
-        m.position.set(x, 0.022, z);
-        scene.add(m);
+        m.position.set(x, 0.024, z);
+        aoDiscGroup.add(m);
+      }
+
+      // =================================================================
+      // 06 SUBSURFACE SCATTERING + 08 FRESNEL RIM + 09 HEIGHT FOG INJECTOR
+      // =================================================================
+      const sharedShaderUniforms = {
+        uTime: { value: 0.0 },
+        uRimColor: { value: toLinearIfPP('#7a9ad6') },
+        uFogHorizon: { value: fogDuskColor.clone() },
+        uSunDir: { value: new THREE.Vector3(-0.48, 0.36, -0.78).normalize() },
+        uHeightFog: { value: RCFG.heightFogStrength },
+      };
+
+      function enhanceStandardMaterial(mat, opts) {
+        const key = opts.key;
+        const rimPower = opts.rimPower || 3.0;
+        const rimStrength = opts.rimStrength !== undefined ? opts.rimStrength : RCFG.fresnelStrength;
+        const sssColor = opts.sssColor ? toLinearIfPP(opts.sssColor) : new THREE.Color(0, 0, 0);
+        const sssStrength = opts.sssStrength || 0.0;
+        const heightFog = opts.heightFog !== undefined ? opts.heightFog : 1.0;
+
+        mat.customProgramCacheKey = () => key;
+        mat.onBeforeCompile = (shader) => {
+          shader.uniforms.uTime = sharedShaderUniforms.uTime;
+          shader.uniforms.uRimColor = sharedShaderUniforms.uRimColor;
+          shader.uniforms.uFogHorizon = sharedShaderUniforms.uFogHorizon;
+          shader.uniforms.uSunDir = sharedShaderUniforms.uSunDir;
+          shader.uniforms.uHeightFog = sharedShaderUniforms.uHeightFog;
+          shader.uniforms.uRimPower = { value: rimPower };
+          shader.uniforms.uRimStrength = { value: rimStrength };
+          shader.uniforms.uSSSColor = { value: sssColor };
+          shader.uniforms.uSSSStrength = { value: sssStrength };
+          shader.uniforms.uHFogMul = { value: heightFog };
+
+          shader.vertexShader = shader.vertexShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+               varying vec3 vEnhWorldPos;
+               varying vec3 vEnhWorldNormal;`
+            )
+            .replace(
+              '#include <worldpos_vertex>',
+              `#include <worldpos_vertex>
+               vec4 enhWp = modelMatrix * vec4(transformed, 1.0);
+               vEnhWorldPos = enhWp.xyz;
+               vEnhWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`
+            );
+
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              '#include <common>',
+              `#include <common>
+               uniform vec3 uRimColor;
+               uniform vec3 uFogHorizon;
+               uniform vec3 uSunDir;
+               uniform float uHeightFog;
+               uniform float uRimPower;
+               uniform float uRimStrength;
+               uniform vec3 uSSSColor;
+               uniform float uSSSStrength;
+               uniform float uHFogMul;
+               varying vec3 vEnhWorldPos;
+               varying vec3 vEnhWorldNormal;`
+            )
+            .replace(
+              '#include <fog_fragment>',
+              `// 08 Fresnel Rim Lighting (Schlick approximation)
+               vec3 enhN = normalize(vEnhWorldNormal);
+               vec3 enhV = normalize(cameraPosition - vEnhWorldPos);
+               float enhNdotV = max(dot(enhN, enhV), 0.0);
+               float enhFres = pow(1.0 - enhNdotV, uRimPower);
+               gl_FragColor.rgb += uRimColor * enhFres * uRimStrength * 0.42;
+
+               // 06 Subsurface Scattering (wrap + backlit translucency)
+               if (uSSSStrength > 0.001) {
+                 vec3 sssL = normalize(uSunDir);
+                 vec3 backDir = normalize(sssL + enhN * 0.45);
+                 float backLit = pow(clamp(dot(enhV, -backDir), 0.0, 1.0), 3.0);
+                 float wrap = clamp((dot(enhN, sssL) + 0.55) / 1.55, 0.0, 1.0);
+                 gl_FragColor.rgb += uSSSColor * (backLit * 0.85 + wrap * 0.25) * uSSSStrength * (0.45 + enhFres * 0.55);
+               }
+
+               #include <fog_fragment>
+
+               // 09 Distance + Height Atmospheric Fog
+               float enhDist = length(vEnhWorldPos - cameraPosition);
+               float hMask = exp(-max(0.0, vEnhWorldPos.y + 0.15) * 0.72);
+               float hFog = (1.0 - exp(-enhDist * 0.042)) * hMask * uHeightFog * uHFogMul * 0.48;
+               gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogHorizon, clamp(hFog, 0.0, 0.72));`
+            );
+          mat.userData.shader = shader;
+        };
+        return mat;
       }
 
       // ---------- JALUR KAMERA CatmullRomCurve3 ----------
@@ -1712,15 +2088,16 @@
         0.45
       );
 
-      // ---------- LANGIT SENJA -> FAJAR TENANG (ShaderMaterial) ----------
+      // ---------- LANGIT SENJA -> FAJAR DENGAN AWAN 01 PROCEDURAL FBM ----------
       const skyUniforms = {
-        uTopA: { value: new THREE.Color(CONFIG.colors.skyTopDusk) },
-        uMidA: { value: new THREE.Color(CONFIG.colors.skyMidDusk) },
-        uHorA: { value: new THREE.Color(CONFIG.colors.skyHorizonDusk) },
-        uTopB: { value: new THREE.Color(CONFIG.colors.skyTopDawn) },
-        uMidB: { value: new THREE.Color(CONFIG.colors.skyMidDawn) },
-        uHorB: { value: new THREE.Color(CONFIG.colors.skyHorizonDawn) },
+        uTopA: { value: toLinearIfPP(CONFIG.colors.skyTopDusk) },
+        uMidA: { value: toLinearIfPP(CONFIG.colors.skyMidDusk) },
+        uHorA: { value: toLinearIfPP(CONFIG.colors.skyHorizonDusk) },
+        uTopB: { value: toLinearIfPP(CONFIG.colors.skyTopDawn) },
+        uMidB: { value: toLinearIfPP(CONFIG.colors.skyMidDawn) },
+        uHorB: { value: toLinearIfPP(CONFIG.colors.skyHorizonDawn) },
         uBlend: { value: 0.0 },
+        uTime: { value: 0.0 },
       };
       const skyMat = new THREE.ShaderMaterial({
         side: THREE.BackSide,
@@ -1738,7 +2115,9 @@
           uniform vec3 uTopA, uMidA, uHorA;
           uniform vec3 uTopB, uMidB, uHorB;
           uniform float uBlend;
+          uniform float uTime;
           varying vec3 vWorldPos;
+          ${GLSL_NOISE_CHUNK}
           void main() {
             vec3 d = normalize(vWorldPos);
             float h = d.y;
@@ -1749,17 +2128,27 @@
             vec3 horCol = mix(uHorA, uHorB, uBlend);
             vec3 col = mix(horCol, midCol, horizonBand);
             col = mix(col, topCol, midBand);
-            // Pendar matahari terbenam lembut di belakang pegunungan
-            float sunDir = max(0.0, dot(normalize(vec2(d.x, d.z)), normalize(vec2(-0.22, -0.97))));
-            float glow = pow(sunDir, 5.0) * smoothstep(0.32, -0.02, abs(h - 0.04));
-            col += horCol * glow * (0.38 + uBlend * 0.25);
+
+            // Awan tipis prosedural bergerak pelan (01 Procedural Noise FBM)
+            if (h > 0.01) {
+              vec2 cloudUv = (d.xz / (h + 0.18)) * 0.65 + vec2(uTime * 0.012, uTime * 0.004);
+              float c = pFbm(cloudUv * 2.2);
+              float cloudMask = smoothstep(0.46, 0.78, c) * smoothstep(0.01, 0.22, h) * (1.0 - smoothstep(0.55, 0.92, h));
+              vec3 cloudTint = mix(midCol * 1.35, horCol * 1.28, smoothstep(0.35, 0.0, h) * 0.8 + uBlend * 0.2);
+              col = mix(col, cloudTint, cloudMask * 0.42);
+            }
+
+            // Pendar matahari senja di balik pegunungan
+            float sunDir = max(0.0, dot(normalize(vec2(d.x, d.z) + vec2(1e-5)), normalize(vec2(-0.22, -0.97))));
+            float glow = pow(sunDir, 5.0) * smoothstep(0.34, -0.02, abs(h - 0.04));
+            col += horCol * glow * (0.48 + uBlend * 0.28);
             gl_FragColor = vec4(col, 1.0);
           }
         `,
       });
       scene.add(new THREE.Mesh(new THREE.SphereGeometry(85, 24, 16), skyMat));
 
-      // Bintang samar yang muncul perlahan saat hujan mereda
+      // Bintang samar yang muncul saat hujan reda
       const starCount = isMobile ? 90 : 180;
       const starPos = new Float32Array(starCount * 3);
       for (let i = 0; i < starCount; i++) {
@@ -1775,13 +2164,13 @@
       const starMat = new THREE.PointsMaterial({ color: '#f3efe6', size: 0.22, transparent: true, opacity: 0.08, depthWrite: false });
       scene.add(new THREE.Points(starGeo, starMat));
 
-      // Bulan sabit asli berbasis CanvasTexture transparan (tanpa potongan warna langit palsu)
+      // Bulan sabit asli berbasis CanvasTexture transparan (menerima bloom lembut)
       const moonTex = (() => {
         const mc = document.createElement('canvas');
         mc.width = 128;
         mc.height = 128;
         const mctx = mc.getContext('2d');
-        mctx.fillStyle = '#f8ecd7';
+        mctx.fillStyle = '#fff3de';
         mctx.beginPath();
         mctx.arc(64, 64, 46, 0, Math.PI * 2);
         mctx.fill();
@@ -1794,87 +2183,203 @@
         return t;
       })();
       const moon = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: moonTex, transparent: true, opacity: 0.94, depthWrite: false, fog: false })
+        new THREE.SpriteMaterial({ map: moonTex, transparent: true, opacity: 0.96, depthWrite: false, fog: false })
       );
-      moon.scale.set(3.6, 3.6, 1);
+      moon.scale.set(3.8, 3.8, 1);
       moon.position.set(-14, 16, -46);
       scene.add(moon);
       const moonHalo = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: warmGlowTex, color: '#e8d7bc', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
+        new THREE.SpriteMaterial({ map: warmGlowTex, color: '#e8d7bc', transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })
       );
-      moonHalo.scale.set(9, 9, 1);
+      moonHalo.scale.set(10, 10, 1);
       moonHalo.position.set(-14, 16, -46.2);
       scene.add(moonHalo);
 
-      // ---------- SILUET PEGUNUNGAN DI KEJAUHAN (sentuhan Foto Gunung) ----------
-      const ridgeShape = new THREE.Shape();
-      ridgeShape.moveTo(-62, 0);
-      const peaks = [
-        [-48, 5.2], [-34, 3.0], [-22, 8.8], [-10, 4.6], [2, 7.2],
-        [14, 4.2], [27, 9.6], [40, 5.4], [52, 3.8], [62, 0],
-      ];
-      peaks.forEach(([px, py]) => ridgeShape.lineTo(px, py));
-      ridgeShape.lineTo(-62, 0);
-      const ridgeMesh = new THREE.Mesh(
-        new THREE.ShapeGeometry(ridgeShape),
-        new THREE.MeshBasicMaterial({ color: CONFIG.colors.ridge, fog: true })
-      );
-      ridgeMesh.position.set(0, -0.3, -38);
-      scene.add(ridgeMesh);
+      // Siluet pegunungan berlapis dengan kabut jarak
+      function buildRidge(zPos, colorHex, yScale, seedOffset) {
+        const shape = new THREE.Shape();
+        shape.moveTo(-66, 0);
+        for (let i = -60; i <= 60; i += 6) {
+          const n = fbmTileable((i + 66) / 132, seedOffset, 4, 3, 12.0 + seedOffset * 7);
+          shape.lineTo(i, 2.2 + n * yScale);
+        }
+        shape.lineTo(66, 0);
+        const mesh = new THREE.Mesh(
+          new THREE.ShapeGeometry(shape),
+          new THREE.MeshBasicMaterial({ color: toLinearIfPP(colorHex), fog: true })
+        );
+        mesh.position.set(0, -0.4, zPos);
+        scene.add(mesh);
+      }
+      buildRidge(-44, '#181e30', 11.5, 0.2);
+      buildRidge(-34, CONFIG.colors.ridge, 7.2, 0.7);
 
-      // ---------- PENCAHAYAAN UTAMA ----------
-      const hemi = new THREE.HemisphereLight('#6277a0', '#1c1518', 0.65);
+      // ---------- 05 PENCAHAYAAN & DIRECTIONAL SHADOW ----------
+      const hemi = new THREE.HemisphereLight(toLinearIfPP('#7a92c2'), toLinearIfPP('#241a1d'), 0.85);
       scene.add(hemi);
 
-      const duskDir = new THREE.DirectionalLight('#e39566', 0.78);
-      duskDir.position.set(-16, 13, -24);
+      const duskDir = new THREE.DirectionalLight(toLinearIfPP('#f2aa78'), 1.55);
+      duskDir.position.set(-12, 11, -16);
+      duskDir.castShadow = true;
+      const shadowRes = isMobile ? 1024 : 2048;
+      duskDir.shadow.mapSize.set(shadowRes, shadowRes);
+      duskDir.shadow.camera.near = 2;
+      duskDir.shadow.camera.far = 48;
+      duskDir.shadow.camera.left = -16;
+      duskDir.shadow.camera.right = 16;
+      duskDir.shadow.camera.top = 14;
+      duskDir.shadow.camera.bottom = -14;
+      duskDir.shadow.bias = -0.00045;
+      duskDir.shadow.normalBias = 0.025;
+      duskDir.shadow.radius = 2.6;
       scene.add(duskDir);
 
-      // ---------- TANAH, JALAN BATU BASAH & GENANGAN ----------
-      const ground = new THREE.Mesh(
-        new THREE.CircleGeometry(68, 48),
-        new THREE.MeshStandardMaterial({ color: CONFIG.colors.ground, roughness: 0.84, metalness: 0.12 })
-      );
+      // Rim fill lembut dari belakang kanan agar siluet berdimensi
+      const rimFillDir = new THREE.DirectionalLight(toLinearIfPP('#7ba0de'), 0.62);
+      rimFillDir.position.set(14, 7, 10);
+      scene.add(rimFillDir);
+
+      // ---------- TANAH (02 BUMP + 03 ROUGHNESS + 04 AO + 09 HEIGHT FOG) ----------
+      const groundMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.ground),
+        bumpMap: groundBumpTex,
+        bumpScale: RCFG.bumpScaleGround,
+        roughnessMap: groundRoughTex,
+        roughness: 1.0,
+        metalness: 0.14,
+        aoMap: groundAoTex,
+        aoMapIntensity: RCFG.aoIntensity,
+      }), { key: 'immszkyy-ground', rimStrength: 0.18, rimPower: 4.0, heightFog: 1.15 });
+
+      const ground = new THREE.Mesh(ensureUv2(new THREE.CircleGeometry(68, 48)), groundMat);
       ground.rotation.x = -Math.PI / 2;
       ground.receiveShadow = true;
       scene.add(ground);
 
-      const pathMat = new THREE.MeshStandardMaterial({
-        map: cobbleTex,
-        color: '#b8becc',
-        roughness: 0.42,
-        metalness: 0.24,
+      // ---------- JALAN BATU BASAH (FULL PBR MAP SET) ----------
+      const pathMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        map: cobblePBR.map,
+        bumpMap: cobblePBR.bumpMap,
+        bumpScale: RCFG.bumpScalePath,
+        roughnessMap: cobblePBR.roughnessMap,
+        roughness: 1.0,
+        metalness: 0.28,
+        aoMap: cobblePBR.aoMap,
+        aoMapIntensity: 0.92,
         polygonOffset: true,
         polygonOffsetFactor: -1,
-      });
-      const path = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 30), pathMat);
+      }), { key: 'immszkyy-path', rimStrength: 0.2, rimPower: 3.5, heightFog: 0.9 });
+
+      const path = new THREE.Mesh(ensureUv2(new THREE.PlaneGeometry(2.8, 30)), pathMat);
       path.rotation.x = -Math.PI / 2;
       path.position.set(1.5, 0.015, -5.0);
       path.rotation.z = -0.14;
       path.receiveShadow = true;
       scene.add(path);
 
-      const puddleMat = new THREE.MeshStandardMaterial({
-        color: CONFIG.colors.puddle,
-        roughness: 0.08,
-        metalness: 0.82,
+      // ---------- 07 PLANAR REFLECTION PUDDLES (MIRROR + FBM RIPPLES + FRESNEL + FOG) ----------
+      const puddleGroup = new THREE.Group();
+      scene.add(puddleGroup);
+
+      const puddleUniforms = {
+        tRefl: { value: reflRT ? reflRT.texture : null },
+        uHasRefl: { value: reflRT ? 1.0 : 0.0 },
+        uReflMatrix: { value: reflMatrix },
+        uTime: { value: 0.0 },
+        uRain: { value: 1.0 },
+        uBaseColor: { value: toLinearIfPP(CONFIG.colors.puddle) },
+        uFogColor: { value: fogDuskColor.clone() },
+        uFogDensity: { value: RCFG.fogDensityBase },
+        uReflStrength: { value: RCFG.reflectionStrength },
+      };
+
+      const puddleShaderMat = new THREE.ShaderMaterial({
         transparent: true,
-        opacity: 0.72,
-      });
-      const puddleConfigs = [
-        [-1.9, 1.8, 1.65, 1.05],
-        [0.95, -1.9, 1.25, 0.88],
-        [-0.35, 3.85, 0.95, 0.68],
-        [2.45, -5.4, 1.45, 0.92],
-      ];
-      puddleConfigs.forEach(([x, z, sx, sz]) => {
-        const p = new THREE.Mesh(new THREE.CircleGeometry(1, 20), puddleMat);
-        p.rotation.x = -Math.PI / 2;
-        p.scale.set(sx, sz, 1);
-        p.position.set(x, 0.02, z);
-        scene.add(p);
+        depthWrite: false,
+        uniforms: puddleUniforms,
+        vertexShader: `
+          uniform mat4 uReflMatrix;
+          varying vec3 vWorldPos;
+          varying vec4 vReflCoord;
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vReflCoord = uReflMatrix * wp;
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform sampler2D tRefl;
+          uniform float uHasRefl;
+          uniform float uTime;
+          uniform float uRain;
+          uniform vec3 uBaseColor;
+          uniform vec3 uFogColor;
+          uniform float uFogDensity;
+          uniform float uReflStrength;
+          varying vec3 vWorldPos;
+          varying vec4 vReflCoord;
+          varying vec2 vUv;
+          ${GLSL_NOISE_CHUNK}
+          void main() {
+            // Tepi genangan organik dengan noise FBM
+            vec2 centered = (vUv - 0.5) * 2.0;
+            float edgeNoise = pFbm(centered * 1.9 + vec2(3.1, 7.4)) * 0.28;
+            float distFromCenter = length(centered) - edgeNoise;
+            float alphaMask = 1.0 - smoothstep(0.68, 0.98, distFromCenter);
+            if (alphaMask < 0.01) discard;
+
+            // Distorsi riak FBM + tetesan hujan
+            vec2 wp = vWorldPos.xz;
+            float n1 = pFbm(wp * 2.4 + vec2(uTime * 0.22, -uTime * 0.16));
+            float n2 = pFbm(wp * 4.8 - vec2(uTime * 0.18, uTime * 0.25));
+            vec2 wave = (vec2(n1, n2) - 0.5) * (0.012 + uRain * 0.024);
+
+            // Cincin riak hujan prosedural di permukaan air
+            float ring = sin(length(fract(wp * 0.65) - 0.5) * 28.0 - uTime * 7.5);
+            wave += normalize(wp + vec2(0.001)) * max(0.0, ring) * 0.005 * uRain;
+
+            vec3 reflCol = uBaseColor * 1.3;
+            if (uHasRefl > 0.5 && vReflCoord.w > 0.001) {
+              vec2 rUv = (vReflCoord.xy / vReflCoord.w) * 0.5 + 0.5 + wave;
+              rUv = clamp(rUv, vec2(0.002), vec2(0.998));
+              reflCol = texture2D(tRefl, rUv).rgb;
+            }
+
+            // Schlick Fresnel pada permukaan air
+            vec3 viewDir = normalize(cameraPosition - vWorldPos);
+            float nDotV = max(dot(vec3(0.0, 1.0, 0.0), viewDir), 0.0);
+            float fres = 0.06 + 0.94 * pow(1.0 - nDotV, 4.0);
+            vec3 waterCol = mix(uBaseColor * 0.55, reflCol, clamp(fres * uReflStrength + 0.28, 0.0, 0.96));
+
+            // 09 Distance Fog menyatu pada air
+            float dist = length(vWorldPos - cameraPosition);
+            float fogF = 1.0 - exp(-pow(dist * uFogDensity, 2.0));
+            waterCol = mix(waterCol, uFogColor, clamp(fogF, 0.0, 1.0));
+
+            gl_FragColor = vec4(waterCol, alphaMask * (0.72 + fres * 0.24));
+          }
+        `,
       });
 
+      const puddleConfigs = [
+        [-1.9, 1.8, 1.85, 1.2],
+        [0.95, -1.9, 1.4, 0.98],
+        [-0.35, 3.85, 1.12, 0.8],
+        [2.45, -5.4, 1.6, 1.05],
+      ];
+      puddleConfigs.forEach(([x, z, sx, sz]) => {
+        const p = new THREE.Mesh(new THREE.CircleGeometry(1, 28), puddleShaderMat);
+        p.rotation.x = -Math.PI / 2;
+        p.scale.set(sx, sz, 1);
+        p.position.set(x, PLANE_Y, z);
+        puddleGroup.add(p);
+      });
+
+      const rippleGroup = new THREE.Group();
+      scene.add(rippleGroup);
       const ripples = [];
       const rippleGeo = new THREE.RingGeometry(0.16, 0.19, 24);
       for (let i = 0; i < 8; i++) {
@@ -1888,38 +2393,65 @@
         const r = new THREE.Mesh(rippleGeo, m);
         r.rotation.x = -Math.PI / 2;
         const pc = puddleConfigs[i % puddleConfigs.length];
-        r.position.set(pc[0] + (Math.random() - 0.5) * 0.85, 0.026, pc[1] + (Math.random() - 0.5) * 0.65);
-        scene.add(r);
+        r.position.set(pc[0] + (Math.random() - 0.5) * 0.85, PLANE_Y + 0.008, pc[1] + (Math.random() - 0.5) * 0.65);
+        rippleGroup.add(r);
         ripples.push({ mesh: r, phase: Math.random() * 2.4, speed: 0.7 + Math.random() * 0.5 });
       }
 
-      // ---------- MATERIAL BERSAMA ----------
-      const woodMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.wood, roughness: 0.56, metalness: 0.08 });
-      const woodDarkMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.woodDark, roughness: 0.82, metalness: 0.06 });
-      const ironMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.iron, roughness: 0.42, metalness: 0.72 });
+      // ---------- MATERIAL PBR BERSAMA (BUMP + ROUGHNESS + AO + FRESNEL) ----------
+      const woodMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.wood),
+        bumpMap: woodBumpTex,
+        bumpScale: RCFG.bumpScaleWood,
+        roughnessMap: woodRoughTex,
+        roughness: 1.0,
+        metalness: 0.08,
+        aoMap: woodAoTex,
+        aoMapIntensity: 0.75,
+      }), { key: 'immszkyy-wood', rimStrength: 0.52, rimPower: 3.2 });
 
-      // ---------- BANGKU TAMAN, TOPENG & BUNGA KERTAS ----------
+      const woodDarkMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.woodDark),
+        bumpMap: woodBumpTex,
+        bumpScale: RCFG.bumpScaleWood * 1.2,
+        roughnessMap: woodRoughTex,
+        roughness: 1.0,
+        metalness: 0.08,
+        aoMap: woodAoTex,
+        aoMapIntensity: 0.82,
+      }), { key: 'immszkyy-wood-dark', rimStrength: 0.45, rimPower: 3.2 });
+
+      const ironMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.iron),
+        roughness: 0.34,
+        metalness: 0.78,
+      }), { key: 'immszkyy-iron', rimStrength: 0.65, rimPower: 2.6 });
+
+      // ---------- BANGKU TAMAN, TOPENG & BUNGA KERTAS (SSS) ----------
       const bench = new THREE.Group();
       [-0.18, 0.0, 0.18].forEach((sz) => {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.065, 0.14), woodMat);
+        const slat = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(2.45, 0.065, 0.14)), woodMat);
         slat.position.set(0, 0.48, sz);
         slat.castShadow = true;
         slat.receiveShadow = true;
         bench.add(slat);
       });
       [0.72, 0.92].forEach((sy) => {
-        const bSlat = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.14, 0.06), woodMat);
+        const bSlat = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(2.45, 0.14, 0.06)), woodMat);
         bSlat.position.set(0, sy, -0.27);
         bSlat.rotation.x = -0.14;
         bSlat.castShadow = true;
+        bSlat.receiveShadow = true;
         bench.add(bSlat);
       });
       [-1.06, 1.06].forEach((lx) => {
         const fLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.48, 0.08), ironMat);
         fLeg.position.set(lx, 0.24, 0.22);
+        fLeg.castShadow = true;
         bench.add(fLeg);
         const bLeg = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.96, 0.08), ironMat);
         bLeg.position.set(lx, 0.48, -0.25);
+        bLeg.castShadow = true;
         bench.add(bLeg);
         const arm = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.06, 0.56), ironMat);
         arm.position.set(lx, 0.68, 0.0);
@@ -1928,19 +2460,18 @@
       bench.position.set(-0.35, 0, -0.25);
       bench.rotation.y = 0.22;
       scene.add(bench);
-      addContactShadow(-0.35, -0.25, 3.1, 1.3, 0.7);
+      addContactAO(-0.35, -0.25, 3.25, 1.45, 0.78);
 
-      // Topeng senyum putih & bunga kertas di bangku
       const maskGroup = new THREE.Group();
       const maskMesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI, 0, Math.PI * 0.72),
-        new THREE.MeshStandardMaterial({ color: '#ede7dc', roughness: 0.34, side: THREE.DoubleSide })
+        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#ede7dc'), roughness: 0.34, side: THREE.DoubleSide }), { key: 'immszkyy-mask', rimStrength: 0.58, rimPower: 2.8 })
       );
       maskMesh.rotation.set(-0.4, 0.4, 0.2);
       maskGroup.add(maskMesh);
       const maskSmile = new THREE.Mesh(
         new THREE.TorusGeometry(0.06, 0.009, 6, 12, Math.PI),
-        new THREE.MeshBasicMaterial({ color: CONFIG.colors.balloon })
+        new THREE.MeshBasicMaterial({ color: toLinearIfPP(CONFIG.colors.balloon) })
       );
       maskSmile.position.set(0.02, 0.01, 0.12);
       maskSmile.rotation.z = Math.PI;
@@ -1949,82 +2480,87 @@
       maskGroup.rotation.y = -0.5;
       bench.add(maskGroup);
 
+      // Bunga kertas dengan 06 Subsurface Scattering hangat
       const flower = new THREE.Group();
       const stem = new THREE.Mesh(
         new THREE.CylinderGeometry(0.008, 0.01, 0.3, 6),
-        new THREE.MeshStandardMaterial({ color: '#2b4738', roughness: 0.8 })
+        new THREE.MeshStandardMaterial({ color: toLinearIfPP('#2b4738'), roughness: 0.8 })
       );
       stem.rotation.z = 1.38;
       flower.add(stem);
-      const petal = new THREE.Mesh(
-        new THREE.DodecahedronGeometry(0.056, 0),
-        new THREE.MeshStandardMaterial({ color: '#e2d7c7', roughness: 0.62 })
+      const petalMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({ color: toLinearIfPP('#efe3d2'), roughness: 0.58 }),
+        { key: 'immszkyy-sss-petal', rimStrength: 0.5, rimPower: 2.6, sssColor: '#ffd4a3', sssStrength: RCFG.sssStrength * 0.55 }
       );
+      const petal = new THREE.Mesh(new THREE.DodecahedronGeometry(0.056, 0), petalMat);
       petal.position.set(0.14, 0.02, 0);
       flower.add(petal);
       flower.position.set(0.46, 0.54, 0.1);
       flower.rotation.y = 0.6;
       bench.add(flower);
 
-      // ---------- KIOS KOPI MINI HANGAT (sentuhan D' Alay Café) ----------
+      // ---------- KIOS KOPI MINI HANGAT (D' Alay Café) ----------
       const kiosk = new THREE.Group();
-      const kBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.05, 1.55), woodDarkMat);
+      const kBase = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(2.6, 1.05, 1.55)), woodDarkMat);
       kBase.position.y = 0.525;
       kBase.castShadow = true;
       kBase.receiveShadow = true;
       kiosk.add(kBase);
 
-      const kCounter = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.08, 1.72), woodMat);
+      const kCounter = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(2.85, 0.08, 1.72)), woodMat);
       kCounter.position.y = 1.08;
+      kCounter.castShadow = true;
+      kCounter.receiveShadow = true;
       kiosk.add(kCounter);
 
       [[-1.18, -0.68], [1.18, -0.68], [-1.18, 0.68], [1.18, 0.68]].forEach(([px, pz]) => {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.25, 0.09), woodMat);
+        const post = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(0.09, 1.25, 0.09)), woodMat);
         post.position.set(px, 1.72, pz);
+        post.castShadow = true;
         kiosk.add(post);
       });
 
       const kRoof = new THREE.Mesh(
         new THREE.ConeGeometry(2.35, 0.85, 4),
-        new THREE.MeshStandardMaterial({ color: '#4c2623', roughness: 0.78 })
+        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#4c2623'), bumpMap: woodBumpTex, bumpScale: 0.05, roughness: 0.72 }), { key: 'immszkyy-kroof', rimStrength: 0.55, rimPower: 3.0 })
       );
       kRoof.position.y = 2.75;
       kRoof.rotation.y = Math.PI / 4;
+      kRoof.castShadow = true;
       kiosk.add(kRoof);
 
-      // Jendela hangat dalam kios
+      // Jendela emissive terang agar memicu 10 Emissive Bloom
       const kWindow = new THREE.Mesh(
         new THREE.PlaneGeometry(2.1, 0.95),
-        new THREE.MeshBasicMaterial({ color: '#f3be72' })
+        new THREE.MeshBasicMaterial({ color: toLinearIfPP('#ffcb7a') })
       );
       kWindow.position.set(0, 1.62, -0.6);
       kiosk.add(kWindow);
 
-      // Cangkir kecil di meja kios
       const cup = new THREE.Mesh(
         new THREE.CylinderGeometry(0.06, 0.045, 0.11, 10),
-        new THREE.MeshStandardMaterial({ color: '#efeae1', roughness: 0.35 })
+        new THREE.MeshStandardMaterial({ color: toLinearIfPP('#efeae1'), roughness: 0.35 })
       );
       cup.position.set(0.35, 1.17, 0.52);
       kiosk.add(cup);
 
-      const kioskLight = new THREE.PointLight('#f3be72', 2.2, 10, 1.8);
+      const kioskLight = new THREE.PointLight(toLinearIfPP('#f3be72'), 3.2, 12, 1.7);
       kioskLight.position.set(0, 1.75, 0.8);
       kiosk.add(kioskLight);
 
       const kioskHalo = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: warmGlowTex, color: '#f2b96c', transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.SpriteMaterial({ map: warmGlowTex, color: toLinearIfPP('#f2b96c'), transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false })
       );
-      kioskHalo.scale.set(4.6, 3.2, 1);
+      kioskHalo.scale.set(4.8, 3.3, 1);
       kioskHalo.position.set(0, 1.65, 0.5);
       kiosk.add(kioskHalo);
 
       kiosk.position.set(-7.6, 0, -10.8);
       kiosk.rotation.y = 0.52;
       scene.add(kiosk);
-      addContactShadow(-7.6, -10.8, 3.8, 2.5, 0.6);
+      addContactAO(-7.6, -10.8, 4.1, 2.7, 0.7);
 
-      // ---------- LAMPU JALAN TUNGSTEN + HALO SPRITE ----------
+      // ---------- LAMPU JALAN TUNGSTEN + HALO EMISSIVE ----------
       function buildLamp(x, z, intensity) {
         const g = new THREE.Group();
         const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 0.24, 8), ironMat);
@@ -2038,69 +2574,68 @@
 
         const cap = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.18, 8), ironMat);
         cap.position.y = 4.3;
+        cap.castShadow = true;
         g.add(cap);
 
         const bulb = new THREE.Mesh(
-          new THREE.OctahedronGeometry(0.14, 1),
-          new THREE.MeshBasicMaterial({ color: CONFIG.colors.lampCore })
+          new THREE.OctahedronGeometry(0.15, 1),
+          new THREE.MeshBasicMaterial({ color: toLinearIfPP('#fff0d4') })
         );
         bulb.position.y = 4.12;
         g.add(bulb);
 
         const halo = new THREE.Sprite(
-          new THREE.SpriteMaterial({ map: warmGlowTex, color: CONFIG.colors.lampWarm, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false })
+          new THREE.SpriteMaterial({ map: warmGlowTex, color: toLinearIfPP(CONFIG.colors.lampWarm), transparent: true, opacity: 0.62, blending: THREE.AdditiveBlending, depthWrite: false })
         );
-        halo.scale.set(2.4, 2.4, 1);
+        halo.scale.set(2.5, 2.5, 1);
         halo.position.y = 4.12;
         g.add(halo);
 
-        const light = new THREE.PointLight(CONFIG.colors.lampWarm, intensity, 15, 1.75);
+        const light = new THREE.PointLight(toLinearIfPP(CONFIG.colors.lampWarm), intensity, 16, 1.65);
         light.position.set(0, 3.96, 0);
-        if (!isMobile && intensity > 2.3) {
-          light.castShadow = true;
-          light.shadow.mapSize.set(512, 512);
-        }
         g.add(light);
 
         const cone = new THREE.Mesh(
           new THREE.ConeGeometry(1.85, 4.1, 16, 1, true),
-          new THREE.MeshBasicMaterial({ color: CONFIG.colors.lampWarm, transparent: true, opacity: 0.042, side: THREE.DoubleSide, depthWrite: false })
+          new THREE.MeshBasicMaterial({ color: toLinearIfPP(CONFIG.colors.lampWarm), transparent: true, opacity: 0.045, side: THREE.DoubleSide, depthWrite: false })
         );
         cone.position.y = 2.08;
         g.add(cone);
 
         g.position.set(x, 0, z);
         scene.add(g);
-        addContactShadow(x, z, 0.9, 0.9, 0.55);
+        addContactAO(x, z, 1.05, 1.05, 0.65);
         return { light, halo, baseIntensity: intensity };
       }
 
-      const mainLamp = buildLamp(-2.15, -1.15, 3.2);
-      const bridgeLamp = buildLamp(4.8, -10.8, 2.8);
-      const backLamp = buildLamp(-4.2, -12.0, 1.5);
+      const mainLamp = buildLamp(-2.15, -1.15, 4.6);
+      const bridgeLamp = buildLamp(4.8, -10.8, 4.0);
+      const backLamp = buildLamp(-4.2, -12.0, 2.2);
 
-      // Lampu aksen lembut yang berubah warna saat user menyorot karya di Bab 03
-      const accentLightTarget = new THREE.Color(CONFIG.colors.lampWarm);
-      const accentLight = new THREE.PointLight(CONFIG.colors.lampWarm, 1.2, 16, 1.5);
+      const accentLightTarget = toLinearIfPP(CONFIG.colors.lampWarm);
+      const accentLight = new THREE.PointLight(toLinearIfPP(CONFIG.colors.lampWarm), 1.6, 16, 1.5);
       accentLight.position.set(2.4, 3.2, -9.2);
       scene.add(accentLight);
       onWorkAccentChange = (hex) => {
-        accentLightTarget.set(hex);
+        accentLightTarget.copy(toLinearIfPP(hex));
       };
 
-      // ---------- JEMBATAN KAYU & DUA SILUET BERPAYUNG ----------
+      // ---------- JEMBATAN KAYU & DUA SILUET BERPAYUNG (SSS + FRESNEL) ----------
       const bridge = new THREE.Group();
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.2, 2.35), woodMat);
+      const deck = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(6.0, 0.2, 2.35)), woodMat);
       deck.position.y = 0.38;
+      deck.castShadow = true;
       deck.receiveShadow = true;
       bridge.add(deck);
       [-1.1, 1.1].forEach((rz) => {
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.08, 0.08), woodMat);
+        const rail = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(6.0, 0.08, 0.08)), woodMat);
         rail.position.set(0, 1.06, rz);
+        rail.castShadow = true;
         bridge.add(rail);
         [-2.7, -1.35, 0, 1.35, 2.7].forEach((px) => {
-          const post = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.72, 0.1), woodMat);
+          const post = new THREE.Mesh(ensureUv2(new THREE.BoxGeometry(0.1, 0.72, 0.1)), woodMat);
           post.position.set(px, 0.72, rz);
+          post.castShadow = true;
           bridge.add(post);
         });
       });
@@ -2108,12 +2643,16 @@
       bridge.rotation.y = 0.18;
       scene.add(bridge);
 
-      function buildSilhouette(coatColor, heightScale) {
+      function buildSilhouette(coatColor, heightScale, key) {
         const person = new THREE.Group();
-        const mat = new THREE.MeshStandardMaterial({ color: coatColor, roughness: 0.7 });
+        const mat = enhanceStandardMaterial(
+          new THREE.MeshStandardMaterial({ color: toLinearIfPP(coatColor), bumpMap: fabricBumpTex, bumpScale: RCFG.bumpScaleFabric, roughness: 0.68 }),
+          { key, rimStrength: 0.85, rimPower: 2.6 }
+        );
         const legL = new THREE.Group();
         const legLM = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.14), mat);
         legLM.position.y = -0.32;
+        legLM.castShadow = true;
         legL.add(legLM);
         legL.position.set(-0.1, 0.65, 0);
         person.add(legL);
@@ -2121,19 +2660,22 @@
         const legR = new THREE.Group();
         const legRM = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.14), mat);
         legRM.position.y = -0.32;
+        legRM.castShadow = true;
         legR.add(legRM);
         legR.position.set(0.1, 0.65, 0);
         person.add(legR);
 
         const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.72, 7), mat);
         torso.position.y = 1.0;
+        torso.castShadow = true;
         person.add(torso);
 
         const head = new THREE.Mesh(
           new THREE.IcosahedronGeometry(0.16, 1),
-          new THREE.MeshStandardMaterial({ color: '#2a2f3d', roughness: 0.6 })
+          enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#2a2f3d'), roughness: 0.58 }), { key: key + '-hd', rimStrength: 0.8, rimPower: 2.5 })
         );
         head.position.y = 1.54;
+        head.castShadow = true;
         person.add(head);
 
         person.scale.setScalar(heightScale);
@@ -2141,23 +2683,32 @@
       }
 
       const couple = new THREE.Group();
-      const silA = buildSilhouette('#1f2636', 1.0);
+      const silA = buildSilhouette('#1f2636', 1.0, 'immszkyy-sil-a');
       silA.group.position.set(-0.24, 0, 0);
       couple.add(silA.group);
-      const silB = buildSilhouette('#382f42', 0.92);
+      const silB = buildSilhouette('#382f42', 0.92, 'immszkyy-sil-b');
       silB.group.position.set(0.24, 0, 0.05);
       couple.add(silB.group);
 
-      const umbrella = new THREE.Mesh(
-        new THREE.ConeGeometry(0.96, 0.36, 10, 1, true),
-        new THREE.MeshStandardMaterial({ color: '#eac080', roughness: 0.38, side: THREE.DoubleSide })
+      // Payung emas dengan 06 Subsurface Scattering + 08 Fresnel Rim
+      const umbrellaMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({
+          color: toLinearIfPP('#f0c47a'),
+          emissive: toLinearIfPP('#8a521b'),
+          emissiveIntensity: 0.45,
+          roughness: 0.34,
+          side: THREE.DoubleSide,
+        }),
+        { key: 'immszkyy-sss-umbrella', rimStrength: 0.9, rimPower: 2.4, sssColor: '#ffcf7a', sssStrength: RCFG.sssStrength * 0.85 }
       );
+      const umbrella = new THREE.Mesh(new THREE.ConeGeometry(0.96, 0.36, 10, 1, true), umbrellaMat);
       umbrella.position.set(0, 1.98, 0);
+      umbrella.castShadow = true;
       couple.add(umbrella);
       const uStem = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.9, 6), ironMat);
       uStem.position.set(0, 1.54, 0);
       couple.add(uStem);
-      const coupleLight = new THREE.PointLight('#f5cb88', 1.65, 6, 2);
+      const coupleLight = new THREE.PointLight(toLinearIfPP('#f5cb88'), 2.4, 7.0, 1.9);
       coupleLight.position.set(0, 1.75, 0.1);
       couple.add(coupleLight);
 
@@ -2165,9 +2716,15 @@
       couple.rotation.y = Math.PI * 0.46;
       scene.add(couple);
 
-      // ---------- POHON LOW-POLY (dengan variasi skala & bayangan dasar) ----------
-      const treeMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.treeFoliage, roughness: 0.92 });
-      const trunkMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.woodDark, roughness: 0.95 });
+      // ---------- POHON LOW-POLY (DENGAN 04 AO & 05 SHADOW) ----------
+      const treeMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({ color: toLinearIfPP(CONFIG.colors.treeFoliage), bumpMap: groundBumpTex, bumpScale: 0.04, roughness: 0.88 }),
+        { key: 'immszkyy-tree', rimStrength: 0.42, rimPower: 3.4, heightFog: 1.0 }
+      );
+      const trunkMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({ color: toLinearIfPP(CONFIG.colors.woodDark), bumpMap: woodBumpTex, bumpScale: 0.07, roughness: 0.92 }),
+        { key: 'immszkyy-trunk', rimStrength: 0.28, rimPower: 3.6 }
+      );
       const treeSpots = [
         [-6.6, -5.2, 1.12], [-9.2, -1.0, 0.94], [7.0, -4.0, 1.18], [8.8, -12.6, 1.32],
         [-3.4, -17.0, 1.24], [1.6, -19.6, 1.42], [6.4, -18.8, 1.12], [-8.8, -19.4, 1.35],
@@ -2177,27 +2734,50 @@
         const t = new THREE.Group();
         const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.21, 1.55, 6), trunkMat);
         trunk.position.y = 0.775;
+        trunk.castShadow = true;
         t.add(trunk);
         const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.12, 2.35, 6), treeMat);
         f1.position.y = 2.45;
         f1.rotation.y = i * 0.5;
+        f1.castShadow = true;
         t.add(f1);
         const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.84, 1.95, 6), treeMat);
         f2.position.y = 3.55;
         f2.rotation.y = i * 0.8 + 0.4;
+        f2.castShadow = true;
         t.add(f2);
         t.position.set(x, 0, z);
         t.scale.setScalar(s);
         scene.add(t);
-        addContactShadow(x, z, 2.1 * s, 2.1 * s, 0.45);
+        addContactAO(x, z, 2.25 * s, 2.25 * s, 0.52);
       });
 
-      // ---------- FIGUR BADUT LOW-POLY (metafora visual latar) ----------
+      // ---------- FIGUR BADUT LOW-POLY (02 FABRIC BUMP + 08 FRESNEL RIM) ----------
       const clown = new THREE.Group();
-      const suitMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.clownSuit, roughness: 0.72 });
-      const accentMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.clownAccent, roughness: 0.6 });
-      const skinMat = new THREE.MeshStandardMaterial({ color: '#ddd8ce', roughness: 0.56 });
-      const redMat = new THREE.MeshStandardMaterial({ color: CONFIG.colors.balloon, roughness: 0.3 });
+      const suitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.clownSuit),
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric,
+        roughness: 0.68,
+      }), { key: 'immszkyy-suit', rimStrength: 0.92, rimPower: 2.5 });
+
+      const accentMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.clownAccent),
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric * 0.8,
+        roughness: 0.58,
+      }), { key: 'immszkyy-accent', rimStrength: 0.78, rimPower: 2.6 });
+
+      const skinMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP('#e0dad0'),
+        roughness: 0.52,
+      }), { key: 'immszkyy-skin', rimStrength: 0.72, rimPower: 2.4, sssColor: '#ffb8a0', sssStrength: 0.25 });
+
+      const redMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.balloon),
+        roughness: 0.28,
+        metalness: 0.08,
+      }), { key: 'immszkyy-red', rimStrength: 0.82, rimPower: 2.6, sssColor: '#ff5244', sssStrength: 0.3 });
 
       const cLegL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), suitMat);
       cLegL.position.set(-0.12, 0.33, 0);
@@ -2212,6 +2792,7 @@
       [-0.12, 0.12].forEach((sx) => {
         const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.12, 0.38), redMat);
         shoe.position.set(sx, 0.06, 0.1);
+        shoe.castShadow = true;
         clown.add(shoe);
       });
 
@@ -2231,6 +2812,7 @@
       const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.068, 6, 12), accentMat);
       collar.rotation.x = Math.PI / 2;
       collar.position.y = 0.78;
+      collar.castShadow = true;
       torsoPivot.add(collar);
 
       const headPivot = new THREE.Group();
@@ -2243,10 +2825,10 @@
       nose.position.set(0, 0.19, 0.2);
       headPivot.add(nose);
 
-      // Topi kerucut (diletakkan di bangku pada Bab 06)
       const hatOnHead = new THREE.Group();
       const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 7), redMat);
       hatCone.position.y = 0.21;
+      hatCone.castShadow = true;
       hatOnHead.add(hatCone);
       const pom = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), accentMat);
       pom.position.y = 0.43;
@@ -2266,6 +2848,7 @@
       armR.position.set(0.28, 0.72, 0);
       const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.54, 0.13), suitMat);
       armRMesh.position.y = -0.23;
+      armRMesh.castShadow = true;
       armR.add(armRMesh);
       const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 6, 10), accentMat);
       cuffR.rotation.x = Math.PI / 2;
@@ -2277,6 +2860,7 @@
       armL.position.set(-0.28, 0.72, 0);
       const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.54, 0.13), suitMat);
       armLMesh.position.y = -0.23;
+      armLMesh.castShadow = true;
       armL.add(armLMesh);
       const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 6, 10), accentMat);
       cuffL.rotation.x = Math.PI / 2;
@@ -2291,31 +2875,38 @@
       clown.position.set(-0.55, 0, 0.15);
       clown.rotation.y = 0.25;
       scene.add(clown);
-      addContactShadow(-0.55, 0.15, 1.3, 1.1, 0.72);
+      addContactAO(-0.55, 0.15, 1.45, 1.25, 0.82);
 
-      // ---------- BALON MERAH & TALI 16-SEGMEN DINAMIS ----------
+      // ---------- BALON MERAH (06 SUBSURFACE SCATTERING + 08 FRESNEL + 10 BLOOM) ----------
       const balloonGroup = new THREE.Group();
-      const balloonMat = new THREE.MeshStandardMaterial({
-        color: CONFIG.colors.balloon,
-        emissive: CONFIG.colors.balloonGlow,
-        emissiveIntensity: 0.48,
-        roughness: 0.22,
-        metalness: 0.14,
+      const balloonMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP(CONFIG.colors.balloon),
+        emissive: toLinearIfPP('#d4281e'),
+        emissiveIntensity: 0.92,
+        roughness: 0.18,
+        metalness: 0.1,
+      }), {
+        key: 'immszkyy-sss-balloon',
+        rimStrength: 1.05,
+        rimPower: 2.1,
+        sssColor: '#ff5c42',
+        sssStrength: RCFG.sssStrength,
       });
-      const balloonBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 16), balloonMat);
+      const balloonBody = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 18), balloonMat);
       balloonBody.scale.set(0.94, 1.16, 0.94);
+      balloonBody.castShadow = true;
       balloonGroup.add(balloonBody);
       const knot = new THREE.Mesh(new THREE.ConeGeometry(0.052, 0.085, 6), balloonMat);
       knot.position.y = -0.34;
       balloonGroup.add(knot);
 
       const balloonHalo = new THREE.Sprite(
-        new THREE.SpriteMaterial({ map: redGlowTex, color: CONFIG.colors.balloon, transparent: true, opacity: 0.52, blending: THREE.AdditiveBlending, depthWrite: false })
+        new THREE.SpriteMaterial({ map: redGlowTex, color: toLinearIfPP(CONFIG.colors.balloon), transparent: true, opacity: 0.56, blending: THREE.AdditiveBlending, depthWrite: false })
       );
-      balloonHalo.scale.set(1.9, 1.9, 1);
+      balloonHalo.scale.set(2.0, 2.0, 1);
       balloonGroup.add(balloonHalo);
 
-      const balloonGlow = new THREE.PointLight(CONFIG.colors.balloon, 1.5, 7, 2);
+      const balloonGlow = new THREE.PointLight(toLinearIfPP(CONFIG.colors.balloon), 2.4, 8.5, 1.9);
       balloonGlow.position.set(0, -0.05, 0.18);
       balloonGroup.add(balloonGlow);
       scene.add(balloonGroup);
@@ -2350,7 +2941,7 @@
       });
       scene.add(new THREE.LineSegments(rainGeo, rainMat));
 
-      // ---------- KUNANG-KUNANG / PARTIKEL HANGAT ----------
+      // ---------- KUNANG-KUNANG / PARTIKEL EMISSIVE ----------
       const sparkCount = isMobile ? 42 : 84;
       const sparkPos = new Float32Array(sparkCount * 3);
       const sparkMeta = [];
@@ -2368,13 +2959,122 @@
       const sparkMat = new THREE.PointsMaterial({
         map: warmGlowTex,
         color: CONFIG.colors.firefly,
-        size: 0.28,
+        size: 0.3,
         transparent: true,
-        opacity: 0.26,
+        opacity: 0.3,
         blending: THREE.AdditiveBlending,
         depthWrite: false,
       });
       scene.add(new THREE.Points(sparkGeo, sparkMat));
+
+      // =================================================================
+      // 10 EMISSIVE BLOOM + 11 ACES TONE MAPPING (PIPELINE MANDIRI)
+      // =================================================================
+      const quadScene = new THREE.Scene();
+      const quadCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+      const quadGeo = new THREE.PlaneGeometry(2, 2);
+
+      const postVert = `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = vec4(position.xy, 0.0, 1.0);
+        }
+      `;
+
+      // Pass A: Ambil area terang (emissive bloom threshold + soft knee)
+      const brightMat = new THREE.ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          tInput: { value: null },
+          uThreshold: { value: RCFG.bloomThreshold },
+        },
+        vertexShader: postVert,
+        fragmentShader: `
+          uniform sampler2D tInput;
+          uniform float uThreshold;
+          varying vec2 vUv;
+          void main() {
+            vec3 c = texture2D(tInput, vUv).rgb;
+            float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
+            float maxC = max(c.r, max(c.g, c.b));
+            // Campur luminance & max-channel agar balon merah ikut berpendar selektif
+            float energy = mix(lum, maxC, 0.48);
+            float knee = 0.24;
+            float soft = clamp((energy - uThreshold + knee) / (2.0 * knee), 0.0, 1.0);
+            soft = soft * soft * (3.0 - 2.0 * soft);
+            float contrib = max(soft, step(uThreshold + knee, energy));
+            gl_FragColor = vec4(c * contrib, 1.0);
+          }
+        `,
+      });
+
+      // Pass B: Gaussian blur separable (H / V ping-pong)
+      const blurMat = new THREE.ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          tInput: { value: null },
+          uTexel: { value: new THREE.Vector2(1 / 512, 0) },
+        },
+        vertexShader: postVert,
+        fragmentShader: `
+          uniform sampler2D tInput;
+          uniform vec2 uTexel;
+          varying vec2 vUv;
+          void main() {
+            vec3 sum = texture2D(tInput, vUv).rgb * 0.227027;
+            sum += texture2D(tInput, vUv + uTexel * 1.384615).rgb * 0.316216;
+            sum += texture2D(tInput, vUv - uTexel * 1.384615).rgb * 0.316216;
+            sum += texture2D(tInput, vUv + uTexel * 3.230769).rgb * 0.070270;
+            sum += texture2D(tInput, vUv - uTexel * 3.230769).rgb * 0.070270;
+            gl_FragColor = vec4(sum, 1.0);
+          }
+        `,
+      });
+
+      // Pass C: Gabung scene + bloom, terapkan 11 ACES Filmic Tone Mapping + sRGB gamma
+      const compositeMat = new THREE.ShaderMaterial({
+        depthTest: false,
+        depthWrite: false,
+        uniforms: {
+          tScene: { value: null },
+          tBloom: { value: null },
+          uBloomStrength: { value: RCFG.bloomStrength },
+          uExposure: { value: RCFG.exposure },
+        },
+        vertexShader: postVert,
+        fragmentShader: `
+          uniform sampler2D tScene;
+          uniform sampler2D tBloom;
+          uniform float uBloomStrength;
+          uniform float uExposure;
+          varying vec2 vUv;
+          // Kurva Narkowicz ACES Filmic Tone Mapping
+          vec3 acesFilm(vec3 x) {
+            float a = 2.51;
+            float b = 0.03;
+            float c = 2.43;
+            float d = 0.59;
+            float e = 0.14;
+            return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+          }
+          void main() {
+            vec3 col = texture2D(tScene, vUv).rgb;
+            vec3 bloom = texture2D(tBloom, vUv).rgb;
+            col += bloom * uBloomStrength;
+            col *= uExposure;
+            col = acesFilm(col);
+            // Linear -> sRGB encoding dilakukan tepat sekali di akhir
+            col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+
+      const quadMesh = new THREE.Mesh(quadGeo, compositeMat);
+      quadScene.add(quadMesh);
 
       // ---------- PARALLAX KURSOR HALUS (DESKTOP) ----------
       let pointerX = 0;
@@ -2396,6 +3096,9 @@
       const currentPos = new THREE.Vector3().copy(camCurve.getPointAt(0));
       const currentLook = new THREE.Vector3().copy(lookCurve.getPointAt(0));
       const _fogColor = new THREE.Color();
+      const _rimDusk = toLinearIfPP('#7c9ad8');
+      const _rimDawn = toLinearIfPP('#f2bf7c');
+      const _reflTarget = new THREE.Vector3();
       let smoothedProgress = getScrollProgress();
       let lastFov = baseFov;
 
@@ -2431,7 +3134,6 @@
         camera.position.copy(currentPos);
         camera.lookAt(currentLook);
 
-        // FOV sedikit melebar pada pergerakan dramatis (Bab 03 -> 05)
         const velocity = Math.min(1, Math.abs(rawProgress - smoothedProgress) * 14);
         const desiredFov = baseFov + (reducedMotion ? 0 : velocity * 4.0);
         if (Math.abs(desiredFov - lastFov) > 0.02) {
@@ -2440,14 +3142,19 @@
           camera.updateProjectionMatrix();
         }
 
-        // Transisi langit, kabut & bintang dari gerimis senja ke fajar tenang
+        // Transisi langit, kabut, rim & bintang (senja -> fajar)
         const calm = smoothstep(0.62, 0.94, smoothedProgress);
         skyUniforms.uBlend.value = calm;
+        skyUniforms.uTime.value = reducedMotion ? 0 : t;
+        sharedShaderUniforms.uTime.value = t;
+        sharedShaderUniforms.uRimColor.value.copy(_rimDusk).lerp(_rimDawn, calm);
         _fogColor.copy(fogDuskColor).lerp(fogDawnColor, calm);
         scene.fog.color.copy(_fogColor);
-        scene.fog.density = 0.043 - calm * 0.019;
-        hemi.intensity = 0.65 + calm * 0.25;
-        starMat.opacity = 0.06 + calm * 0.65;
+        scene.fog.density = RCFG.fogDensityBase - calm * 0.017;
+        sharedShaderUniforms.uFogHorizon.value.copy(_fogColor);
+        hemi.intensity = 0.85 + calm * 0.28;
+        duskDir.intensity = 1.55 + calm * 0.38;
+        starMat.opacity = 0.06 + calm * 0.68;
         AmbientAudio.updateRainMix(calm);
 
         // Warna sorotan karya di Bab 03
@@ -2455,23 +3162,18 @@
         const workFocus = smoothstep(0.30, 0.42, smoothedProgress) * (1 - smoothstep(0.54, 0.66, smoothedProgress));
         accentLight.intensity = 0.6 + workFocus * 1.9;
 
-        // Kedipan lembut lampu jalan
         if (!reducedMotion) {
           mainLamp.light.intensity = mainLamp.baseIntensity + Math.sin(t * 2.0) * 0.1;
           bridgeLamp.light.intensity = bridgeLamp.baseIntensity + Math.cos(t * 1.7) * 0.08;
           backLamp.light.intensity = backLamp.baseIntensity + Math.sin(t * 1.4 + 1) * 0.06;
-        }
-
-        // Napas halus & gerak kepala figur latar
-        if (!reducedMotion) {
           torsoPivot.rotation.z = Math.sin(t * 1.1) * 0.014;
           torsoPivot.position.y = 0.66 + Math.sin(t * 1.6) * 0.008;
         }
+
         const lookDown = smoothstep(0.12, 0.26, smoothedProgress) * (1 - smoothstep(0.44, 0.56, smoothedProgress));
         const lookUp = smoothstep(0.52, 0.72, smoothedProgress) * (1 - smoothstep(0.84, 0.96, smoothedProgress));
         headPivot.rotation.x = lookDown * 0.24 - lookUp * 0.36;
 
-        // Topi dilepas & diletakkan di bangku pada Bab 06
         const hatOff = smoothedProgress > 0.87;
         hatOnHead.visible = !hatOff;
         hatOnBench.visible = hatOff;
@@ -2497,10 +3199,9 @@
           handWorld.z + swayZ + balloonDriftZ
         );
         balloonGroup.rotation.z = reducedMotion ? 0 : Math.sin(t * 1.2) * 0.08;
-        balloonGlow.intensity = Math.max(0.15, 1.5 * (1 - floatAfter * 0.82));
-        balloonHalo.material.opacity = Math.max(0.1, 0.52 * (1 - floatAfter * 0.7));
+        balloonGlow.intensity = Math.max(0.22, 2.4 * (1 - floatAfter * 0.8));
+        balloonHalo.material.opacity = Math.max(0.12, 0.56 * (1 - floatAfter * 0.68));
 
-        // Tali balon 16 segmen
         const posArr = stringGeo.attributes.position.array;
         const startX = handWorld.x;
         const startY = handWorld.y;
@@ -2518,7 +3219,6 @@
         }
         stringGeo.attributes.position.needsUpdate = true;
 
-        // Dua siluet berjalan pelan melintasi jembatan
         const walkP = smoothstep(0.22, 0.72, smoothedProgress);
         couple.position.x = 0.8 + walkP * 4.3;
         couple.position.z = -10.4 + Math.sin(walkP * Math.PI) * 0.12;
@@ -2530,7 +3230,6 @@
           silB.legR.rotation.x = swing;
         }
 
-        // Hujan mereda menjelang akhir
         const rainIntensity = reducedMotion ? 0 : Math.max(0.14, 1 - calm * 0.86);
         rainMat.opacity = 0.34 * rainIntensity;
         if (!reducedMotion) {
@@ -2569,9 +3268,82 @@
           }
           sparkGeo.attributes.position.needsUpdate = true;
         }
-        sparkMat.opacity = 0.24 + calm * 0.52;
+        sparkMat.opacity = 0.28 + calm * 0.54;
 
-        renderer.render(scene, camera);
+        // Sinkronisasi uniform shader air (07 Planar Reflection)
+        puddleUniforms.uTime.value = reducedMotion ? 0 : t;
+        puddleUniforms.uRain.value = rainIntensity;
+        puddleUniforms.uFogColor.value.copy(_fogColor);
+        puddleUniforms.uFogDensity.value = scene.fog.density;
+
+        if (usePostProcess && sceneRT && bloomRT1 && bloomRT2 && reflRT) {
+          // Update Directional Shadow map cukup 1x per frame (dipakai pass refleksi & scene)
+          renderer.shadowMap.needsUpdate = true;
+
+          // PASS 1: 07 Planar Reflection (cerminkan kamera terhadap bidang air y = PLANE_Y)
+          reflCamera.fov = camera.fov;
+          reflCamera.aspect = camera.aspect;
+          reflCamera.updateProjectionMatrix();
+          reflCamera.position.set(camera.position.x, 2 * PLANE_Y - camera.position.y, camera.position.z);
+          _reflTarget.set(currentLook.x, 2 * PLANE_Y - currentLook.y, currentLook.z);
+          reflCamera.up.set(0, 1, 0);
+          reflCamera.lookAt(_reflTarget);
+          reflCamera.updateMatrixWorld(true);
+          reflMatrix.multiplyMatrices(reflCamera.projectionMatrix, reflCamera.matrixWorldInverse);
+
+          ground.visible = false;
+          path.visible = false;
+          puddleGroup.visible = false;
+          aoDiscGroup.visible = false;
+          rippleGroup.visible = false;
+          renderer.setRenderTarget(reflRT);
+          renderer.clear();
+          renderer.render(scene, reflCamera);
+          ground.visible = true;
+          path.visible = true;
+          puddleGroup.visible = true;
+          aoDiscGroup.visible = true;
+          rippleGroup.visible = true;
+
+          // PASS 2: Render adegan penuh (Linear) ke sceneRT
+          renderer.setRenderTarget(sceneRT);
+          renderer.clear();
+          renderer.render(scene, camera);
+
+          // PASS 3: 10 Emissive Bloom — bright pass extraction
+          brightMat.uniforms.tInput.value = sceneRT.texture;
+          quadMesh.material = brightMat;
+          renderer.setRenderTarget(bloomRT1);
+          renderer.render(quadScene, quadCam);
+
+          // PASS 4: Separable Gaussian Blur (2 iterasi ping-pong H + V)
+          const invBw = 1 / bloomRT1.width;
+          const invBh = 1 / bloomRT1.height;
+          quadMesh.material = blurMat;
+          for (let b = 0; b < 2; b++) {
+            const spread = b === 0 ? 1.15 : 2.15;
+            blurMat.uniforms.tInput.value = bloomRT1.texture;
+            blurMat.uniforms.uTexel.value.set(invBw * spread, 0);
+            renderer.setRenderTarget(bloomRT2);
+            renderer.render(quadScene, quadCam);
+
+            blurMat.uniforms.tInput.value = bloomRT2.texture;
+            blurMat.uniforms.uTexel.value.set(0, invBh * spread);
+            renderer.setRenderTarget(bloomRT1);
+            renderer.render(quadScene, quadCam);
+          }
+
+          // PASS 5: 11 ACES Filmic Tone Mapping + Additive Bloom + sRGB Output
+          compositeMat.uniforms.tScene.value = sceneRT.texture;
+          compositeMat.uniforms.tBloom.value = bloomRT1.texture;
+          quadMesh.material = compositeMat;
+          renderer.setRenderTarget(null);
+          renderer.render(quadScene, quadCam);
+        } else {
+          renderer.shadowMap.needsUpdate = true;
+          renderer.render(scene, camera);
+        }
+
         requestAnimationFrame(renderFrame);
       }
 
@@ -2583,8 +3355,18 @@
         camera.aspect = w / h;
         camera.fov = baseFov;
         camera.updateProjectionMatrix();
+        const dpr = getDpr(w);
+        renderer.setPixelRatio(dpr);
         renderer.setSize(w, h);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w <= 820 ? 1.5 : 2));
+        if (usePostProcess && sceneRT && bloomRT1 && bloomRT2) {
+          const pw = Math.max(1, Math.floor(w * dpr));
+          const ph = Math.max(1, Math.floor(h * dpr));
+          const bw = Math.max(2, Math.floor(pw * 0.5));
+          const bh = Math.max(2, Math.floor(ph * 0.5));
+          sceneRT.setSize(pw, ph);
+          bloomRT1.setSize(bw, bh);
+          bloomRT2.setSize(bw, bh);
+        }
       });
 
       canvas.addEventListener('webglcontextlost', (e) => {
