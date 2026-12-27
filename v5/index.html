@@ -1924,11 +1924,82 @@
         return [a, a, a];
       });
 
-      // Kain tenun halus untuk kostum badut
+      // Kain tenun halus (bump + roughness prosedural)
       const fabricBumpTex = makeDataTextureFromFn(128, 3, 3, false, (u, v) => {
         const weave = (Math.sin(u * Math.PI * 32) * Math.sin(v * Math.PI * 32)) * 0.22;
         const n = fbmTileable(u, v, 8, 2, 62.1) * 0.4;
         const g = Math.floor((0.5 + weave + n - 0.2) * 255);
+        return [g, g, g];
+      });
+      const fabricRoughTex = makeDataTextureFromFn(128, 3, 3, false, (u, v) => {
+        const n = fbmTileable(u, v, 6, 3, 71.4);
+        const r = Math.floor((0.54 + n * 0.34) * 255);
+        return [r, r, r];
+      });
+
+      // Besi lembap (bump pitting tipis + roughness goresan air hujan)
+      const ironBumpTex = makeDataTextureFromFn(128, 2, 2, false, (u, v) => {
+        const n = fbmTileable(u, v, 8, 3, 88.2);
+        const g = Math.floor((0.35 + n * 0.4) * 255);
+        return [g, g, g];
+      });
+      const ironRoughTex = makeDataTextureFromFn(128, 2, 4, false, (u, v) => {
+        const streak = fbmTileable(u * 2.0, v * 0.4, 4, 3, 93.7);
+        // Alur air hujan mengilap (0.18), logam lembap matte (0.56)
+        const r = Math.floor((streak < 0.45 ? 0.18 + streak * 0.28 : 0.38 + (streak - 0.45) * 0.36) * 255);
+        return [r, r, r];
+      });
+
+      // Atap sirap kios D' Alay Café (bump + roughness + AO bawah atap)
+      const shingleBumpTex = makeDataTextureFromFn(128, 4, 2, false, (u, v) => {
+        const row = (v * 6) % 1;
+        const col = ((u * 8) + (Math.floor(v * 6) % 2) * 0.5) % 1;
+        const edge = row < 0.08 || col < 0.05 ? 0.2 : 0.72;
+        const n = fbmTileable(u, v, 8, 3, 44.6) * 0.28;
+        const g = Math.floor((edge + n - 0.1) * 255);
+        return [g, g, g];
+      });
+      const shingleRoughTex = makeDataTextureFromFn(128, 4, 2, false, (u, v) => {
+        const n = fbmTileable(u, v, 5, 3, 51.3);
+        const r = Math.floor((0.38 + n * 0.46) * 255);
+        return [r, r, r];
+      });
+      const roofAoTex = makeDataTextureFromFn(128, 1, 1, false, (u, v) => {
+        const n = fbmTileable(u, v, 4, 2, 57.9);
+        const ao = Math.floor((0.48 + v * 0.42 + n * 0.1) * 255);
+        return [ao, ao, ao];
+      });
+
+      // Dedaunan cemara (bump klaster jarum + AO bawah tajuk)
+      const foliageBumpTex = makeDataTextureFromFn(128, 3, 2, false, (u, v) => {
+        const n = fbmTileable(u, v, 10, 4, 37.5);
+        const g = Math.floor(n * 255);
+        return [g, g, g];
+      });
+      const foliageAoTex = makeDataTextureFromFn(128, 1, 1, false, (u, v) => {
+        // Bagian bawah kerucut lebih gelap oleh bayangan cabang
+        const n = fbmTileable(u, v, 5, 2, 41.9);
+        const ao = Math.floor((0.42 + v * 0.48 + n * 0.1) * 255);
+        return [ao, ao, ao];
+      });
+
+      // Lateks balon merah mengilap dengan butiran gerimis
+      const latexBumpTex = makeDataTextureFromFn(128, 2, 2, false, (u, v) => {
+        const n = fbmTileable(u, v, 12, 2, 109.4);
+        const drop = n > 0.72 ? (n - 0.72) * 3.2 : 0.0;
+        const g = Math.floor((0.45 + drop * 0.55) * 255);
+        return [g, g, g];
+      });
+      const latexRoughTex = makeDataTextureFromFn(128, 2, 2, false, (u, v) => {
+        const n = fbmTileable(u, v, 6, 3, 114.2);
+        const r = Math.floor((0.12 + n * 0.22) * 255);
+        return [r, r, r];
+      });
+
+      // Porselen halus untuk topeng di bangku
+      const porcelainBumpTex = makeDataTextureFromFn(128, 2, 2, false, (u, v) => {
+        const n = fbmTileable(u, v, 8, 2, 123.7);
+        const g = Math.floor((0.44 + n * 0.12) * 255);
         return [g, g, g];
       });
 
@@ -1968,6 +2039,7 @@
 
       // Grup khusus agar mudah disembunyikan saat pass Planar Reflection
       const aoDiscGroup = new THREE.Group();
+      aoDiscGroup.renderOrder = 1;
       scene.add(aoDiscGroup);
 
       function addContactAO(x, z, sx, sz, opacity) {
@@ -1987,7 +2059,9 @@
         uTime: { value: 0.0 },
         uRimColor: { value: toLinearIfPP('#7a9ad6') },
         uFogHorizon: { value: fogDuskColor.clone() },
-        uSunDir: { value: new THREE.Vector3(-0.48, 0.36, -0.78).normalize() },
+        uSunDir: { value: new THREE.Vector3(-12, 11, -16).normalize() },
+        uWarmLampPos: { value: new THREE.Vector3(-2.15, 3.96, -1.15) },
+        uWarmLampColor: { value: toLinearIfPP(CONFIG.colors.lampWarm) },
         uHeightFog: { value: RCFG.heightFogStrength },
       };
 
@@ -2005,6 +2079,8 @@
           shader.uniforms.uRimColor = sharedShaderUniforms.uRimColor;
           shader.uniforms.uFogHorizon = sharedShaderUniforms.uFogHorizon;
           shader.uniforms.uSunDir = sharedShaderUniforms.uSunDir;
+          shader.uniforms.uWarmLampPos = sharedShaderUniforms.uWarmLampPos;
+          shader.uniforms.uWarmLampColor = sharedShaderUniforms.uWarmLampColor;
           shader.uniforms.uHeightFog = sharedShaderUniforms.uHeightFog;
           shader.uniforms.uRimPower = { value: rimPower };
           shader.uniforms.uRimStrength = { value: rimStrength };
@@ -2031,9 +2107,12 @@
             .replace(
               '#include <common>',
               `#include <common>
+               uniform float uTime;
                uniform vec3 uRimColor;
                uniform vec3 uFogHorizon;
                uniform vec3 uSunDir;
+               uniform vec3 uWarmLampPos;
+               uniform vec3 uWarmLampColor;
                uniform float uHeightFog;
                uniform float uRimPower;
                uniform float uRimStrength;
@@ -2052,21 +2131,28 @@
                float enhFres = pow(1.0 - enhNdotV, uRimPower);
                gl_FragColor.rgb += uRimColor * enhFres * uRimStrength * 0.42;
 
-               // 06 Subsurface Scattering (wrap + backlit translucency)
+               // 06 Subsurface Scattering (dual backlit: senja + lampu jalan hangat)
                if (uSSSStrength > 0.001) {
                  vec3 sssL = normalize(uSunDir);
                  vec3 backDir = normalize(sssL + enhN * 0.45);
                  float backLit = pow(clamp(dot(enhV, -backDir), 0.0, 1.0), 3.0);
                  float wrap = clamp((dot(enhN, sssL) + 0.55) / 1.55, 0.0, 1.0);
-                 gl_FragColor.rgb += uSSSColor * (backLit * 0.85 + wrap * 0.25) * uSSSStrength * (0.45 + enhFres * 0.55);
+                 vec3 toLamp = uWarmLampPos - vEnhWorldPos;
+                 float lampDist = length(toLamp);
+                 vec3 lampDir = toLamp / max(lampDist, 0.001);
+                 float lampAtt = 1.0 / (1.0 + lampDist * lampDist * 0.06);
+                 float lampBack = pow(clamp(dot(enhV, -normalize(lampDir + enhN * 0.35)), 0.0, 1.0), 2.5) * lampAtt;
+                 gl_FragColor.rgb += uSSSColor * (backLit * 0.8 + wrap * 0.24) * uSSSStrength * (0.45 + enhFres * 0.55);
+                 gl_FragColor.rgb += uSSSColor * uWarmLampColor * lampBack * uSSSStrength * 0.9;
                }
 
                #include <fog_fragment>
 
-               // 09 Distance + Height Atmospheric Fog
+               // 09 Distance + Height Atmospheric Fog dengan modulasi kabut tipis bergerak (01 Noise)
                float enhDist = length(vEnhWorldPos - cameraPosition);
                float hMask = exp(-max(0.0, vEnhWorldPos.y + 0.15) * 0.72);
-               float hFog = (1.0 - exp(-enhDist * 0.042)) * hMask * uHeightFog * uHFogMul * 0.48;
+               float mistWisp = 0.82 + 0.18 * sin(vEnhWorldPos.x * 0.35 + uTime * 0.22) * cos(vEnhWorldPos.z * 0.28 - uTime * 0.18);
+               float hFog = (1.0 - exp(-enhDist * 0.042)) * hMask * mistWisp * uHeightFog * uHFogMul * 0.48;
                gl_FragColor.rgb = mix(gl_FragColor.rgb, uFogHorizon, clamp(hFog, 0.0, 0.72));`
             );
           mat.userData.shader = shader;
@@ -2220,19 +2306,21 @@
 
       const duskDir = new THREE.DirectionalLight(toLinearIfPP('#f2aa78'), 1.55);
       duskDir.position.set(-12, 11, -16);
+      duskDir.target.position.set(0, 0, -4.5);
       duskDir.castShadow = true;
       const shadowRes = isMobile ? 1024 : 2048;
       duskDir.shadow.mapSize.set(shadowRes, shadowRes);
       duskDir.shadow.camera.near = 2;
-      duskDir.shadow.camera.far = 48;
-      duskDir.shadow.camera.left = -16;
-      duskDir.shadow.camera.right = 16;
-      duskDir.shadow.camera.top = 14;
-      duskDir.shadow.camera.bottom = -14;
+      duskDir.shadow.camera.far = 56;
+      duskDir.shadow.camera.left = -18;
+      duskDir.shadow.camera.right = 18;
+      duskDir.shadow.camera.top = 16;
+      duskDir.shadow.camera.bottom = -16;
       duskDir.shadow.bias = -0.00045;
       duskDir.shadow.normalBias = 0.025;
       duskDir.shadow.radius = 2.6;
       scene.add(duskDir);
+      scene.add(duskDir.target);
 
       // Rim fill lembut dari belakang kanan agar siluet berdimensi
       const rimFillDir = new THREE.DirectionalLight(toLinearIfPP('#7ba0de'), 0.62);
@@ -2277,8 +2365,9 @@
       path.receiveShadow = true;
       scene.add(path);
 
-      // ---------- 07 PLANAR REFLECTION PUDDLES (MIRROR + FBM RIPPLES + FRESNEL + FOG) ----------
+      // ---------- 07 PLANAR REFLECTION PUDDLES (MIRROR + FBM RIPPLES + SPECULAR + FRESNEL + FOG) ----------
       const puddleGroup = new THREE.Group();
+      puddleGroup.renderOrder = 2;
       scene.add(puddleGroup);
 
       const puddleUniforms = {
@@ -2291,6 +2380,8 @@
         uFogColor: { value: fogDuskColor.clone() },
         uFogDensity: { value: RCFG.fogDensityBase },
         uReflStrength: { value: RCFG.reflectionStrength },
+        uWarmLampPos: sharedShaderUniforms.uWarmLampPos,
+        uWarmLampColor: sharedShaderUniforms.uWarmLampColor,
       };
 
       const puddleShaderMat = new THREE.ShaderMaterial({
@@ -2319,6 +2410,8 @@
           uniform vec3 uFogColor;
           uniform float uFogDensity;
           uniform float uReflStrength;
+          uniform vec3 uWarmLampPos;
+          uniform vec3 uWarmLampColor;
           varying vec3 vWorldPos;
           varying vec4 vReflCoord;
           varying vec2 vUv;
@@ -2350,14 +2443,21 @@
 
             // Schlick Fresnel pada permukaan air
             vec3 viewDir = normalize(cameraPosition - vWorldPos);
-            float nDotV = max(dot(vec3(0.0, 1.0, 0.0), viewDir), 0.0);
+            vec3 waterN = normalize(vec3(wave.x * 7.5, 1.0, wave.y * 7.5));
+            float nDotV = max(dot(waterN, viewDir), 0.0);
             float fres = 0.06 + 0.94 * pow(1.0 - nDotV, 4.0);
-            vec3 waterCol = mix(uBaseColor * 0.55, reflCol, clamp(fres * uReflStrength + 0.28, 0.0, 0.96));
+            vec3 waterCol = mix(uBaseColor * 0.55, reflCol, clamp(fres * uReflStrength + 0.30, 0.0, 0.96));
 
-            // 09 Distance Fog menyatu pada air
+            // Kilau specular lampu jalan hangat di riak air
+            vec3 lampDir = normalize(uWarmLampPos - vWorldPos);
+            vec3 halfVec = normalize(lampDir + viewDir);
+            float spec = pow(max(dot(waterN, halfVec), 0.0), 48.0);
+            waterCol += uWarmLampColor * spec * 0.72;
+
+            // 09 Distance Fog tipis agar tidak double-fog pada pantulan jarak jauh
             float dist = length(vWorldPos - cameraPosition);
-            float fogF = 1.0 - exp(-pow(dist * uFogDensity, 2.0));
-            waterCol = mix(waterCol, uFogColor, clamp(fogF, 0.0, 1.0));
+            float fogF = (1.0 - exp(-pow(dist * uFogDensity, 2.0))) * 0.45;
+            waterCol = mix(waterCol, uFogColor, clamp(fogF, 0.0, 0.7));
 
             gl_FragColor = vec4(waterCol, alphaMask * (0.72 + fres * 0.24));
           }
@@ -2379,6 +2479,7 @@
       });
 
       const rippleGroup = new THREE.Group();
+      rippleGroup.renderOrder = 3;
       scene.add(rippleGroup);
       const ripples = [];
       const rippleGeo = new THREE.RingGeometry(0.16, 0.19, 24);
@@ -2423,7 +2524,10 @@
 
       const ironMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
         color: toLinearIfPP(CONFIG.colors.iron),
-        roughness: 0.34,
+        bumpMap: ironBumpTex,
+        bumpScale: 0.018,
+        roughnessMap: ironRoughTex,
+        roughness: 1.0,
         metalness: 0.78,
       }), { key: 'immszkyy-iron', rimStrength: 0.65, rimPower: 2.6 });
 
@@ -2465,7 +2569,7 @@
       const maskGroup = new THREE.Group();
       const maskMesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI, 0, Math.PI * 0.72),
-        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#f0ede6'), roughness: 0.34, side: THREE.DoubleSide }), { key: 'immszkyy-mask', rimStrength: 0.58, rimPower: 2.8 })
+        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#f0ede6'), bumpMap: porcelainBumpTex, bumpScale: 0.012, roughness: 0.34, side: THREE.DoubleSide }), { key: 'immszkyy-mask', rimStrength: 0.58, rimPower: 2.8 })
       );
       maskMesh.rotation.set(-0.4, 0.4, 0.2);
       maskGroup.add(maskMesh);
@@ -2528,18 +2632,27 @@
       });
 
       const kRoof = new THREE.Mesh(
-        new THREE.ConeGeometry(2.35, 0.85, 4),
-        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#4c2623'), bumpMap: woodBumpTex, bumpScale: 0.05, roughness: 0.72 }), { key: 'immszkyy-kroof', rimStrength: 0.55, rimPower: 3.0 })
+        ensureUv2(new THREE.ConeGeometry(2.35, 0.85, 4)),
+        enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+          color: toLinearIfPP('#4c2623'),
+          bumpMap: shingleBumpTex,
+          bumpScale: 0.08,
+          roughnessMap: shingleRoughTex,
+          roughness: 1.0,
+          aoMap: roofAoTex,
+          aoMapIntensity: 0.8,
+        }), { key: 'immszkyy-kroof', rimStrength: 0.55, rimPower: 3.0 })
       );
       kRoof.position.y = 2.75;
       kRoof.rotation.y = Math.PI / 4;
       kRoof.castShadow = true;
+      kRoof.receiveShadow = true;
       kiosk.add(kRoof);
 
-      // Jendela emissive terang agar memicu 10 Emissive Bloom
+      // Jendela emissive terang agar memicu 10 Emissive Bloom dari semua sudut & pantulan air
       const kWindow = new THREE.Mesh(
         new THREE.PlaneGeometry(2.1, 0.95),
-        new THREE.MeshBasicMaterial({ color: toLinearIfPP('#ffcb7a') })
+        new THREE.MeshBasicMaterial({ color: toLinearIfPP('#ffd38a'), side: THREE.DoubleSide })
       );
       kWindow.position.set(0, 1.62, -0.6);
       kiosk.add(kWindow);
@@ -2586,7 +2699,7 @@
 
         const bulb = new THREE.Mesh(
           new THREE.OctahedronGeometry(0.15, 1),
-          new THREE.MeshBasicMaterial({ color: toLinearIfPP('#fff0d4') })
+          new THREE.MeshBasicMaterial({ color: toLinearIfPP('#fff4dc') })
         );
         bulb.position.y = 4.12;
         g.add(bulb);
@@ -2723,7 +2836,8 @@
           map: batikTex,
           bumpMap: fabricBumpTex,
           bumpScale: RCFG.bumpScaleFabric,
-          roughness: 0.72,
+          roughnessMap: fabricRoughTex,
+          roughness: 1.0,
         }),
         { key: 'immszkyy-batik', rimStrength: 0.85, rimPower: 2.5 }
       );
@@ -2732,7 +2846,8 @@
           color: toLinearIfPP('#15171f'),
           bumpMap: fabricBumpTex,
           bumpScale: RCFG.bumpScaleFabric * 0.7,
-          roughness: 0.78,
+          roughnessMap: fabricRoughTex,
+          roughness: 1.0,
         }),
         { key: 'immszkyy-trousers', rimStrength: 0.72, rimPower: 2.8 }
       );
@@ -2921,13 +3036,37 @@
       couple.rotation.y = Math.PI * 0.46;
       scene.add(couple);
 
-      // ---------- POHON LOW-POLY (DENGAN 04 AO & 05 SHADOW) ----------
+      // Contact AO dinamis di dek jembatan tepat di bawah pasangan yang berjalan
+      const coupleAO = new THREE.Mesh(
+        new THREE.PlaneGeometry(1.45, 1.05),
+        new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.72, depthWrite: false })
+      );
+      coupleAO.rotation.x = -Math.PI / 2;
+      coupleAO.position.set(1.6, 0.488, -10.4);
+      aoDiscGroup.add(coupleAO);
+
+      // ---------- POHON LOW-POLY (02 BUMP + 04 AO + 05 SHADOW + 08 FRESNEL) ----------
       const treeMat = enhanceStandardMaterial(
-        new THREE.MeshStandardMaterial({ color: toLinearIfPP(CONFIG.colors.treeFoliage), bumpMap: groundBumpTex, bumpScale: 0.04, roughness: 0.88 }),
+        new THREE.MeshStandardMaterial({
+          color: toLinearIfPP(CONFIG.colors.treeFoliage),
+          bumpMap: foliageBumpTex,
+          bumpScale: 0.095,
+          roughness: 0.88,
+          aoMap: foliageAoTex,
+          aoMapIntensity: 0.82,
+        }),
         { key: 'immszkyy-tree', rimStrength: 0.42, rimPower: 3.4, heightFog: 1.0 }
       );
       const trunkMat = enhanceStandardMaterial(
-        new THREE.MeshStandardMaterial({ color: toLinearIfPP(CONFIG.colors.woodDark), bumpMap: woodBumpTex, bumpScale: 0.07, roughness: 0.92 }),
+        new THREE.MeshStandardMaterial({
+          color: toLinearIfPP(CONFIG.colors.woodDark),
+          bumpMap: woodBumpTex,
+          bumpScale: 0.075,
+          roughnessMap: woodRoughTex,
+          roughness: 1.0,
+          aoMap: woodAoTex,
+          aoMapIntensity: 0.78,
+        }),
         { key: 'immszkyy-trunk', rimStrength: 0.28, rimPower: 3.6 }
       );
       const treeSpots = [
@@ -2937,16 +3076,16 @@
       ];
       treeSpots.forEach(([x, z, s], i) => {
         const t = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.21, 1.55, 6), trunkMat);
+        const trunk = new THREE.Mesh(ensureUv2(new THREE.CylinderGeometry(0.13, 0.21, 1.55, 6)), trunkMat);
         trunk.position.y = 0.775;
         trunk.castShadow = true;
         t.add(trunk);
-        const f1 = new THREE.Mesh(new THREE.ConeGeometry(1.12, 2.35, 6), treeMat);
+        const f1 = new THREE.Mesh(ensureUv2(new THREE.ConeGeometry(1.12, 2.35, 6)), treeMat);
         f1.position.y = 2.45;
         f1.rotation.y = i * 0.5;
         f1.castShadow = true;
         t.add(f1);
-        const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.84, 1.95, 6), treeMat);
+        const f2 = new THREE.Mesh(ensureUv2(new THREE.ConeGeometry(0.84, 1.95, 6)), treeMat);
         f2.position.y = 3.55;
         f2.rotation.y = i * 0.8 + 0.4;
         f2.castShadow = true;
@@ -3036,42 +3175,48 @@
         map: splitBWTex,
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric,
-        roughness: 0.64,
+        roughnessMap: fabricRoughTex,
+        roughness: 1.0,
       }), { key: 'immszkyy-split-suit', rimStrength: 0.92, rimPower: 2.5 });
 
       const blackSuitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
         color: toLinearIfPP('#14161c'),
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric,
-        roughness: 0.68,
+        roughnessMap: fabricRoughTex,
+        roughness: 1.0,
       }), { key: 'immszkyy-black-suit', rimStrength: 0.88, rimPower: 2.4 });
 
       const whiteSuitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
         color: toLinearIfPP('#f0ede7'),
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric * 0.8,
-        roughness: 0.58,
+        roughnessMap: fabricRoughTex,
+        roughness: 1.0,
       }), { key: 'immszkyy-white-suit', rimStrength: 0.82, rimPower: 2.6 });
 
       const checkerMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
         map: checkerTex,
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric,
-        roughness: 0.62,
+        roughnessMap: fabricRoughTex,
+        roughness: 1.0,
       }), { key: 'immszkyy-checker', rimStrength: 0.86, rimPower: 2.5 });
 
       const cuffCheckerMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
         map: cuffCheckerTex,
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric * 0.8,
-        roughness: 0.62,
+        roughnessMap: fabricRoughTex,
+        roughness: 1.0,
       }), { key: 'immszkyy-cuff-checker', rimStrength: 0.84, rimPower: 2.5 });
 
       const ruffleMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
         map: ruffleTex,
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric * 0.9,
-        roughness: 0.55,
+        roughnessMap: fabricRoughTex,
+        roughness: 1.0,
         side: THREE.DoubleSide,
       }), { key: 'immszkyy-ruffle', rimStrength: 0.85, rimPower: 2.4 });
 
@@ -3274,7 +3419,10 @@
         color: toLinearIfPP(CONFIG.colors.balloon),
         emissive: toLinearIfPP('#d4281e'),
         emissiveIntensity: 0.92,
-        roughness: 0.18,
+        bumpMap: latexBumpTex,
+        bumpScale: 0.018,
+        roughnessMap: latexRoughTex,
+        roughness: 1.0,
         metalness: 0.1,
       }), {
         key: 'immszkyy-sss-balloon',
@@ -3451,6 +3599,12 @@
             float e = 0.14;
             return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
           }
+          // Konversi tepat Linear -> sRGB (piecewise IEC 61966-2-1)
+          vec3 linearToSRGB(vec3 c) {
+            vec3 lo = c * 12.92;
+            vec3 hi = 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055;
+            return mix(lo, hi, step(vec3(0.0031308), c));
+          }
           void main() {
             vec3 col = texture2D(tScene, vUv).rgb;
             vec3 bloom = texture2D(tBloom, vUv).rgb;
@@ -3458,7 +3612,7 @@
             col *= uExposure;
             col = acesFilm(col);
             // Linear -> sRGB encoding dilakukan tepat sekali di akhir
-            col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+            col = linearToSRGB(col);
             gl_FragColor = vec4(col, 1.0);
           }
         `,
@@ -3618,6 +3772,7 @@
         const walkP = smoothstep(0.22, 0.72, smoothedProgress);
         couple.position.x = 0.8 + walkP * 4.3;
         couple.position.z = -10.4 + Math.sin(walkP * Math.PI) * 0.12;
+        coupleAO.position.set(couple.position.x, 0.488, couple.position.z);
         if (!reducedMotion) {
           const swing = Math.sin(t * 2.4) * 0.17;
           silA.legL.rotation.x = swing;
@@ -3717,12 +3872,13 @@
           renderer.setRenderTarget(bloomRT1);
           renderer.render(quadScene, quadCam);
 
-          // PASS 4: Separable Gaussian Blur (2 iterasi ping-pong H + V)
+          // PASS 4: Separable Gaussian Blur (3 radius ping-pong H + V untuk halasi lembut)
           const invBw = 1 / bloomRT1.width;
           const invBh = 1 / bloomRT1.height;
           quadMesh.material = blurMat;
-          for (let b = 0; b < 2; b++) {
-            const spread = b === 0 ? 1.15 : 2.15;
+          const spreads = [1.15, 2.25, 3.65];
+          for (let b = 0; b < spreads.length; b++) {
+            const spread = spreads[b];
             blurMat.uniforms.tInput.value = bloomRT1.texture;
             blurMat.uniforms.uTexel.value.set(invBw * spread, 0);
             renderer.setRenderTarget(bloomRT2);
