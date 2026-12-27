@@ -1079,8 +1079,8 @@
         lampCore: '#ffe5bd',
         balloon: '#e3342b',
         balloonGlow: '#911612',
-        clownSuit: '#2a3346',
-        clownAccent: '#d6cfc4',
+        clownSuit: '#14161c',
+        clownAccent: '#efede8',
         treeFoliage: '#141e22',
         ridge: '#121624',
         firefly: '#ffe0a3',
@@ -2465,17 +2465,24 @@
       const maskGroup = new THREE.Group();
       const maskMesh = new THREE.Mesh(
         new THREE.SphereGeometry(0.14, 14, 10, 0, Math.PI, 0, Math.PI * 0.72),
-        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#ede7dc'), roughness: 0.34, side: THREE.DoubleSide }), { key: 'immszkyy-mask', rimStrength: 0.58, rimPower: 2.8 })
+        enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#f0ede6'), roughness: 0.34, side: THREE.DoubleSide }), { key: 'immszkyy-mask', rimStrength: 0.58, rimPower: 2.8 })
       );
       maskMesh.rotation.set(-0.4, 0.4, 0.2);
       maskGroup.add(maskMesh);
       const maskSmile = new THREE.Mesh(
         new THREE.TorusGeometry(0.06, 0.009, 6, 12, Math.PI),
-        new THREE.MeshBasicMaterial({ color: toLinearIfPP(CONFIG.colors.balloon) })
+        new THREE.MeshBasicMaterial({ color: toLinearIfPP('#14161c') })
       );
       maskSmile.position.set(0.02, 0.01, 0.12);
       maskSmile.rotation.z = Math.PI;
       maskGroup.add(maskSmile);
+      // Aksen hidung & mata diamond hitam sesuai referensi Pierrot
+      const maskNose = new THREE.Mesh(
+        new THREE.SphereGeometry(0.018, 8, 8),
+        new THREE.MeshBasicMaterial({ color: toLinearIfPP('#14161c') })
+      );
+      maskNose.position.set(0.02, 0.055, 0.132);
+      maskGroup.add(maskNose);
       maskGroup.position.set(0.72, 0.54, 0.04);
       maskGroup.rotation.y = -0.5;
       bench.add(maskGroup);
@@ -2643,51 +2650,249 @@
       bridge.rotation.y = 0.18;
       scene.add(bridge);
 
-      function buildSilhouette(coatColor, heightScale, key) {
+      // Tekstur batik hijau sage & putih prosedural (referensi foto pasangan halaman utama)
+      function makeBatikTexture(size) {
+        const cvs = document.createElement('canvas');
+        cvs.width = size;
+        cvs.height = size;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#2d5548';
+        ctx.fillRect(0, 0, size, size);
+
+        // Motif sulur & flora putih tipis khas kemeja batik couple
+        const step = size / 6;
+        ctx.strokeStyle = '#dde5e0';
+        ctx.fillStyle = '#e6ede8';
+        for (let row = 0; row < 6; row++) {
+          for (let col = 0; col < 6; col++) {
+            const cx = col * step + (row % 2 ? step * 0.5 : 0);
+            const cy = row * step + step * 0.5;
+            ctx.lineWidth = Math.max(1.5, size * 0.008);
+            // Garis lengkung belah ketupat tipis
+            ctx.beginPath();
+            ctx.moveTo(cx, cy - step * 0.46);
+            ctx.quadraticCurveTo(cx + step * 0.26, cy - step * 0.2, cx + step * 0.46, cy);
+            ctx.quadraticCurveTo(cx + step * 0.26, cy + step * 0.2, cx, cy + step * 0.46);
+            ctx.quadraticCurveTo(cx - step * 0.26, cy + step * 0.2, cx - step * 0.46, cy);
+            ctx.quadraticCurveTo(cx - step * 0.26, cy - step * 0.2, cx, cy - step * 0.46);
+            ctx.stroke();
+
+            // Kelopak bunga / daun kecil di tengah
+            ctx.lineWidth = Math.max(1, size * 0.006);
+            for (let p = 0; p < 4; p++) {
+              const a = (p * Math.PI) / 2 + Math.PI / 4;
+              ctx.beginPath();
+              ctx.ellipse(
+                cx + Math.cos(a) * step * 0.16,
+                cy + Math.sin(a) * step * 0.16,
+                step * 0.11,
+                step * 0.055,
+                a,
+                0,
+                Math.PI * 2
+              );
+              ctx.fill();
+            }
+            ctx.fillStyle = '#1f3e34';
+            ctx.beginPath();
+            ctx.arc(cx, cy, step * 0.07, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Titik-titik isen batik
+            ctx.fillStyle = '#e6ede8';
+            for (let d = 0; d < 4; d++) {
+              const da = (d * Math.PI) / 2;
+              ctx.beginPath();
+              ctx.arc(cx + Math.cos(da) * step * 0.34, cy + Math.sin(da) * step * 0.34, step * 0.025, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 2);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+
+      const batikTex = makeBatikTexture(256);
+      const batikMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({
+          map: batikTex,
+          bumpMap: fabricBumpTex,
+          bumpScale: RCFG.bumpScaleFabric,
+          roughness: 0.72,
+        }),
+        { key: 'immszkyy-batik', rimStrength: 0.85, rimPower: 2.5 }
+      );
+      const trousersMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({
+          color: toLinearIfPP('#15171f'),
+          bumpMap: fabricBumpTex,
+          bumpScale: RCFG.bumpScaleFabric * 0.7,
+          roughness: 0.78,
+        }),
+        { key: 'immszkyy-trousers', rimStrength: 0.72, rimPower: 2.8 }
+      );
+      const hairDarkMat = enhanceStandardMaterial(
+        new THREE.MeshStandardMaterial({
+          color: toLinearIfPP('#1a1414'),
+          roughness: 0.42,
+          metalness: 0.08,
+        }),
+        { key: 'immszkyy-hair', rimStrength: 0.88, rimPower: 2.4 }
+      );
+
+      // Subjek wanita & pria disesuaikan dengan foto batik hijau-putih halaman utama
+      function buildCouplePerson(opts) {
+        const isWoman = opts.isWoman;
         const person = new THREE.Group();
-        const mat = enhanceStandardMaterial(
-          new THREE.MeshStandardMaterial({ color: toLinearIfPP(coatColor), bumpMap: fabricBumpTex, bumpScale: RCFG.bumpScaleFabric, roughness: 0.68 }),
-          { key, rimStrength: 0.85, rimPower: 2.6 }
+        const skinM = enhanceStandardMaterial(
+          new THREE.MeshStandardMaterial({ color: toLinearIfPP(opts.skinHex), roughness: 0.54 }),
+          { key: opts.key + '-skin', rimStrength: 0.74, rimPower: 2.4, sssColor: '#f5b89a', sssStrength: 0.3 }
         );
+
         const legL = new THREE.Group();
-        const legLM = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.14), mat);
-        legLM.position.y = -0.32;
+        const legLM = new THREE.Mesh(new THREE.BoxGeometry(isWoman ? 0.115 : 0.135, 0.68, isWoman ? 0.115 : 0.135), trousersMat);
+        legLM.position.y = -0.34;
         legLM.castShadow = true;
         legL.add(legLM);
-        legL.position.set(-0.1, 0.65, 0);
+        legL.position.set(isWoman ? -0.085 : -0.098, 0.68, 0);
         person.add(legL);
 
         const legR = new THREE.Group();
-        const legRM = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.14), mat);
-        legRM.position.y = -0.32;
+        const legRM = new THREE.Mesh(new THREE.BoxGeometry(isWoman ? 0.115 : 0.135, 0.68, isWoman ? 0.115 : 0.135), trousersMat);
+        legRM.position.y = -0.34;
         legRM.castShadow = true;
         legR.add(legRM);
-        legR.position.set(0.1, 0.65, 0);
+        legR.position.set(isWoman ? 0.085 : 0.098, 0.68, 0);
         person.add(legR);
 
-        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.72, 7), mat);
-        torso.position.y = 1.0;
+        // Sepatu hitam tipis
+        [legL, legR].forEach((lg) => {
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.07, 0.21), trousersMat);
+          sh.position.set(0, -0.66, 0.035);
+          lg.add(sh);
+        });
+
+        // Kemeja batik hijau-putih couple (wanita sedikit lebih ramping)
+        const torsoTop = isWoman ? 0.165 : 0.2;
+        const torsoBot = isWoman ? 0.19 : 0.195;
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(torsoTop, torsoBot, 0.64, 10), batikMat);
+        torso.position.y = 0.99;
         torso.castShadow = true;
         person.add(torso);
 
-        const head = new THREE.Mesh(
-          new THREE.IcosahedronGeometry(0.16, 1),
-          enhanceStandardMaterial(new THREE.MeshStandardMaterial({ color: toLinearIfPP('#2a2f3d'), roughness: 0.58 }), { key: key + '-hd', rimStrength: 0.8, rimPower: 2.5 })
-        );
-        head.position.y = 1.54;
+        // Kerah kemeja batik
+        const shirtCollar = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.022, 6, 12), batikMat);
+        shirtCollar.rotation.x = Math.PI / 2;
+        shirtCollar.position.y = 1.31;
+        person.add(shirtCollar);
+
+        // Lengan: wanita lengan panjang batik, pria lengan pendek batik + lengan bawah kulit
+        const armL = new THREE.Group();
+        const armR = new THREE.Group();
+        armL.position.set(isWoman ? -0.19 : -0.22, 1.24, 0);
+        armR.position.set(isWoman ? 0.19 : 0.22, 1.24, 0);
+        [armL, armR].forEach((arm) => {
+          if (isWoman) {
+            const sleeve = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.46, 0.095), batikMat);
+            sleeve.position.y = -0.22;
+            sleeve.castShadow = true;
+            arm.add(sleeve);
+            const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), skinM);
+            hand.position.y = -0.47;
+            arm.add(hand);
+          } else {
+            const shortSlv = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.24, 0.115), batikMat);
+            shortSlv.position.y = -0.11;
+            shortSlv.castShadow = true;
+            arm.add(shortSlv);
+            const forearm = new THREE.Mesh(new THREE.BoxGeometry(0.088, 0.24, 0.088), skinM);
+            forearm.position.y = -0.34;
+            forearm.castShadow = true;
+            arm.add(forearm);
+          }
+          person.add(arm);
+        });
+
+        // Leher & kepala
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.1, 8), skinM);
+        neck.position.y = 1.35;
+        person.add(neck);
+
+        const head = new THREE.Mesh(new THREE.SphereGeometry(isWoman ? 0.145 : 0.15, 14, 12), skinM);
+        head.scale.set(0.95, 1.06, 0.96);
+        head.position.y = 1.52;
         head.castShadow = true;
         person.add(head);
 
-        person.scale.setScalar(heightScale);
-        return { group: person, legL, legR };
+        let hairTail = null;
+        if (isWoman) {
+          // Rambut panjang hitam bergelombang dengan poni depan (referensi foto wanita)
+          const crown = new THREE.Mesh(
+            new THREE.SphereGeometry(0.158, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.58),
+            hairDarkMat
+          );
+          crown.position.set(0, 1.53, -0.01);
+          crown.castShadow = true;
+          person.add(crown);
+
+          // Poni depan lembut di dahi
+          const bangs = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.082, 0.065), hairDarkMat);
+          bangs.position.set(0, 1.585, 0.125);
+          bangs.rotation.x = -0.18;
+          person.add(bangs);
+
+          // Sisi rambut panjang membingkai wajah
+          [-0.128, 0.128].forEach((hx) => {
+            const strand = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 0.42, 7), hairDarkMat);
+            strand.position.set(hx, 1.36, 0.03);
+            strand.rotation.z = hx > 0 ? -0.08 : 0.08;
+            strand.castShadow = true;
+            person.add(strand);
+          });
+
+          // Rambut belakang panjang tergerai sampai punggung
+          hairTail = new THREE.Group();
+          hairTail.position.set(0, 1.5, -0.11);
+          const backMass = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.56, 0.095), hairDarkMat);
+          backMass.position.y = -0.26;
+          backMass.castShadow = true;
+          hairTail.add(backMass);
+          const backTip = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.075), hairDarkMat);
+          backTip.position.set(0, -0.57, -0.01);
+          hairTail.add(backTip);
+          person.add(hairTail);
+        } else {
+          // Rambut belah tengah/curtain gelap khas pria di foto referensi
+          const mCrown = new THREE.Mesh(
+            new THREE.SphereGeometry(0.162, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.56),
+            hairDarkMat
+          );
+          mCrown.position.set(0, 1.54, -0.01);
+          mCrown.castShadow = true;
+          person.add(mCrown);
+          [-0.072, 0.072].forEach((px) => {
+            const part = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.085, 0.08), hairDarkMat);
+            part.position.set(px, 1.59, 0.11);
+            part.rotation.z = px > 0 ? -0.32 : 0.32;
+            person.add(part);
+          });
+        }
+
+        person.scale.setScalar(opts.heightScale);
+        return { group: person, legL, legR, armL, armR, hairTail };
       }
 
       const couple = new THREE.Group();
-      const silA = buildSilhouette('#1f2636', 1.0, 'immszkyy-sil-a');
+      const silA = buildCouplePerson({ isWoman: false, skinHex: '#cfa180', heightScale: 1.0, key: 'immszkyy-sil-a' });
       silA.group.position.set(-0.24, 0, 0);
       couple.add(silA.group);
-      const silB = buildSilhouette('#382f42', 0.92, 'immszkyy-sil-b');
-      silB.group.position.set(0.24, 0, 0.05);
+      const silB = buildCouplePerson({ isWoman: true, skinHex: '#dfba9d', heightScale: 0.93, key: 'immszkyy-sil-b' });
+      silB.group.position.set(0.24, 0, 0.04);
       couple.add(silB.group);
 
       // Payung emas dengan 06 Subsurface Scattering + 08 Fresnel Rim
@@ -2752,88 +2957,259 @@
         addContactAO(x, z, 2.25 * s, 2.25 * s, 0.52);
       });
 
-      // ---------- FIGUR BADUT LOW-POLY (02 FABRIC BUMP + 08 FRESNEL RIM) ----------
+      // ---------- FIGUR BADUT PIERROT HITAM-PUTIH (SESUAI FOTO REFERENSI) ----------
+      // Tekstur prosedural split vertikal 50/50 (viewer kiri = putih, kanan = hitam)
+      // Catatan UV Three.js r128: u=0/1 ada di +Z (depan), u=0..0.5 di +X (kanan viewer), u=0.5..1 di -X (kiri viewer)
+      function makeSplitBWTexture(size) {
+        const cvs = document.createElement('canvas');
+        cvs.width = size;
+        cvs.height = size;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#121318'; // +X (sisi kiri badut / kanan layar) = hitam
+        ctx.fillRect(0, 0, size * 0.5, size);
+        ctx.fillStyle = '#f0ede7'; // -X (sisi kanan badut / kiri layar) = putih
+        ctx.fillRect(size * 0.5, 0, size * 0.5, size);
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+
+      // Motif harlequin / catur miring hitam-putih untuk lengan & manset
+      function makeCheckerTexture(size, repeats) {
+        const cvs = document.createElement('canvas');
+        cvs.width = size;
+        cvs.height = size;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#f0ede7';
+        ctx.fillRect(0, 0, size, size);
+        const cells = 4;
+        const cs = size / cells;
+        ctx.fillStyle = '#121318';
+        for (let r = 0; r < cells; r++) {
+          for (let c = 0; c < cells; c++) {
+            if ((r + c) % 2 === 0) ctx.fillRect(c * cs, r * cs, cs, cs);
+          }
+        }
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeats, repeats);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+
+      // Tekstur kerah ruffle putih berlipat dengan dua garis tepi hitam tipis
+      function makeRuffleTexture(size) {
+        const cvs = document.createElement('canvas');
+        cvs.width = size;
+        cvs.height = size;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#f0ede7';
+        ctx.fillRect(0, 0, size, size);
+        // Garis lipatan radial lembut
+        for (let i = 0; i < 24; i++) {
+          const x = (i / 24) * size;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(20,22,28,0.16)' : 'rgba(255,255,255,0.08)';
+          ctx.fillRect(x, 0, size / 48, size);
+        }
+        // Double black trim di pinggir luar kerah
+        ctx.fillStyle = '#14161c';
+        ctx.fillRect(0, size * 0.80, size, size * 0.045);
+        ctx.fillRect(0, size * 0.89, size, size * 0.045);
+        const tex = new THREE.CanvasTexture(cvs);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.ClampToEdgeWrapping;
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+
+      const splitBWTex = makeSplitBWTexture(256);
+      const checkerTex = makeCheckerTexture(256, 2);
+      const cuffCheckerTex = makeCheckerTexture(128, 1);
+      const ruffleTex = makeRuffleTexture(256);
+
       const clown = new THREE.Group();
-      const suitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
-        color: toLinearIfPP(CONFIG.colors.clownSuit),
+      const splitSuitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        map: splitBWTex,
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric,
+        roughness: 0.64,
+      }), { key: 'immszkyy-split-suit', rimStrength: 0.92, rimPower: 2.5 });
+
+      const blackSuitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP('#14161c'),
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric,
         roughness: 0.68,
-      }), { key: 'immszkyy-suit', rimStrength: 0.92, rimPower: 2.5 });
+      }), { key: 'immszkyy-black-suit', rimStrength: 0.88, rimPower: 2.4 });
 
-      const accentMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
-        color: toLinearIfPP(CONFIG.colors.clownAccent),
+      const whiteSuitMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP('#f0ede7'),
         bumpMap: fabricBumpTex,
         bumpScale: RCFG.bumpScaleFabric * 0.8,
         roughness: 0.58,
-      }), { key: 'immszkyy-accent', rimStrength: 0.78, rimPower: 2.6 });
+      }), { key: 'immszkyy-white-suit', rimStrength: 0.82, rimPower: 2.6 });
+
+      const checkerMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        map: checkerTex,
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric,
+        roughness: 0.62,
+      }), { key: 'immszkyy-checker', rimStrength: 0.86, rimPower: 2.5 });
+
+      const cuffCheckerMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        map: cuffCheckerTex,
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric * 0.8,
+        roughness: 0.62,
+      }), { key: 'immszkyy-cuff-checker', rimStrength: 0.84, rimPower: 2.5 });
+
+      const ruffleMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        map: ruffleTex,
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric * 0.9,
+        roughness: 0.55,
+        side: THREE.DoubleSide,
+      }), { key: 'immszkyy-ruffle', rimStrength: 0.85, rimPower: 2.4 });
+
+      const pomBlackMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP('#101116'),
+        bumpMap: fabricBumpTex,
+        bumpScale: RCFG.bumpScaleFabric * 2.2,
+        roughness: 0.94,
+      }), { key: 'immszkyy-pom', rimStrength: 0.72, rimPower: 2.8 });
+
+      const shadesMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
+        color: toLinearIfPP('#0a0b0e'),
+        roughness: 0.12,
+        metalness: 0.65,
+      }), { key: 'immszkyy-shades', rimStrength: 0.95, rimPower: 2.2 });
 
       const skinMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
-        color: toLinearIfPP('#e0dad0'),
-        roughness: 0.52,
-      }), { key: 'immszkyy-skin', rimStrength: 0.72, rimPower: 2.4, sssColor: '#ffb8a0', sssStrength: 0.25 });
+        color: toLinearIfPP('#f2efe9'),
+        roughness: 0.48,
+      }), { key: 'immszkyy-skin', rimStrength: 0.78, rimPower: 2.4, sssColor: '#d9d5ce', sssStrength: 0.22 });
 
-      const redMat = enhanceStandardMaterial(new THREE.MeshStandardMaterial({
-        color: toLinearIfPP(CONFIG.colors.balloon),
-        roughness: 0.28,
-        metalness: 0.08,
-      }), { key: 'immszkyy-red', rimStrength: 0.82, rimPower: 2.6, sssColor: '#ff5244', sssStrength: 0.3 });
-
-      const cLegL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), suitMat);
-      cLegL.position.set(-0.12, 0.33, 0);
-      cLegL.castShadow = true;
-      clown.add(cLegL);
-
-      const cLegR = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), suitMat);
-      cLegR.position.set(0.12, 0.33, 0);
+      // Kaki split putih (kiri layar) & hitam (kanan layar)
+      const cLegR = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), whiteSuitMat);
+      cLegR.position.set(-0.12, 0.33, 0);
       cLegR.castShadow = true;
       clown.add(cLegR);
 
+      const cLegL = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.66, 0.17), blackSuitMat);
+      cLegL.position.set(0.12, 0.33, 0);
+      cLegL.castShadow = true;
+      clown.add(cLegL);
+
+      // Sepatu hitam elegan + aksen pom-pom kecil
       [-0.12, 0.12].forEach((sx) => {
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.12, 0.38), redMat);
-        shoe.position.set(sx, 0.06, 0.1);
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.115, 0.36), blackSuitMat);
+        shoe.position.set(sx, 0.058, 0.09);
         shoe.castShadow = true;
         clown.add(shoe);
+        const shoePom = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), pomBlackMat);
+        shoePom.position.set(sx, 0.12, 0.22);
+        clown.add(shoePom);
       });
 
       const torsoPivot = new THREE.Group();
       torsoPivot.position.set(0, 0.66, 0);
-      const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.31, 0.82, 8), suitMat);
-      cBody.position.y = 0.4;
+      // Tunik longgar Pierrot split hitam-putih
+      const cBody = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 0.86, 16), splitSuitMat);
+      cBody.position.y = 0.42;
       cBody.castShadow = true;
       torsoPivot.add(cBody);
 
-      [0.54, 0.34].forEach((by) => {
-        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.036, 8, 8), redMat);
-        btn.position.set(0, by, 0.25);
-        torsoPivot.add(btn);
+      // 3 kancing pom-pom hitam besar di jahitan tengah depan (+Z)
+      [0.62, 0.41, 0.2].forEach((by) => {
+        const pomBtn = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), pomBlackMat);
+        pomBtn.scale.set(1.0, 1.0, 0.68);
+        const rAtY = 0.34 - (by / 0.86) * 0.1;
+        pomBtn.position.set(0, by, rAtY + 0.01);
+        pomBtn.castShadow = true;
+        torsoPivot.add(pomBtn);
       });
 
-      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.068, 6, 12), accentMat);
-      collar.rotation.x = Math.PI / 2;
-      collar.position.y = 0.78;
+      // Kerah Pierrot lebar berlipat putih dengan garis ganda hitam
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.44, 0.14, 24, 1, true), ruffleMat);
+      collar.position.y = 0.79;
       collar.castShadow = true;
       torsoPivot.add(collar);
+      const collarTrim = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.025, 6, 16), pomBlackMat);
+      collarTrim.rotation.x = Math.PI / 2;
+      collarTrim.position.y = 0.855;
+      torsoPivot.add(collarTrim);
 
       const headPivot = new THREE.Group();
-      headPivot.position.set(0, 0.84, 0);
-      const cHead = new THREE.Mesh(new THREE.IcosahedronGeometry(0.21, 1), skinMat);
-      cHead.position.y = 0.2;
+      headPivot.position.set(0, 0.86, 0);
+      const cHead = new THREE.Mesh(new THREE.SphereGeometry(0.215, 18, 14), skinMat);
+      cHead.scale.set(0.96, 1.04, 0.98);
+      cHead.position.y = 0.21;
       cHead.castShadow = true;
       headPivot.add(cHead);
-      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 8), redMat);
-      nose.position.set(0, 0.19, 0.2);
+
+      // Cat mata segitiga hitam khas badut di balik kacamata
+      [-0.075, 0.075].forEach((ex) => {
+        const triTop = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.075, 3), pomBlackMat);
+        triTop.position.set(ex, 0.285, 0.188);
+        triTop.rotation.x = -0.24;
+        headPivot.add(triTop);
+      });
+
+      // Kacamata hitam gelap (sesuai pose ikonik foto referensi)
+      const sunglasses = new THREE.Group();
+      [-0.078, 0.078].forEach((lx) => {
+        const lens = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.078, 0.024), shadesMat);
+        lens.position.set(lx, 0, 0);
+        sunglasses.add(lens);
+      });
+      const shadesBridge = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.018, 0.02), shadesMat);
+      shadesBridge.position.set(0, 0.012, 0);
+      sunglasses.add(shadesBridge);
+      [-0.14, 0.14].forEach((tx) => {
+        const temple = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.016, 0.19), shadesMat);
+        temple.position.set(tx, 0.012, -0.09);
+        sunglasses.add(temple);
+      });
+      sunglasses.position.set(0, 0.23, 0.205);
+      headPivot.add(sunglasses);
+
+      // Hidung bulat hitam mengkilap (bukan merah)
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 8), shadesMat);
+      nose.position.set(0, 0.185, 0.22);
       headPivot.add(nose);
 
+      // Senyum tajam hitam
+      const smile = new THREE.Mesh(
+        new THREE.TorusGeometry(0.078, 0.013, 6, 14, Math.PI * 0.85),
+        pomBlackMat
+      );
+      smile.position.set(0, 0.145, 0.185);
+      smile.rotation.z = Math.PI * 1.075;
+      smile.rotation.x = 0.2;
+      headPivot.add(smile);
+
+      // Topi kerucut Pierrot split putih-hitam + ruffle brim + pom-pom hitam besar
       const hatOnHead = new THREE.Group();
-      const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 7), redMat);
-      hatCone.position.y = 0.21;
+      const hatCone = new THREE.Mesh(new THREE.ConeGeometry(0.195, 0.52, 16), splitSuitMat);
+      hatCone.position.y = 0.26;
       hatCone.castShadow = true;
       hatOnHead.add(hatCone);
-      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.048, 8, 8), accentMat);
-      pom.position.y = 0.43;
+      const hatRuffle = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.265, 0.085, 20, 1, true), ruffleMat);
+      hatRuffle.position.y = 0.015;
+      hatOnHead.add(hatRuffle);
+      const hatBand = new THREE.Mesh(new THREE.TorusGeometry(0.195, 0.022, 6, 18), pomBlackMat);
+      hatBand.rotation.x = Math.PI / 2;
+      hatBand.position.y = 0.04;
+      hatOnHead.add(hatBand);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.068, 12, 10), pomBlackMat);
+      pom.position.y = 0.54;
+      pom.castShadow = true;
       hatOnHead.add(pom);
-      hatOnHead.position.set(0.04, 0.34, -0.02);
+      hatOnHead.position.set(0.03, 0.36, -0.02);
       hatOnHead.rotation.z = -0.18;
       headPivot.add(hatOnHead);
       torsoPivot.add(headPivot);
@@ -2844,30 +3220,45 @@
       hatOnBench.visible = false;
       bench.add(hatOnBench);
 
+      // Lengan kanan (-X, sisi putih/kiri layar): motif catur harlequin + sarung tangan putih memegang kacamata!
       const armR = new THREE.Group();
-      armR.position.set(0.28, 0.72, 0);
-      const armRMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.54, 0.13), suitMat);
-      armRMesh.position.y = -0.23;
-      armRMesh.castShadow = true;
-      armR.add(armRMesh);
-      const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 6, 10), accentMat);
-      cuffR.rotation.x = Math.PI / 2;
-      cuffR.position.y = -0.49;
+      armR.position.set(-0.29, 0.72, 0.02);
+      const upperR = new THREE.Mesh(new THREE.BoxGeometry(0.165, 0.34, 0.165), checkerMat);
+      upperR.position.set(-0.06, -0.09, 0.09);
+      upperR.rotation.set(-0.62, 0, -0.45);
+      upperR.castShadow = true;
+      armR.add(upperR);
+      const foreR = new THREE.Mesh(new THREE.BoxGeometry(0.135, 0.34, 0.135), checkerMat);
+      foreR.position.set(0.02, 0.11, 0.21);
+      foreR.rotation.set(0.95, 0, -0.62);
+      foreR.castShadow = true;
+      armR.add(foreR);
+      const cuffR = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.024, 6, 10), whiteSuitMat);
+      cuffR.position.set(0.11, 0.26, 0.22);
+      cuffR.rotation.set(0.35, 0.55, 0.45);
       armR.add(cuffR);
+      const gloveR = new THREE.Mesh(new THREE.SphereGeometry(0.066, 10, 8), whiteSuitMat);
+      gloveR.scale.set(0.9, 1.15, 0.75);
+      gloveR.position.set(0.15, 0.34, 0.225);
+      gloveR.rotation.z = -0.35;
+      armR.add(gloveR);
       torsoPivot.add(armR);
 
+      // Lengan kiri (+X, sisi hitam/kanan layar): lengan hitam + manset catur + sarung tangan putih memegang tali balon
       const armL = new THREE.Group();
-      armL.position.set(-0.28, 0.72, 0);
-      const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.54, 0.13), suitMat);
-      armLMesh.position.y = -0.23;
+      armL.position.set(0.3, 0.72, 0);
+      const armLMesh = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.48, 0.15), blackSuitMat);
+      armLMesh.position.y = -0.21;
       armLMesh.castShadow = true;
       armL.add(armLMesh);
-      const cuffL = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.025, 6, 10), accentMat);
-      cuffL.rotation.x = Math.PI / 2;
-      cuffL.position.y = -0.49;
-      armL.add(cuffL);
+      const cuffLChecker = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.082, 0.14, 10), cuffCheckerMat);
+      cuffLChecker.position.y = -0.45;
+      armL.add(cuffLChecker);
+      const gloveL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), whiteSuitMat);
+      gloveL.position.set(0, -0.54, 0.03);
+      armL.add(gloveL);
       const handL = new THREE.Object3D();
-      handL.position.set(0, -0.52, 0.05);
+      handL.position.set(0, -0.55, 0.05);
       armL.add(handL);
       torsoPivot.add(armL);
 
@@ -3172,7 +3563,12 @@
 
         const lookDown = smoothstep(0.12, 0.26, smoothedProgress) * (1 - smoothstep(0.44, 0.56, smoothedProgress));
         const lookUp = smoothstep(0.52, 0.72, smoothedProgress) * (1 - smoothstep(0.84, 0.96, smoothedProgress));
-        headPivot.rotation.x = lookDown * 0.24 - lookUp * 0.36;
+        headPivot.rotation.x = 0.12 + lookDown * 0.18 - lookUp * 0.34;
+        if (!reducedMotion) {
+          // Gerak halus tangan kanan menyentuh pinggir kacamata hitam
+          armR.rotation.x = Math.sin(t * 1.15) * 0.03;
+          armR.rotation.z = Math.cos(t * 0.9) * 0.025;
+        }
 
         const hatOff = smoothedProgress > 0.87;
         hatOnHead.visible = !hatOff;
@@ -3182,7 +3578,7 @@
         const releaseT = smoothstep(0.50, 0.78, smoothedProgress);
         const floatAfter = smoothstep(0.78, 1.0, smoothedProgress);
         armL.rotation.x = -0.35 - releaseT * 1.08 + floatAfter * 0.85;
-        armL.rotation.z = -0.1 - releaseT * 0.22;
+        armL.rotation.z = 0.1 + releaseT * 0.22;
 
         clown.updateMatrixWorld(true);
         handL.getWorldPosition(handWorld);
@@ -3194,7 +3590,7 @@
         const balloonDriftZ = -releaseT * 1.8 - floatAfter * 5.8;
 
         balloonGroup.position.set(
-          handWorld.x - 0.18 + swayX + balloonDriftX,
+          handWorld.x + 0.18 + swayX + balloonDriftX,
           handWorld.y + 1.56 + balloonRise,
           handWorld.z + swayZ + balloonDriftZ
         );
@@ -3226,8 +3622,13 @@
           const swing = Math.sin(t * 2.4) * 0.17;
           silA.legL.rotation.x = swing;
           silA.legR.rotation.x = -swing;
+          silA.armL.rotation.x = -swing * 0.6;
+          silA.armR.rotation.x = swing * 0.6;
           silB.legL.rotation.x = -swing;
           silB.legR.rotation.x = swing;
+          silB.armL.rotation.x = swing * 0.55;
+          silB.armR.rotation.x = -swing * 0.55;
+          if (silB.hairTail) silB.hairTail.rotation.x = 0.08 + Math.abs(Math.sin(t * 2.4)) * 0.08;
         }
 
         const rainIntensity = reducedMotion ? 0 : Math.max(0.14, 1 - calm * 0.86);
