@@ -21,6 +21,8 @@ export type HelixProject = {
   description?: string
   /** CSS object-position focal point for full-bleed framing */
   objectPosition?: string
+  /** Optional caption subtitle used in the v3 rooms layout */
+  roomSubtitle?: string
   /** Preferred desktop row width weight matching natural photo orientation */
   aspectWeight?: number
 }
@@ -61,39 +63,43 @@ export interface HelixRibbonHeroProps {
 
 const DEFAULT_PROJECTS: HelixProject[] = [
   {
-    src: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
+    src: '/assets/aistudio/1798121411459_fbc5ceaf.webp',
     title: "D' Alay Café",
     category: 'Bisnis kopi',
+    roomSubtitle: 'Bisnis kopi & branding',
     description:
       'Bisnis kedai kopi dengan racikan rasa khas dan konsep branding yang santai dan berkarakter.',
-    objectPosition: '50% 48%',
+    objectPosition: '50% 50%',
     aspectWeight: 0.56,
   },
   {
-    src: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
+    src: '/assets/aistudio/1798119049538__1__e746cab5.webp',
     title: 'Coding & VS Code',
     category: 'VS Code',
+    roomSubtitle: 'Antarmuka web & kode',
     description:
       'Membangun website dan antarmuka interaktif melalui baris kode yang rapi di VS Code.',
-    objectPosition: '52% 46%',
+    objectPosition: '50% 50%',
     aspectWeight: 0.75,
   },
   {
-    src: '/assets/aistudio/1798118953114_4d733fef.png',
+    src: '/assets/aistudio/1798118953114_4d733fef.webp',
     title: 'Foto Prewedding',
     category: 'Fotografi',
+    roomSubtitle: 'Arahan pose & cahaya',
     description:
       'Mengabadikan momen spesial dengan arahan pose, komposisi, dan pencahayaan yang hangat.',
-    objectPosition: '50% 58%',
+    objectPosition: '50% 50%',
     aspectWeight: 0.75,
   },
   {
-    src: '/assets/aistudio/1798119656501_df0f42d0.png',
+    src: '/assets/aistudio/1798119656501_df0f42d0.webp',
     title: 'Foto Gunung',
     category: 'Pendakian',
+    roomSubtitle: 'Jalur pendakian alam',
     description:
       'Momen pendakian dan eksplorasi alam terbuka yang diabadikan langsung di jalur pegunungan.',
-    objectPosition: '52% 44%',
+    objectPosition: '50% 50%',
     aspectWeight: 0.56,
   },
   {
@@ -107,7 +113,7 @@ const DEFAULT_PROJECTS: HelixProject[] = [
     aspectWeight: 1.78,
   },
   {
-    src: '/assets/aistudio/1798121248392_924f9e32.png',
+    src: '/assets/aistudio/1798121248392_924f9e32.webp',
     title: 'Pahlawan Hati',
     category: 'Pahlawan Hati',
     description:
@@ -190,6 +196,8 @@ export function autoProgress(ms: number) {
 // #endregion
 
 const CSS = [
+  "@font-face{font-family:'Host Grotesk';font-style:normal;font-weight:400 600;font-display:swap;src:url(https://fonts.gstatic.com/s/hostgrotesk/v5/co3BmWBnlCJ3U42vbbfdwMjZpFjm.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}",
+  "@font-face{font-family:'Pliant';font-style:normal;font-weight:200 900;font-stretch:110%;font-display:swap;src:url(https://fonts.gstatic.com/s/pliant/v1/R70bjyYdl_WLNKbQM1u9.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}",
   '.hrh-root{position:relative;width:100%;isolation:isolate;overflow:visible}',
   '.hrh-root *,.hrh-root *::before,.hrh-root *::after{box-sizing:border-box}',
   '.hrh-root img{max-width:none;display:block}',
@@ -226,27 +234,35 @@ const CSS = [
   '.hrh-count{position:absolute;left:0;top:0;z-index:3;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:12px;font-weight:400;letter-spacing:.02em;font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap;color:#85858b}',
 
   /* =========================================================
-     CLOSING PORTFOLIO GRID (6 matte cards with full-frame media)
+     CLOSING V3 ROOMS STAGE ("Empat ruang, satu malam panjang")
+     Duplicate of /v3/index.html #rooms
      ========================================================= */
-  '.hrh-grid-wrap{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;justify-content:center;padding:clamp(84px,10.5vh,108px) clamp(20px,4vw,56px) clamp(20px,3vh,36px);pointer-events:none;overflow-y:auto;overscroll-behavior:contain}',
-  '.hrh-grid-inner{width:100%;max-width:1220px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(14px,1.8vh,20px)}',
-  '.hrh-grid-head{display:flex;align-items:center;justify-content:space-between;gap:16px;opacity:0;transform:translateY(14px);will-change:opacity,transform}',
-  '.hrh-grid-eyebrow{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:11.5px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#85858b;line-height:1.4}',
-  '.hrh-grid-eyebrow b{color:#ededed;font-weight:600}',
-  '.hrh-grid-ig{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;border:1px solid rgba(237,237,237,.14);background:rgba(25,25,27,.82);color:#ededed;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10.5px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;text-decoration:none;white-space:nowrap;transition:border-color .18s ease,background-color .18s ease,color .18s ease}',
-  '.hrh-grid-ig:hover{border-color:rgba(237,237,237,.36);background:#222226;color:#ffffff}',
-  '.hrh-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,20px)}',
-  '.hrh-card{position:relative;display:flex;flex-direction:column;width:100%;padding:10px 10px 14px;margin:0;border-radius:16px;background:#19191b;border:1px solid rgba(237,237,237,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);color:#ededed;text-align:left;font:inherit;cursor:pointer;opacity:0;transform:translateY(24px);will-change:opacity,transform;transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease}',
-  '.hrh-card:hover{border-color:rgba(237,237,237,.22);background:#1d1d20;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 18px 36px rgba(0,0,0,.38)}',
-  '.hrh-card:focus-visible{outline:2px solid #ffffff;outline-offset:2px}',
-  '.hrh-card-img{position:relative;width:100%;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#101012}',
-  '.hrh-card-bg{position:absolute;inset:-14%;width:128%;height:128%;object-fit:cover;filter:blur(18px) brightness(.44) saturate(1.08);transform:scale(1.05);pointer-events:none;z-index:0}',
-  '.hrh-card-fg{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;display:block;transition:transform .45s cubic-bezier(.22,1,.36,1)}',
-  '.hrh-card:hover .hrh-card-fg{transform:scale(1.025)}',
-  '.hrh-video-badge{position:absolute;top:8px;right:8px;z-index:2;padding:3px 8px;border-radius:6px;background:rgba(12,12,14,.88);border:1px solid rgba(255,255,255,.16);color:#ededed;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:9.5px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;pointer-events:none}',
-  '.hrh-card-cap{padding:11px 4px 1px;min-width:0}',
-  '.hrh-card-title{display:block;font-family:"Poppins",sans-serif;font-size:clamp(13px,1.05vw,15px);font-weight:600;line-height:1.25;letter-spacing:-0.01em;color:#ededed;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
-  '.hrh-card-sub{display:block;margin-top:3px;font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,monospace;font-size:10.5px;font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:#85858b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+  '.hrh-rooms-wrap{position:absolute;inset:0;z-index:5;padding:0;margin:0;pointer-events:none;overflow:hidden;opacity:0;will-change:opacity;background:#101014}',
+  ".hrh-rm-stage{--rm-c1:#ffffff;--rm-c2:#101014;--rm-c4:#f0654a;--rm-c6:#a9abb6;--rm-line:color-mix(in srgb,var(--rm-c1) 24%,transparent);--rm-f1:'Pliant','Poppins',Arial,sans-serif;--rm-f2:'Host Grotesk','Poppins',Arial,sans-serif;position:relative;display:grid;grid-template-columns:35.75vw 1fr;width:100%;height:100%;background:var(--rm-c2);color:var(--rm-c1);overflow:hidden}",
+  '.hrh-rm-intro{position:relative;z-index:4;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;padding:12svh 2.6vw 8svh;border-right:1px solid var(--rm-line);background:var(--rm-c2)}',
+  '.hrh-rm-title{margin:0;font-family:var(--rm-f1);font-size:clamp(40px,5.4vw,92px);font-weight:230;font-stretch:110%;line-height:1;letter-spacing:-0.03em;color:var(--rm-c1)}',
+  '.hrh-rm-ln{display:block}',
+  '.hrh-rm-b{font-weight:760}',
+  '.hrh-rm-desc{margin:0;font-family:var(--rm-f2);font-size:14px;font-weight:400;line-height:1.55;letter-spacing:0;color:var(--rm-c6);max-width:46ch}',
+  '.hrh-rm-btn{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:50px;padding:0 24px;border:0;border-radius:0;background:var(--rm-c1);color:var(--rm-c2);font-family:var(--rm-f2);font-size:12px;font-weight:600;line-height:1;letter-spacing:0.1em;text-transform:uppercase;text-decoration:none;cursor:pointer;transition:color .35s ease}',
+  '.hrh-rm-btn::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--rm-c4);clip-path:inset(0 0 0 100%);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}',
+  '.hrh-rm-btn:focus-visible{outline:2px solid var(--rm-c1);outline-offset:3px}',
+  '@media (hover:hover){.hrh-rm-btn:hover{color:var(--rm-c2)}.hrh-rm-btn:hover::before{clip-path:inset(0 0 0 0)}}',
+  '.hrh-rm-plan{position:relative;overflow:hidden;display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:1px;background:var(--rm-line)}',
+  '.hrh-rm-room{position:relative;display:block;width:100%;height:100%;padding:0;margin:0;border:0;border-radius:0;overflow:hidden;background:var(--rm-c2);color:inherit;font:inherit;text-align:left;cursor:pointer;appearance:none;-webkit-appearance:none}',
+  '.hrh-rm-room:nth-child(1){grid-column:1;grid-row:1 / span 2}',
+  '.hrh-rm-room:nth-child(2){grid-column:2;grid-row:1}',
+  '.hrh-rm-room:nth-child(3){grid-column:3;grid-row:1}',
+  '.hrh-rm-room:nth-child(4){grid-column:2 / span 2;grid-row:2}',
+  '.hrh-rm-room img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.22,1,.36,1)}',
+  '.hrh-rm-room:hover img{transform:scale(1.035)}',
+  '.hrh-rm-room:focus-visible{outline:2px solid var(--rm-c4);outline-offset:-2px;z-index:5}',
+  '.hrh-rm-veil{position:absolute;inset:0;z-index:1;background:var(--rm-c2);opacity:.9;pointer-events:none;will-change:opacity}',
+  '.hrh-rm-cap{position:absolute;left:0;bottom:0;z-index:3;display:grid;gap:4px;max-width:92%;padding:14px 18px 16px;background:var(--rm-c2);transition:background-color .25s ease}',
+  '.hrh-rm-room:hover .hrh-rm-cap{background:#18181f}',
+  '.hrh-rm-name{font-family:var(--rm-f1);font-size:22px;font-weight:600;font-stretch:110%;line-height:1.15;letter-spacing:-0.01em;color:var(--rm-c1)}',
+  '.hrh-rm-sub{font-family:var(--rm-f2);font-size:14px;font-weight:400;line-height:1.55;letter-spacing:0;color:var(--rm-c6)}',
+  '.hrh-rm-lamp{position:absolute;left:18.254%;top:50%;z-index:2;width:46vw;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--rm-c4) 72%,transparent),color-mix(in srgb,var(--rm-c4) 26%,transparent) 50%,transparent);mix-blend-mode:screen;opacity:0;pointer-events:none;transform:translate(-50%,-50%);will-change:left,top,opacity}',
 
   /* Lightbox */
   '.hrh-lightbox{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(9,9,11,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}',
@@ -266,13 +282,13 @@ const CSS = [
   '@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}',
   '@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}',
 
-  /* Tablet tweak (720-1023px) */
-  '@media (max-width:1023px) and (min-width:720px){.hrh-grid-wrap{padding:88px 24px 28px}.hrh-card{padding:8px 8px 12px;border-radius:14px}.hrh-card-img{aspect-ratio:4/3}}',
+  /* Responsive v3 rooms stage matching /v3/index.html */
+  '@media (max-width:899px){.hrh-rm-stage{grid-template-columns:1fr;grid-template-rows:auto 1fr}.hrh-rm-intro{padding:max(68px,calc(env(safe-area-inset-top,0px) + 56px)) 18px 22px;border-right:0;border-bottom:1px solid var(--rm-line);gap:14px}.hrh-rm-title{font-size:clamp(34px,10vw,48px)}.hrh-rm-desc{font-size:13px;line-height:1.45}.hrh-rm-btn{min-height:46px;font-size:11.5px}.hrh-rm-plan{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;min-height:0}.hrh-rm-room:nth-child(n){grid-column:auto;grid-row:auto}.hrh-rm-cap{padding:10px 12px 12px}.hrh-rm-name{font-size:16px}.hrh-rm-sub{font-size:12px;line-height:1.35}.hrh-rm-lamp{width:90vw}}',
 
-  /* Mobile (<720px): crisp 2x3 grid clearing navbar and bottom-right counter */
-  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:80px}.hrh-foot{left:24px;right:24px;bottom:24px;flex-direction:column;align-items:flex-start;gap:12px}.hrh-grid-wrap{justify-content:flex-start;padding:70px 14px 54px}.hrh-grid-inner{gap:10px}.hrh-grid-head{flex-direction:column;align-items:flex-start;gap:8px}.hrh-grid-eyebrow{font-size:10px}.hrh-grid-ig{padding:5px 11px;font-size:9.5px}.hrh-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hrh-card{padding:7px 7px 10px;border-radius:12px}.hrh-card-img{aspect-ratio:4/3;border-radius:7px}.hrh-card-cap{padding:8px 2px 0}.hrh-card-title{font-size:12px}.hrh-card-sub{font-size:9px;margin-top:2px}.hrh-video-badge{top:5px;right:5px;font-size:8.5px;padding:2px 6px}.hrh-lightbox-desc{font-size:12px}}',
+  /* Mobile (<720px): keep opening hero spacing clean */
+  '@media (max-width:719px){.hrh-links{display:none}.hrh-eyebrow{left:24px;top:80px}.hrh-foot{left:24px;right:24px;bottom:24px;flex-direction:column;align-items:flex-start;gap:12px}.hrh-lightbox-desc{font-size:12px}}',
 
-  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-card-fg{transition:none}}',
+  '@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}.hrh-rm-room img,.hrh-rm-btn::before{transition:none}}',
 ].join('\n')
 
 const px = (v: number) => v.toFixed(2) + 'px'
@@ -322,8 +338,8 @@ export default function HelixRibbonHero({
   const countRef = React.useRef<HTMLDivElement | null>(null)
   const footRef = React.useRef<HTMLDivElement | null>(null)
   const gridWrapRef = React.useRef<HTMLDivElement | null>(null)
-  const gridHeadRef = React.useRef<HTMLDivElement | null>(null)
-  const gridRef = React.useRef<HTMLDivElement | null>(null)
+  const roomPlanRef = React.useRef<HTMLDivElement | null>(null)
+  const roomLampRef = React.useRef<HTMLDivElement | null>(null)
   const eyebrowRef = React.useRef<HTMLDivElement | null>(null)
 
   const ribbon = React.useMemo(() => {
@@ -335,6 +351,7 @@ export default function HelixRibbonHero({
     return filled.slice(0, 12).reverse()
   }, [projects])
   const tiles = React.useMemo(() => projects.slice(0, 6), [projects])
+  const rooms = React.useMemo(() => projects.slice(0, 4), [projects])
   const resolvedCount = count ?? `${String(tiles.length).padStart(2, '0')} karya pilihan`
 
   const [ready, setReady] = React.useState(false)
@@ -395,8 +412,8 @@ export default function HelixRibbonHero({
     const countEl = countRef.current
     const foot = footRef.current
     const gridWrap = gridWrapRef.current
-    const gridHead = gridHeadRef.current
-    const gridEl = gridRef.current
+    const roomPlan = roomPlanRef.current
+    const roomLamp = roomLampRef.current
     const eyebrowEl = eyebrowRef.current
     if (
       !ready ||
@@ -410,14 +427,17 @@ export default function HelixRibbonHero({
       !countEl ||
       !foot ||
       !gridWrap ||
-      !gridEl
+      !roomPlan
     ) {
       return
     }
 
     const slices = Array.from(screw.children) as HTMLDivElement[]
+    const veils = Array.from(roomPlan.querySelectorAll<HTMLElement>('.hrh-rm-veil'))
     const n = ribbon.length
     const S = HELIX.slices
+    const sliceAngles = new Float32Array(slices.length)
+    const sliceBack = new Uint8Array(slices.length)
 
     const L = {
       W: 0,
@@ -459,6 +479,8 @@ export default function HelixRibbonHero({
         const i = Math.floor(k / (2 * S))
         const j = Math.floor(k / 2) % S
         const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S)
+        sliceAngles[k] = a
+        sliceBack[k] = back
         const y = -(L.pitch * a) / (Math.PI * 2)
         const el = slices[k]
         el.style.width = px(sw + 2)
@@ -537,12 +559,15 @@ export default function HelixRibbonHero({
 
     let cur = 0
     let goal = 0
+    let lastDrawn = -1
     const shade = new Float32Array(slices.length).fill(-1)
 
     const draw = (force?: boolean) => {
       const p = cur
       const { W, H } = L
       if (!W) return
+      if (!force && Math.abs(p - lastDrawn) < 0.0001) return
+      lastDrawn = p
       const calm = reduced
 
       const hd = headline(p)
@@ -606,38 +631,74 @@ export default function HelixRibbonHero({
           px(screwY) +
           ')'
         for (let k = 0; k < slices.length; k++) {
-          const i = Math.floor(k / (2 * S))
-          const j = Math.floor(k / 2) % S
-          const a = i * L.dTheta + (j + 0.5) * (L.dTheta / S) + phi
-          const c = k % 2 ? -Math.cos(a) : Math.cos(a)
+          const a = sliceAngles[k] + phi
+          const c = sliceBack[k] ? -Math.cos(a) : Math.cos(a)
           if (c < -0.05) continue
           const b = 0.66 + 0.34 * Math.max(0, c)
-          if (force || Math.abs(b - shade[k]) > 0.015) {
+          if (force || Math.abs(b - shade[k]) > 0.025) {
             shade[k] = b
-            slices[k].style.filter = 'brightness(' + b.toFixed(3) + ')'
+            slices[k].style.filter = 'brightness(' + b.toFixed(2) + ')'
           }
         }
       }
 
-      // Closing 6-card portfolio grid reveal
-      const cards = Array.from(gridEl.children) as HTMLElement[]
-      let maxT = 0
-      for (let i = 0; i < cards.length; i++) {
-        const gT = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, i)
-        if (gT > maxT) maxT = gT
-        cards[i].style.opacity = String(gT)
-        cards[i].style.transform = calm
-          ? 'none'
-          : 'translateY(' + px((1 - gT) * 28) + ')'
+      // Closing v3 rooms stage reveal + coral lamp + sequential veil choreography
+      const rmReveal = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : easeOut(seg(p, 0.49, 0.6))
+      gridWrap.style.opacity = String(rmReveal)
+      gridWrap.style.visibility = rmReveal > 0.01 ? 'visible' : 'hidden'
+      gridWrap.style.pointerEvents = rmReveal > 0.72 ? 'auto' : 'none'
+
+      const rmP = calm ? 1 : seg(p, 0.56, 0.96)
+      for (let i = 0; i < veils.length; i++) {
+        const vStart = i * 0.19
+        const vEnd = vStart + 0.25
+        const vClear = calm ? 1 : easeOut(seg(rmP, vStart, vEnd))
+        const vOpacity = 0.9 * (1 - vClear)
+        veils[i].style.opacity = vOpacity.toFixed(3)
+        veils[i].style.visibility = vOpacity > 0.005 ? 'visible' : 'hidden'
       }
-      if (gridHead) {
-        const hT = calm ? seg(p, PHASE.calmIn[0], PHASE.calmIn[1]) : gridCard(p, 0)
-        gridHead.style.opacity = String(hT)
-        gridHead.style.transform = calm
-          ? 'none'
-          : 'translateY(' + px((1 - hT) * 16) + ')'
+
+      if (roomLamp) {
+        if (calm || rmP <= 0 || rmP >= 1) {
+          roomLamp.style.opacity = '0'
+          roomLamp.style.visibility = 'hidden'
+        } else {
+          const isNarrow = W < 900
+          const pts: [number, number][] = isNarrow
+            ? [
+                [0, 25],
+                [25, 25],
+                [75, 25],
+                [25, 75],
+                [75, 75],
+              ]
+            : [
+                [-6.746, 50],
+                [18.254, 50],
+                [52.381, 25],
+                [84.127, 25],
+                [68.254, 75],
+              ]
+          const segStops = [0, 0.21, 0.47, 0.73, 1]
+          let lx = pts[0][0]
+          let ly = pts[0][1]
+          for (let sIdx = 0; sIdx < segStops.length - 1; sIdx++) {
+            if (rmP >= segStops[sIdx] && rmP <= segStops[sIdx + 1]) {
+              const localT = easeInOut(seg(rmP, segStops[sIdx], segStops[sIdx + 1]))
+              lx = pts[sIdx][0] + (pts[sIdx + 1][0] - pts[sIdx][0]) * localT
+              ly = pts[sIdx][1] + (pts[sIdx + 1][1] - pts[sIdx][1]) * localT
+              break
+            }
+          }
+          const lampFadeIn = seg(rmP, 0, 0.14)
+          const lampFadeOut = 1 - seg(rmP, 0.86, 1)
+          const lampOp = Math.min(lampFadeIn, lampFadeOut)
+          roomLamp.style.left = lx.toFixed(2) + '%'
+          roomLamp.style.top = ly.toFixed(2) + '%'
+          roomLamp.style.opacity = lampOp.toFixed(3)
+          roomLamp.style.visibility = lampOp > 0.005 ? 'visible' : 'hidden'
+        }
       }
-      gridWrap.style.pointerEvents = maxT > 0.72 ? 'auto' : 'none'
     }
 
     const target = () => {
@@ -657,6 +718,13 @@ export default function HelixRibbonHero({
     let raf = 0
     let last = performance.now()
     const start = last
+    const wake = () => {
+      if (visible && !raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    }
+
     const tick = (now: number) => {
       const dt = Math.min(64, now - last)
       last = now
@@ -674,49 +742,59 @@ export default function HelixRibbonHero({
       else {
         const k = 1 - Math.exp(-dt / (auto ? 40 : 110))
         cur += (goal - cur) * k
-        if (Math.abs(goal - cur) < 0.00005) cur = goal
+        if (Math.abs(goal - cur) < 0.0002) cur = goal
       }
       draw()
-      raf = visible ? requestAnimationFrame(tick) : 0
+      // Sleep rAF when idle so low-end phones/desktops spend 0% CPU when not scrolling
+      if (visible && (auto || Math.abs(goal - cur) > 0.0002)) {
+        raf = requestAnimationFrame(tick)
+      } else {
+        raf = 0
+      }
     }
 
     let visible = true
     const io = new IntersectionObserver((es) => {
       visible = es[es.length - 1].isIntersecting
-      if (visible && !raf) {
-        last = performance.now()
-        raf = requestAnimationFrame(tick)
-      }
+      if (visible) wake()
     })
     io.observe(root)
-    const onUser = () => stop()
+    const onUser = () => {
+      stop()
+      wake()
+    }
     const onScroll = () => {
       if (auto && Math.abs(target() - 0) > 0.002) stop()
+      wake()
     }
     window.addEventListener('wheel', onUser, { passive: true })
     window.addEventListener('touchstart', onUser, { passive: true })
+    window.addEventListener('touchmove', wake, { passive: true })
     window.addEventListener('keydown', onUser)
     window.addEventListener('scroll', onScroll, { passive: true })
-    const ro = new ResizeObserver(() => layout())
+    const ro = new ResizeObserver(() => {
+      layout()
+      wake()
+    })
     ro.observe(stage)
     layout()
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         layout()
-        window.dispatchEvent(new Event('resize'))
+        wake()
       })
     }
     cur = auto ? 0 : target()
     draw(true)
     root.setAttribute('data-ready', 'true')
-    window.dispatchEvent(new Event('resize'))
-    raf = requestAnimationFrame(tick)
+    if (auto) wake()
     return () => {
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
       window.removeEventListener('wheel', onUser)
       window.removeEventListener('touchstart', onUser)
+      window.removeEventListener('touchmove', wake)
       window.removeEventListener('keydown', onUser)
       window.removeEventListener('scroll', onScroll)
     }
@@ -833,88 +911,53 @@ export default function HelixRibbonHero({
           </span>
         </div>
 
-        {/* CLOSING 6-CARD PORTFOLIO GRID */}
+        {/* CLOSING V3 ROOMS STAGE ("Karya pilihan.") */}
         <div
           ref={gridWrapRef}
-          className="hrh-grid-wrap"
-          aria-label="Karya pilihan Immszkyy"
+          className="hrh-grid-wrap hrh-rooms-wrap"
+          aria-label="Karya pilihan"
         >
-          <div className="hrh-grid-inner">
-            <div ref={gridHeadRef} className="hrh-grid-head">
-              <div className="hrh-grid-eyebrow">
-                <b>Karya Pilihan</b> — Klik kartu untuk detail
-              </div>
-              {note && (
-                <a
-                  href={note.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hrh-grid-ig"
-                >
-                  Selengkapnya {note.linkLabel} ↗
-                </a>
-              )}
+          <div className="hrh-rm-stage">
+            <div className="hrh-rm-intro">
+              <h2 className="hrh-rm-title">
+                <span className="hrh-rm-ln">Karya</span>{' '}
+                <span className="hrh-rm-ln hrh-rm-b">pilihan.</span>
+              </h2>
+              <p className="hrh-rm-desc">
+                D&apos; Alay Café, coding VS Code, foto prewedding, sampai foto
+                gunung. Klik salah satu foto buat lihat detail.
+              </p>
+              <a className="hrh-rm-btn" href={cta.href}>
+                <span>Mulai proyek</span>
+              </a>
             </div>
-
-            <div ref={gridRef} className="hrh-grid">
-              {tiles.map((pr, i) => (
+            <div ref={roomPlanRef} className="hrh-rm-plan">
+              {rooms.map((pr, i) => (
                 <button
                   key={pr.title + i}
                   type="button"
-                  className="hrh-card"
+                  className="hrh-rm-room"
                   onClick={() => setLightboxIdx(i)}
                   aria-label={`Buka pratinjau ${pr.title}`}
                 >
-                  <div className="hrh-card-img">
-                    <img
-                      src={pr.src}
-                      alt=""
-                      aria-hidden="true"
-                      className="hrh-card-bg"
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
-                    {pr.videoSrc ? (
-                      <video
-                        src={pr.videoSrc}
-                        poster={pr.src}
-                        autoPlay
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        draggable={false}
-                        aria-label={pr.title}
-                        className="hrh-card-fg"
-                      />
-                    ) : (
-                      <img
-                        src={pr.src}
-                        alt={pr.title}
-                        width={760}
-                        height={991}
-                        className="hrh-card-fg"
-                        loading="lazy"
-                        decoding="async"
-                        draggable={false}
-                      />
-                    )}
-                    {pr.videoSrc && (
-                      <span className="hrh-video-badge" aria-hidden="true">
-                        ▶ Video
-                      </span>
-                    )}
-                  </div>
-                  <div className="hrh-card-cap">
-                    <span className="hrh-card-title">{pr.title}</span>
-                    <span className="hrh-card-sub">
-                      {pr.category ? `${pr.category} · ` : ''}
-                      {String(i + 1).padStart(2, '0')}
+                  <img
+                    src={pr.src}
+                    alt={pr.title}
+                    style={{ objectPosition: pr.objectPosition ?? '50% 50%' }}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
+                  <span className="hrh-rm-veil" aria-hidden="true" />
+                  <span className="hrh-rm-cap">
+                    <span className="hrh-rm-name">{pr.title}</span>
+                    <span className="hrh-rm-sub">
+                      {pr.roomSubtitle ?? pr.category ?? 'Karya pilihan'}
                     </span>
-                  </div>
+                  </span>
                 </button>
               ))}
+              <div ref={roomLampRef} className="hrh-rm-lamp" aria-hidden="true" />
             </div>
           </div>
         </div>

@@ -290,6 +290,8 @@ const progressFill = document.querySelector(".scroll-progress-fill");
 const sections = Array.from(document.querySelectorAll("section[id]"));
 const navLinks = Array.from(document.querySelectorAll(".nav-links a"));
 
+const heroElCached = document.getElementById("hero");
+let cachedHeroThreshold = Math.max(460, window.innerHeight * 0.78);
 let hideTimer = null;
 let cachedMaxScroll = 1;
 let cachedSectionOffsets = [];
@@ -300,6 +302,9 @@ function updateLayoutMetrics() {
         1,
         document.documentElement.scrollHeight - window.innerHeight
     );
+    cachedHeroThreshold = heroElCached
+        ? Math.max(460, heroElCached.offsetHeight - 160)
+        : Math.max(460, window.innerHeight * 0.78);
     cachedSectionOffsets = sections.map(section => ({
         id: section.id,
         top: section.offsetTop - 140
@@ -319,12 +324,7 @@ function onScrollFrame() {
 
     // 1. Sticky Navbar visibility (only after scrolling past the Elias hero)
     if (stickyNavbar) {
-        const heroEl = document.getElementById("hero");
-        const heroThreshold = heroEl
-            ? Math.max(460, heroEl.offsetHeight - 160)
-            : Math.max(460, window.innerHeight * 0.78);
-
-        if (scrollY > heroThreshold) {
+        if (scrollY > cachedHeroThreshold) {
             stickyNavbar.classList.remove("hide");
             stickyNavbar.classList.add("show");
             clearTimeout(hideTimer);
@@ -443,21 +443,36 @@ if (isFinePointer) {
         }
     }
 
+    let cachedEliasEl = null;
+    let lastInHero = false;
+    let eliasCheckAt = 0;
+
     document.addEventListener("mousemove", (e) => {
         const targetEl = e.target instanceof Element ? e.target : null;
         const overTopOverlay = Boolean(
             targetEl?.closest("#tubelight-nav-root, .v4-indicator, .v3-intro-overlay, #intro")
         );
-        const eliasEl = document.querySelector('[data-slot="elias"]');
         let inHero = false;
         if (!overTopOverlay) {
             inHero = Boolean(targetEl?.closest('[data-slot="elias"]'));
-            if (!inHero && eliasEl) {
-                const r = eliasEl.getBoundingClientRect();
-                inHero = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+            if (!inHero) {
+                const now = e.timeStamp;
+                if (!cachedEliasEl || !cachedEliasEl.isConnected) {
+                    cachedEliasEl = document.querySelector('[data-slot="elias"]');
+                }
+                if (cachedEliasEl && now - eliasCheckAt > 120) {
+                    eliasCheckAt = now;
+                    const r = cachedEliasEl.getBoundingClientRect();
+                    inHero = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+                } else {
+                    inHero = lastInHero;
+                }
             }
         }
-        document.body.classList.toggle("in-elias-hero", inHero);
+        if (inHero !== lastInHero) {
+            lastInHero = inHero;
+            document.body.classList.toggle("in-elias-hero", inHero);
+        }
 
         targetX = e.clientX;
         targetY = e.clientY;

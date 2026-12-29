@@ -79,7 +79,7 @@ function isTouchContextDevice(lastPointerType: string): boolean {
 function isArtworkElement(target: Element): boolean {
   if (
     target.closest(
-      '.hrh-card, .hrh-lightbox-img, .hrh-slice, .ea-book-cover, .ea-book-body img, .slide img, .portfolio-lightbox img'
+      '.hrh-card, .hrh-rm-room, .hrh-lightbox-img, .hrh-slice, .ea-book-cover, .ea-book-body img, .slide img, .portfolio-lightbox img'
     )
   ) {
     return true
@@ -120,11 +120,16 @@ function detectContext(target: EventTarget | null): V6DetectedContext {
     }
   }
 
-  const hrhCard = el.closest('.hrh-card') as HTMLElement | null
+  const hrhCard = el.closest('.hrh-card, .hrh-rm-room') as HTMLElement | null
   if (hrhCard) {
-    const capTitle = hrhCard.querySelector<HTMLElement>('.hrh-cap-title')?.textContent?.trim()
+    const capTitle = hrhCard
+      .querySelector<HTMLElement>('.hrh-cap-title, .hrh-rm-name')
+      ?.textContent?.trim()
     const imgAlt = hrhCard.querySelector<HTMLImageElement>('img')?.alt?.trim()
-    const aria = hrhCard.getAttribute('aria-label')?.replace(/^Lihat detail\s+/i, '').trim()
+    const aria = hrhCard
+      .getAttribute('aria-label')
+      ?.replace(/^(?:Lihat detail|Buka pratinjau)\s+/i, '')
+      .trim()
     const title = capTitle || imgAlt || aria || 'karya ini'
     return {
       kind: 'artwork',
@@ -414,7 +419,7 @@ export function V6ContextMenu() {
   useEffect(() => {
     const markArtworkImages = () => {
       const imgs = document.querySelectorAll<HTMLImageElement>(
-        '.hrh-card img, .hrh-lightbox-img, .ea-book-scene img, .slide img, .portfolio-lightbox img'
+        '.hrh-card img, .hrh-rm-room img, .hrh-lightbox-img, .ea-book-scene img, .slide img, .portfolio-lightbox img'
       )
       imgs.forEach((img) => {
         if (img.getAttribute('draggable') !== 'false') {
@@ -649,10 +654,10 @@ export function V6ContextMenu() {
           break
         }
         if (ctx.artworkKind === 'hrh-slice') {
-          const cards = Array.from(document.querySelectorAll<HTMLElement>('.hrh-card'))
+          const cards = Array.from(document.querySelectorAll<HTMLElement>('.hrh-card, .hrh-rm-room'))
           const matched =
             cards.find((c) => {
-              const title = c.querySelector('.hrh-cap-title')?.textContent?.trim().toLowerCase()
+              const title = c.querySelector('.hrh-cap-title, .hrh-rm-name')?.textContent?.trim().toLowerCase()
               return title && ctx.artworkTitle.toLowerCase().includes(title)
             }) || cards[0]
           if (matched) {
@@ -712,7 +717,7 @@ export function V6ContextMenu() {
           }
         }
         if (ctx.artworkKind === 'hrh-card' || ctx.artworkKind === 'hrh-slice') {
-          const cards = Array.from(document.querySelectorAll<HTMLElement>('.hrh-card'))
+          const cards = Array.from(document.querySelectorAll<HTMLElement>('.hrh-card, .hrh-rm-room'))
           if (cards.length > 0) {
             const curIdx = ctx.artworkNode ? cards.indexOf(ctx.artworkNode) : -1
             const nextCard = cards[(curIdx + 1 + cards.length) % cards.length]

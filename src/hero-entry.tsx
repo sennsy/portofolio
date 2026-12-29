@@ -111,7 +111,7 @@ function ImmszkyyHeroApp() {
           coverBg: '#1d1d1d',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: '/assets/aistudio/1798121411459_fbc5ceaf.jpg',
+          image: '/assets/aistudio/1798121411459_fbc5ceaf.webp',
           href: '#portfolio',
           objectPosition: '50% 50%',
           frameLayout: 'portrait',
@@ -126,7 +126,7 @@ function ImmszkyyHeroApp() {
           coverBg: '#1a1a1a',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: '/assets/aistudio/1798119049538__1__e746cab5.jpg',
+          image: '/assets/aistudio/1798119049538__1__e746cab5.webp',
           href: '#portfolio',
           objectPosition: '50% 52%',
           frameLayout: 'portrait',
@@ -141,7 +141,7 @@ function ImmszkyyHeroApp() {
           coverBg: '#202020',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: '/assets/aistudio/1798118953114_4d733fef.png',
+          image: '/assets/aistudio/1798118953114_4d733fef.webp',
           href: '#portfolio',
           objectPosition: '50% 62%',
           frameLayout: 'portrait',
@@ -156,7 +156,7 @@ function ImmszkyyHeroApp() {
           coverBg: '#1c1c1c',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: '/assets/aistudio/1798119656501_df0f42d0.png',
+          image: '/assets/aistudio/1798119656501_df0f42d0.webp',
           href: '#portfolio',
           objectPosition: '50% 48%',
           frameLayout: 'portrait',
@@ -186,7 +186,7 @@ function ImmszkyyHeroApp() {
           coverBg: '#222222',
           coverFg: '#ffffff',
           accent: '#d8d8d8',
-          image: '/assets/aistudio/1798121248392_924f9e32.png',
+          image: '/assets/aistudio/1798121248392_924f9e32.webp',
           href: '#portfolio',
           objectPosition: '50% 48%',
           frameLayout: 'square',
@@ -320,7 +320,7 @@ if (helixPortfolioEl) {
   createRoot(helixPortfolioEl).render(
     <StrictMode>
       <HelixRibbonHero
-        screens={2.6}
+        screens={3.0}
         greeting="PORTOFOLIO"
         name="KARYA."
         count="06 karya pilihan"

@@ -212,18 +212,47 @@ export function V4PageSnap() {
       // Smooth GPU parallax transition between #hero and #portfolio (replaces broken noise dissolve)
       const heroEl = document.getElementById('hero')
       const portfolioEl = document.getElementById('portfolio')
-      const getParallaxEls = () => ({
+      const pageEls = V4_PAGES.map((p) => document.getElementById(p.elementId))
+      const parallaxEls = {
         wordmark: heroEl?.querySelector<HTMLElement>('[data-build-slot="wordmark"]') ?? null,
         portrait: heroEl?.querySelector<HTMLElement>('[data-build-slot="portrait"]') ?? null,
         footer: heroEl?.querySelector<HTMLElement>('[data-mobile-hero-footer]') ?? null,
         portView: portfolioEl?.querySelector<HTMLElement>('.hrh-view') ?? null,
         portEyebrow: portfolioEl?.querySelector<HTMLElement>('.hrh-eyebrow') ?? null,
         portFoot: portfolioEl?.querySelector<HTMLElement>('.hrh-foot') ?? null,
-      })
+      }
+      const refreshParallaxEls = () => {
+        if (!parallaxEls.wordmark && heroEl) {
+          parallaxEls.wordmark = heroEl.querySelector<HTMLElement>('[data-build-slot="wordmark"]')
+          parallaxEls.portrait = heroEl.querySelector<HTMLElement>('[data-build-slot="portrait"]')
+          parallaxEls.footer = heroEl.querySelector<HTMLElement>('[data-mobile-hero-footer]')
+        }
+        if (!parallaxEls.portView && portfolioEl) {
+          parallaxEls.portView = portfolioEl.querySelector<HTMLElement>('.hrh-view')
+          parallaxEls.portEyebrow = portfolioEl.querySelector<HTMLElement>('.hrh-eyebrow')
+          parallaxEls.portFoot = portfolioEl.querySelector<HTMLElement>('.hrh-foot')
+        }
+      }
+
+      // Cache page layout metrics so scrolling never forces synchronous reflow
+      let cachedVh = scroller?.clientHeight || window.innerHeight || 1
+      let cachedHeroH = Math.max(1, heroEl?.offsetHeight || cachedVh)
+      let cachedMaxScroll = scroller ? Math.max(0, scroller.scrollHeight - cachedVh) : 0
+      let cachedPageTops: number[] = pageEls.map((el) => (el ? el.offsetTop : -1))
+      const refreshMobileMetrics = () => {
+        if (!scroller) return
+        cachedVh = scroller.clientHeight || window.innerHeight || 1
+        cachedHeroH = Math.max(1, heroEl?.offsetHeight || cachedVh)
+        cachedMaxScroll = Math.max(0, scroller.scrollHeight - cachedVh)
+        for (let i = 0; i < pageEls.length; i++) {
+          cachedPageTops[i] = pageEls[i] ? pageEls[i]!.offsetTop : -1
+        }
+        refreshParallaxEls()
+      }
 
       let parallaxActive = false
       const resetParallaxEls = () => {
-        const els = getParallaxEls()
+        const els = parallaxEls
         if (els.wordmark) {
           els.wordmark.style.transform = ''
           els.wordmark.style.opacity = ''
@@ -253,8 +282,7 @@ export function V4PageSnap() {
 
       const updateMobileParallax = (scrollTop: number) => {
         if (reduced || isIntroLocked() || !heroEl || !portfolioEl) return
-        const heroH = Math.max(1, heroEl.offsetHeight || scroller?.clientHeight || 1)
-        const rawP = scrollTop / heroH
+        const rawP = scrollTop / cachedHeroH
 
         if (rawP >= 1.02) {
           if (parallaxActive) resetParallaxEls()
@@ -262,28 +290,31 @@ export function V4PageSnap() {
         }
 
         const p = Math.max(0, Math.min(1, rawP))
-        const els = getParallaxEls()
-
         if (p <= 0.001) {
           if (parallaxActive) resetParallaxEls()
           return
         }
 
-        parallaxActive = true
+        const els = parallaxEls
+        if (!parallaxActive) {
+          refreshParallaxEls()
+          parallaxActive = true
+          if (els.wordmark) els.wordmark.style.willChange = 'transform, opacity'
+          if (els.portrait) els.portrait.style.willChange = 'transform'
+          if (els.footer) els.footer.style.willChange = 'transform, opacity'
+          if (els.portView) els.portView.style.willChange = 'transform'
+        }
 
         // Hero layers drift at different depths for smooth layered parallax
         if (els.wordmark) {
-          els.wordmark.style.willChange = 'transform, opacity'
           els.wordmark.style.transform = `translate3d(0, ${(-p * 44).toFixed(2)}px, 0)`
           els.wordmark.style.opacity = (1 - p * 0.42).toFixed(3)
         }
         if (els.portrait) {
-          els.portrait.style.willChange = 'transform'
           const scale = 1 - p * 0.045
           els.portrait.style.transform = `translate3d(0, ${(p * 58).toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
         }
         if (els.footer) {
-          els.footer.style.willChange = 'transform, opacity'
           els.footer.style.transform = `translate3d(0, ${(-p * 26).toFixed(2)}px, 0)`
           els.footer.style.opacity = (1 - p * 0.6).toFixed(3)
         }
@@ -291,7 +322,6 @@ export function V4PageSnap() {
         // Portfolio stage content glides gently into place (never clips or hides PORTOFOLIO KARYA.)
         const portShift = (1 - p) * 34
         if (els.portView) {
-          els.portView.style.willChange = 'transform'
           els.portView.style.transform = `translate3d(0, ${portShift.toFixed(2)}px, 0)`
         }
         if (els.portEyebrow) {
@@ -302,22 +332,23 @@ export function V4PageSnap() {
         }
       }
 
-      // Compute active mobile page accurately even when #portfolio is taller than 100svh
+      // Compute active mobile page accurately from cached offsets (0 reflow on swipe)
       const findActivePageIndexMobile = (scrollTop: number): number => {
         if (!scroller) return 0
-        const vh = scroller.clientHeight || window.innerHeight || 1
-        const probeY = scrollTop + vh * 0.42
+        const probeY = scrollTop + cachedVh * 0.42
         let active = 0
-        for (let i = 0; i < V4_PAGES.length; i++) {
-          const el = document.getElementById(V4_PAGES[i].elementId)
-          if (!el) continue
-          if (probeY >= el.offsetTop) active = i
+        for (let i = 0; i < cachedPageTops.length; i++) {
+          const top = cachedPageTops[i]
+          if (top < 0) continue
+          if (probeY >= top) active = i
         }
-        const maxScroll = Math.max(0, scroller.scrollHeight - vh)
-        if (maxScroll > 0 && scrollTop >= maxScroll - 24) active = V4_PAGES.length - 1
+        if (cachedMaxScroll > 0 && scrollTop >= cachedMaxScroll - 24) {
+          active = V4_PAGES.length - 1
+        }
         return active
       }
 
+      let lastMobileScrollTop = -1
       let scrollRaf = 0
       const onMobileScroll = () => {
         if (!scroller || scrollRaf) return
@@ -325,6 +356,8 @@ export function V4PageSnap() {
           scrollRaf = 0
           if (!scroller) return
           const st = scroller.scrollTop
+          if (Math.abs(st - lastMobileScrollTop) < 0.25) return
+          lastMobileScrollTop = st
           updateMobileParallax(st)
           const idx = findActivePageIndexMobile(st)
           const changed = emitPageChange(idx)
@@ -333,6 +366,7 @@ export function V4PageSnap() {
           }
         })
       }
+      window.addEventListener('resize', refreshMobileMetrics, { passive: true })
 
       if (scroller) {
         scroller.addEventListener('scroll', onMobileScroll, { passive: true })
@@ -345,11 +379,13 @@ export function V4PageSnap() {
         }
         if (!locked) {
           ensureMobileFx()
+          refreshMobileMetrics()
           if (scroller) updateMobileParallax(scroller.scrollTop)
         }
         setMobileState({ active: true, idx: activeIndexRef.current, introLocked: locked })
       }
       syncIntroLock()
+      refreshMobileMetrics()
       window.addEventListener('immszkyy:intro-done', syncIntroLock)
       window.addEventListener('v3:intro-reveal', syncIntroLock)
       window.addEventListener('v3:intro-done', syncIntroLock)
@@ -412,6 +448,7 @@ export function V4PageSnap() {
         mobileFx = null
         navRo?.disconnect()
         window.removeEventListener('resize', measureNav)
+        window.removeEventListener('resize', refreshMobileMetrics)
         window.removeEventListener('immszkyy:intro-done', syncIntroLock)
         window.removeEventListener('v3:intro-reveal', syncIntroLock)
         window.removeEventListener('v3:intro-done', syncIntroLock)
@@ -463,6 +500,31 @@ export function V4PageSnap() {
         root.style.setProperty('--v4-page-h', `${h}px`)
       }
       syncExactPageHeight()
+
+      // Cache desktop page bounds so wheel/scroll handlers avoid per-frame layout thrash
+      let desktopVh = Math.max(320, Math.round(window.innerHeight || 1))
+      let desktopMaxScroll = 0
+      let cachedDesktopBounds: Array<{ top: number; bottom: number; height: number } | null> = []
+      const refreshDesktopBounds = () => {
+        desktopVh = Math.max(320, Math.round(window.innerHeight || 1))
+        desktopMaxScroll = Math.max(0, Math.round(document.documentElement.scrollHeight - desktopVh))
+        cachedDesktopBounds = V4_PAGES.map((p) => getPageBoundsDesktop(p))
+      }
+      const getCachedBounds = (idx: number) => cachedDesktopBounds[idx] ?? getPageBoundsDesktop(V4_PAGES[idx])
+      const findActivePageIndexCached = (scrollY: number): number => {
+        const probeY = scrollY + desktopVh * 0.42
+        let active = 0
+        for (let i = 0; i < cachedDesktopBounds.length; i++) {
+          const b = cachedDesktopBounds[i]
+          if (!b) continue
+          if (probeY >= b.top) active = i
+        }
+        if (desktopMaxScroll > 0 && scrollY >= desktopMaxScroll - 24) {
+          active = V4_PAGES.length - 1
+        }
+        return active
+      }
+      refreshDesktopBounds()
 
       let isTransitioning = false
       let cooldownUntil = 0
@@ -656,6 +718,7 @@ export function V4PageSnap() {
 
         win.__v2Lenis = lenis
 
+        let lastDesktopScrollY = -1
         lenis.on('scroll', (e: { velocity?: number }) => {
           if (typeof e?.velocity === 'number') {
             velocityFx?.update(e.velocity)
@@ -663,13 +726,17 @@ export function V4PageSnap() {
           }
           ScrollTrigger.update()
           if (!isTransitioning) {
-            publishDesktop(findActivePageIndexDesktop(window.scrollY))
+            const sy = window.scrollY
+            if (Math.abs(sy - lastDesktopScrollY) > 0.5) {
+              lastDesktopScrollY = sy
+              publishDesktop(findActivePageIndexCached(sy))
+            }
           }
         })
 
         tickerFn = (time: number) => lenis?.raf(time * 1000)
         gsap.ticker.add(tickerFn)
-        gsap.ticker.lagSmoothing(0)
+        gsap.ticker.lagSmoothing(500, 33)
 
         if (isIntroLocked()) lenis.stop()
       }
@@ -682,6 +749,7 @@ export function V4PageSnap() {
             lenis.start()
             syncExactPageHeight()
             ScrollTrigger.refresh()
+            refreshDesktopBounds()
           }
         }
       }
@@ -700,6 +768,7 @@ export function V4PageSnap() {
           const currentIdx = activeIndexRef.current
           syncExactPageHeight()
           ScrollTrigger.refresh()
+          refreshDesktopBounds()
           const page = V4_PAGES[currentIdx]
           if (!page || page.allowInternalScroll) return
           const bounds = getPageBoundsDesktop(page)
@@ -720,14 +789,16 @@ export function V4PageSnap() {
       const canAncestorScroll = (target: HTMLElement | null, dir: 1 | -1): boolean => {
         let el = target
         while (el && el !== document.body && el !== document.documentElement) {
-          const style = getComputedStyle(el)
-          const oy = style.overflowY
-          if (oy === 'auto' || oy === 'scroll') {
-            if (dir > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - EDGE_EPS) {
-              return true
-            }
-            if (dir < 0 && el.scrollTop > EDGE_EPS) {
-              return true
+          // Fast-path skip non-scrollable elements before calling getComputedStyle
+          if (el.scrollHeight > el.clientHeight + EDGE_EPS) {
+            const oy = getComputedStyle(el).overflowY
+            if (oy === 'auto' || oy === 'scroll') {
+              if (dir > 0 && el.scrollTop + el.clientHeight < el.scrollHeight - EDGE_EPS) {
+                return true
+              }
+              if (dir < 0 && el.scrollTop > EDGE_EPS) {
+                return true
+              }
             }
           }
           el = el.parentElement
@@ -735,26 +806,22 @@ export function V4PageSnap() {
         return false
       }
 
-      const canScrollInternally = (page: V4PageDef, dir: 1 | -1): boolean => {
-        const el = document.getElementById(page.elementId)
-        if (!el) return false
-        if (page.allowInternalScroll) {
-          const b = getPageBoundsDesktop(page)
-          if (!b) return false
-          const vh = window.innerHeight || 1
-          const innerMax = b.bottom - vh
-          if (innerMax <= b.top + 8) return false
-          const y = window.scrollY
-          if (dir > 0 && y < innerMax - EDGE_EPS) return true
-          if (dir < 0 && y > b.top + EDGE_EPS) return true
-          return false
-        }
+      const canScrollInternally = (pageIdx: number, dir: 1 | -1): boolean => {
+        const page = V4_PAGES[pageIdx]
+        if (!page?.allowInternalScroll) return false
+        const b = getCachedBounds(pageIdx)
+        if (!b) return false
+        const innerMax = b.bottom - desktopVh
+        if (innerMax <= b.top + 8) return false
+        const y = window.scrollY
+        if (dir > 0 && y < innerMax - EDGE_EPS) return true
+        if (dir < 0 && y > b.top + EDGE_EPS) return true
         return false
       }
 
       const onPointerDown = (e: PointerEvent) => {
         const target = e.target instanceof HTMLElement ? e.target : null
-        if (target?.closest('[data-build-slot="left-col"], .ea-book, .hrh-card')) {
+        if (target?.closest('[data-build-slot="left-col"], .ea-book, .hrh-card, .hrh-rm-room')) {
           isPointerDragging = true
         }
       }
@@ -792,16 +859,14 @@ export function V4PageSnap() {
         // Allow inner scrollable containers (modals, panels, tall overflow) to scroll to edge first
         if (canAncestorScroll(target, dir)) return
 
-        const currentIdx = findActivePageIndexDesktop(window.scrollY)
-        const currentPage = V4_PAGES[currentIdx]
+        const currentIdx = findActivePageIndexCached(window.scrollY)
 
         // Inside #portfolio: let Lenis scroll smoothly within its bounds, clamped so it never blasts into #tentang
-        if (canScrollInternally(currentPage, dir)) {
+        if (canScrollInternally(currentIdx, dir)) {
           wheelSum = 0
           lastRawWheelTime = now
-          const b = getPageBoundsDesktop(currentPage)
+          const b = getCachedBounds(currentIdx)
           if (b && lenis) {
-            const vh = window.innerHeight || 1
             const lenisTarget = (lenis as unknown as { targetScroll?: number }).targetScroll
             const base =
               typeof lenisTarget === 'number'
@@ -810,11 +875,11 @@ export function V4PageSnap() {
                   : Math.min(window.scrollY, lenisTarget)
                 : window.scrollY
             const projected = base + e.deltaY
-            if (dir > 0 && projected > b.bottom - vh) {
+            if (dir > 0 && projected > b.bottom - desktopVh) {
               e.preventDefault()
               e.stopPropagation()
-              lenis.scrollTo(Math.round(b.bottom - vh), {
-                duration: 0.36,
+              lenis.scrollTo(Math.round(b.bottom - desktopVh), {
+                duration: 0.3,
                 easing: easePower3InOut,
                 force: true,
               })
@@ -822,7 +887,7 @@ export function V4PageSnap() {
               e.preventDefault()
               e.stopPropagation()
               lenis.scrollTo(Math.round(b.top), {
-                duration: 0.36,
+                duration: 0.3,
                 easing: easePower3InOut,
                 force: true,
               })
@@ -832,14 +897,14 @@ export function V4PageSnap() {
         }
 
         // Reset accumulator after a brief pause between separate gestures
-        if (now - lastRawWheelTime > 140) {
+        if (now - lastRawWheelTime > 120) {
           wheelSum = 0
         }
         lastRawWheelTime = now
 
-        // Ignore tiny residual momentum ticks right after cooldown ends
+        // Ignore only tiny residual momentum ticks right after cooldown ends
         const sinceCooldown = now - cooldownUntil
-        if (sinceCooldown >= 0 && sinceCooldown < 200 && absY < 20) {
+        if (sinceCooldown >= 0 && sinceCooldown < 90 && absY < 10) {
           e.preventDefault()
           e.stopPropagation()
           return
@@ -857,7 +922,7 @@ export function V4PageSnap() {
         e.stopPropagation()
 
         wheelSum += e.deltaY
-        if (Math.abs(wheelSum) < 26) return
+        if (Math.abs(wheelSum) < 22) return
 
         wheelSum = 0
         const goingUpIntoPortfolio =
@@ -898,7 +963,7 @@ export function V4PageSnap() {
           dir = e.shiftKey ? -1 : 1
         }
         if (dir === 0) return
-        if (canScrollInternally(V4_PAGES[currentIdx], dir)) return
+        if (canScrollInternally(currentIdx, dir)) return
         const nextIdx = currentIdx + dir
         if (nextIdx < 0 || nextIdx >= V4_PAGES.length) return
         e.preventDefault()

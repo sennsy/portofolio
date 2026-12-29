@@ -54,8 +54,8 @@ export function NavBar({
 }: NavBarProps) {
   const prefersReduced = useReducedMotion()
   const [activeTab, setActiveTab] = useState(items[0]?.name ?? '')
-  const [scrollProgress, setScrollProgress] = useState(0)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const progressFillRef = useRef<HTMLDivElement | null>(null)
   const clickLockUntilRef = useRef<number>(0)
   const menuTriggerRef = useRef<HTMLButtonElement | null>(null)
   const firstMenuLinkRef = useRef<HTMLAnchorElement | null>(null)
@@ -168,36 +168,47 @@ export function NavBar({
     if (!syncScroll && !showProgress) return
 
     let rafId: number | null = null
+    let cachedMaxScroll = 1
+    let cachedVh = window.innerHeight || 1
+    let cachedSectionTops: Array<{ name: string; top: number }> = []
+
+    const refreshMetrics = () => {
+      cachedVh = window.innerHeight || 1
+      cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - cachedVh)
+      const sy = window.scrollY
+      cachedSectionTops = []
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i]
+        if (!item.url.startsWith('#')) continue
+        const el = document.getElementById(item.url.slice(1))
+        if (!el) continue
+        cachedSectionTops.push({
+          name: item.name,
+          top: el.getBoundingClientRect().top + sy,
+        })
+      }
+    }
 
     const updateOnScroll = () => {
       rafId = null
       const scrollY = window.scrollY
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      )
 
-      if (showProgress) {
-        setScrollProgress(Math.min(1, Math.max(0, scrollY / maxScroll)))
+      if (showProgress && progressFillRef.current) {
+        const ratio = Math.min(1, Math.max(0, scrollY / cachedMaxScroll))
+        progressFillRef.current.style.transform = `scaleX(${ratio})`
       }
 
-      if (syncScroll && Date.now() > clickLockUntilRef.current) {
-        const probeY = scrollY + Math.min(260, window.innerHeight * 0.34)
+      if (syncScroll && Date.now() > clickLockUntilRef.current && cachedSectionTops.length > 0) {
+        const probeY = scrollY + Math.min(260, cachedVh * 0.34)
         let currentName = items[0]?.name ?? ''
 
-        for (let i = 0; i < items.length; i++) {
-          const item = items[i]
-          if (!item.url.startsWith('#')) continue
-          const sectionId = item.url.slice(1)
-          const el = document.getElementById(sectionId)
-          if (!el) continue
-          const top = el.getBoundingClientRect().top + scrollY
-          if (probeY >= top) {
-            currentName = item.name
+        for (let i = 0; i < cachedSectionTops.length; i++) {
+          if (probeY >= cachedSectionTops[i].top) {
+            currentName = cachedSectionTops[i].name
           }
         }
 
-        if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 40) {
+        if (scrollY >= cachedMaxScroll - 40) {
           currentName = items[items.length - 1]?.name ?? currentName
         }
 
@@ -211,6 +222,11 @@ export function NavBar({
       }
     }
 
+    const onResize = () => {
+      refreshMetrics()
+      onScroll()
+    }
+
     const onV4PageChange = (e: Event) => {
       const detail = (e as CustomEvent<{ page?: { id?: string; navId?: string } }>).detail
       const pageId = detail?.page?.navId ?? detail?.page?.id
@@ -221,14 +237,17 @@ export function NavBar({
       }
     }
 
+    refreshMetrics()
     updateOnScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
+    window.addEventListener('immszkyy:intro-done', onResize, { passive: true })
     window.addEventListener('v4:page-change', onV4PageChange)
 
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('immszkyy:intro-done', onResize)
       window.removeEventListener('v4:page-change', onV4PageChange)
       if (rafId !== null) window.cancelAnimationFrame(rafId)
     }
@@ -369,8 +388,9 @@ export function NavBar({
               className="pointer-events-none absolute inset-x-6 bottom-[2.5px] h-[1.5px] overflow-hidden rounded-full bg-white/8"
             >
               <div
+                ref={progressFillRef}
                 className="h-full w-full origin-left bg-white/80"
-                style={{ transform: `scaleX(${scrollProgress})` }}
+                style={{ transform: 'scaleX(0)' }}
               />
             </div>
           )}
