@@ -70,6 +70,18 @@
     {
       "source": "/v5/:path((?!assets/).*)",
       "destination": "/v5/index.html"
+    },
+    {
+      "source": "/v6",
+      "destination": "/v6/index.html"
+    },
+    {
+      "source": "/v6/",
+      "destination": "/v6/index.html"
+    },
+    {
+      "source": "/v6/:path((?!assets/).*)",
+      "destination": "/v6/index.html"
     }
   ]
 }

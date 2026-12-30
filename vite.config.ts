@@ -36,7 +36,8 @@ export default defineConfig({
     },
   },
   optimizeDeps: {
-    entries: ['index.html', 'v1/index.html', 'v2/index.html', 'v4/index.html'],
+    entries: ['index.html', 'v1/index.html', 'v2/index.html', 'v4/index.html', 'v6/index.html'],
+    exclude: ['@ffmpeg/ffmpeg', '@ffmpeg/util'],
   },
   resolve: {
     alias: {
@@ -53,6 +54,7 @@ export default defineConfig({
         v3: path.resolve(rootDir, 'v3/index.html'),
         v4: path.resolve(rootDir, 'v4/index.html'),
         v5: path.resolve(rootDir, 'v5/index.html'),
+        v6: path.resolve(rootDir, 'v6/index.html'),
       },
     },
   },

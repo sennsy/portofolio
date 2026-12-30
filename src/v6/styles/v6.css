@@ -1,0 +1,247 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --color-accent: #d94e34;
+  --color-accent-dark: #f0654a;
+}
+
+@layer base {
+  :root {
+    --v6-bg: #f6f6f3;
+    --v6-surface: #ffffff;
+    --v6-surface-subtle: #eeeeea;
+    --v6-border: #e1e1da;
+    --v6-border-strong: #c9c9bf;
+    --v6-ink: #141413;
+    --v6-ink-muted: #5c5b57;
+    --v6-ink-subtle: #82807a;
+    --v6-accent: #d94e34;
+    --v6-accent-soft: #f6e7e3;
+    color-scheme: light;
+  }
+
+  .dark {
+    --v6-bg: #0e0e10;
+    --v6-surface: #151518;
+    --v6-surface-subtle: #1c1c21;
+    --v6-border: #26262c;
+    --v6-border-strong: #393942;
+    --v6-ink: #f3f2ee;
+    --v6-ink-muted: #a6a5a0;
+    --v6-ink-subtle: #74736e;
+    --v6-accent: #f0654a;
+    --v6-accent-soft: #2a1a17;
+    color-scheme: dark;
+  }
+
+  html {
+    background-color: var(--v6-bg);
+    color: var(--v6-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    background-color: var(--v6-bg);
+    color: var(--v6-ink);
+  }
+
+  ::selection {
+    background-color: var(--v6-accent);
+    color: #fff;
+  }
+}
+
+/* Transparency checkerboard for cutouts & Design Studio preview */
+.v6-checkerboard {
+  background-image:
+    linear-gradient(45deg, rgba(128, 128, 124, 0.16) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(128, 128, 124, 0.16) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(128, 128, 124, 0.16) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(128, 128, 124, 0.16) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+/* Minimal range sliders */
+input[type="range"].v6-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: var(--v6-border-strong);
+  border-radius: 9999px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"].v6-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--v6-ink);
+  border: 2px solid var(--v6-surface);
+  box-shadow: 0 0 0 1px var(--v6-border-strong);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="range"].v6-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: var(--v6-accent);
+}
+
+input[type="range"].v6-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--v6-ink);
+  border: 2px solid var(--v6-surface);
+  box-shadow: 0 0 0 1px var(--v6-border-strong);
+  cursor: pointer;
+}
+
+/* TipTap Document Studio prose styling */
+.v6-prose {
+  outline: none;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.7;
+  color: #1c1c1a;
+  min-height: 680px;
+}
+
+.v6-prose h1 {
+  font-family: var(--font-serif);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+}
+
+.v6-prose h2 {
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.v6-prose h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 1.15rem 0 0.4rem;
+}
+
+.v6-prose p {
+  margin: 0 0 0.85rem;
+}
+
+.v6-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.v6-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0.5rem 0 0.9rem;
+}
+
+.v6-prose li {
+  margin-bottom: 0.25rem;
+}
+
+.v6-prose a {
+  color: #c24129;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.v6-prose blockquote {
+  border-left: 2px solid #c9c9bf;
+  padding-left: 1rem;
+  margin: 1rem 0;
+  color: #555450;
+  font-style: italic;
+}
+
+.v6-prose table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+  table-layout: fixed;
+}
+
+.v6-prose th,
+.v6-prose td {
+  border: 1px solid #d4d4cc;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.v6-prose th {
+  background: #f2f2ee;
+  font-weight: 600;
+}
+
+.v6-prose .selectedCell::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(217, 78, 52, 0.08);
+  pointer-events: none;
+}
+
+.v6-prose td,
+.v6-prose th {
+  position: relative;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Clean print stylesheet for Document Studio PDF export */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .v6-no-print {
+    display: none !important;
+  }
+
+  .v6-print-sheet {
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+  }
+
+  @page {
+    margin: 18mm;
+  }
+}
