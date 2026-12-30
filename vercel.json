@@ -82,6 +82,18 @@
     {
       "source": "/v6/:path((?!assets/).*)",
       "destination": "/v6/index.html"
+    },
+    {
+      "source": "/backroom",
+      "destination": "/backroom/index.html"
+    },
+    {
+      "source": "/backroom/",
+      "destination": "/backroom/index.html"
+    },
+    {
+      "source": "/backroom/:path((?!assets/).*)",
+      "destination": "/backroom/index.html"
     }
   ]
 }
