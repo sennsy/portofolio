@@ -1,6 +1,6 @@
 import { isPasscodeEnvConfigured, verifySessionRequest } from '../../_quizAuth.js';
 import {
-  getGitHubConfig,
+  getGitHubConfigStatus,
   loadQuizState,
   setNoStore,
   type VercelRequest,
@@ -20,11 +20,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     const { state, source } = await loadQuizState();
+    const ghStatus = getGitHubConfigStatus();
     return res.status(200).json({
       role: session.role,
       operator: session.operator,
       source,
-      githubReady: Boolean(getGitHubConfig()),
+      githubReady: Boolean(ghStatus.config),
+      githubIssue: ghStatus.issue,
       passcodesConfigured: isPasscodeEnvConfigured(),
       updatedAt: state.updatedAt,
       students: state.students,

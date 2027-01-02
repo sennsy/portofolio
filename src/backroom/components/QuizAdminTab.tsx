@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   Download,
   ExternalLink,
@@ -6,12 +6,14 @@ import {
   Rocket,
   RotateCcw,
   Trash2,
+  Upload,
 } from 'lucide-react';
 import { exportCsv } from '../lib/data';
 import {
   deployQuizChanges,
   downloadQuizStateJson,
   fetchQuizAdminData,
+  parseUploadedQuizJson,
   resetStudentScore,
   saveLocalQuizState,
   type QuizAttemptRecord,
@@ -27,9 +29,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [deploying, setDeploying] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [mode, setMode] = useState<'online' | 'local'>('local');
   const [githubReady, setGithubReady] = useState(false);
-  const [passcodesConfigured, setPasscodesConfigured] = useState(false);
   const [updatedAt, setUpdatedAt] = useState('');
 
   const [section, setSection] = useState<'scores' | 'questions' | 'students'>('scores');
@@ -45,14 +45,13 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
 
   // Student form
   const [newName, setNewName] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const data = await fetchQuizAdminData();
-      setMode(data.mode);
       setGithubReady(data.githubReady);
-      setPasscodesConfigured(data.passcodesConfigured);
       setUpdatedAt(data.updatedAt);
       setStudents(data.students);
       setQuestions(data.questions);
@@ -82,7 +81,20 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
     });
   };
 
-  const handleDeploy = async () => {
+  const handlePrimaryAction = async () => {
+    if (!githubReady) {
+      downloadQuizStateJson({
+        version: 1,
+        updatedAt,
+        students,
+        questions,
+        attempts,
+      });
+      setDirty(false);
+      onToast('quiz-state.json diunduh — ganti data/quiz-state.json lalu deploy');
+      return;
+    }
+
     setDeploying(true);
     try {
       const res = await deployQuizChanges({ students, questions });
@@ -98,6 +110,24 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
     }
   };
 
+  const handleUploadJson = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    const text = await file.text().catch(() => '');
+    const parsed = parseUploadedQuizJson(text);
+    if (!parsed.ok) {
+      onToast(parsed.error);
+      return;
+    }
+    setStudents(parsed.state.students);
+    setQuestions(parsed.state.questions);
+    setAttempts(parsed.state.attempts);
+    setDirty(true);
+    saveLocalQuizState(parsed.state);
+    onToast(`File dimuat: ${parsed.state.students.length} siswa & ${parsed.state.questions.length} soal`);
+  };
+
   const handleExportCsv = () => {
     exportCsv('kuis-kelas-rekap-nilai.csv', [
       ['Nama Siswa', 'Nilai Asli (Percobaan 1)', 'Total Percobaan', 'Tanggal Selesai'],
@@ -109,17 +139,6 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
       ]),
     ]);
     onToast('Rekap CSV berhasil diunduh');
-  };
-
-  const handleDownloadJson = () => {
-    downloadQuizStateJson({
-      version: 1,
-      updatedAt,
-      students,
-      questions,
-      attempts,
-    });
-    onToast('File quiz-state.json diunduh (siap di-push manual bila perlu)');
   };
 
   const openEditor = (item: QuizQuestionRecord | 'new') => {
@@ -162,7 +181,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
         );
     syncLocalDraft(students, nextQuestions);
     setEditing(null);
-    onToast('Perubahan disimpan ke draf — klik Simpan & Deploy untuk live');
+    onToast('Soal disimpan ke draf');
   };
 
   const handleAddStudent = (e: FormEvent) => {
@@ -179,7 +198,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
     ];
     syncLocalDraft(nextStudents, questions);
     setNewName('');
-    onToast('Siswa ditambahkan ke draf — klik Simpan & Deploy untuk live');
+    onToast('Siswa ditambahkan ke draf');
   };
 
   const doneCount = students.filter(
@@ -188,9 +207,17 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
 
   return (
     <>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/json,.json"
+        className="hidden"
+        onChange={(e) => void handleUploadJson(e)}
+      />
+
       <ViewHead
         title="Kuis Kelas"
-        sub="Tanpa Firebase: ubah soal & siswa di sini lalu langsung Simpan & Deploy ke /quiz/."
+        sub="Tanpa token & tanpa Firebase: atur soal/siswa, unduh JSON, lalu ganti data/quiz-state.json saat deploy."
         id="fy-h-quiz"
       >
         <a
@@ -203,19 +230,30 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
         </a>
         <button
           type="button"
+          onClick={() => fileInputRef.current?.click()}
+          className="fy-focus inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[13.5px] font-semibold text-foreground hover:bg-muted"
+        >
+          <Upload size={14} /> Upload JSON
+        </button>
+        <button
+          type="button"
           onClick={handleExportCsv}
           className="fy-focus inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-4 text-[13.5px] font-semibold text-foreground hover:bg-muted"
         >
-          <Download size={14} /> Unduh CSV
+          <Download size={14} /> CSV
         </button>
         <button
           type="button"
           disabled={deploying}
-          onClick={() => void handleDeploy()}
+          onClick={() => void handlePrimaryAction()}
           className="fy-focus inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border-0 px-4 text-[13.5px] font-semibold fy-primary disabled:opacity-60"
         >
-          <Rocket size={14} />
-          {deploying ? 'Mendeploy…' : dirty ? 'Simpan & Deploy *' : 'Simpan & Deploy'}
+          {githubReady ? <Rocket size={14} /> : <Download size={14} />}
+          {deploying
+            ? 'Mendeploy…'
+            : githubReady
+              ? dirty ? 'Simpan & Deploy *' : 'Simpan & Deploy'
+              : dirty ? 'Unduh untuk Deploy *' : 'Unduh quiz-state.json'}
         </button>
       </ViewHead>
 
@@ -229,56 +267,29 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
           <div className="mt-1 text-[28px] font-bold text-[var(--fy-mark)]">{doneCount}</div>
         </Card>
         <Card>
-          <div className="text-[12.5px] font-medium text-muted-foreground">Soal siap</div>
-          <div className="mt-1 text-[28px] font-bold">{questions.length}/10</div>
+          <div className="text-[12.5px] font-medium text-muted-foreground">Jumlah soal</div>
+          <div className="mt-1 text-[28px] font-bold">{questions.length}</div>
         </Card>
         <Card>
-          <div className="text-[12.5px] font-medium text-muted-foreground">Mode deploy</div>
-          <div className="mt-1 text-[14px] font-semibold">
-            {mode === 'online' && githubReady
-              ? 'GitHub Auto-Deploy aktif'
-              : mode === 'online'
-                ? 'Menunggu GITHUB_TOKEN'
-                : 'Mode Lokal (Preview)'}
+          <div className="text-[12.5px] font-medium text-muted-foreground">Cara deploy</div>
+          <div className="mt-1 text-[13.5px] font-semibold">
+            {githubReady ? 'Auto-Deploy aktif' : 'Upload / Deploy JSON'}
           </div>
-          <button
-            type="button"
-            onClick={handleDownloadJson}
-            className="fy-focus mt-2 h-8 cursor-pointer rounded-full border border-border bg-muted px-3 text-[12px] font-semibold text-foreground hover:bg-[var(--fy-soft)]"
-          >
-            Unduh quiz-state.json
-          </button>
+          <div className="mt-0.5 text-[12px] text-muted-foreground">
+            {githubReady
+              ? 'Langsung tersimpan online'
+              : 'Ganti file data/quiz-state.json di repo'}
+          </div>
         </Card>
       </div>
 
-      {(dirty || (mode === 'online' && (!githubReady || !passcodesConfigured))) && (
+      {!githubReady && (
         <Card>
-          <div className="flex flex-col gap-2 text-[13.5px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              {dirty ? (
-                <strong className="text-foreground">
-                  Ada perubahan belum di-deploy. Ketuk “Simpan &amp; Deploy” agar langsung aktif di /quiz/.
-                </strong>
-              ) : !githubReady ? (
-                <span>
-                  Isi <strong>GITHUB_TOKEN</strong> (izin <em>Contents: Read &amp; Write</em>) di Vercel Environment Variables agar tombol deploy dan nilai siswa tersimpan otomatis ke repo private.
-                </span>
-              ) : (
-                <span>
-                  Disarankan mengisi <strong>ADMIN_PASSCODE</strong> dan <strong>EKA_PASSCODE</strong> di Vercel Environment Variables sebelum membagikan link kuis.
-                </span>
-              )}
-            </div>
-            {dirty && (
-              <button
-                type="button"
-                disabled={deploying}
-                onClick={() => void handleDeploy()}
-                className="fy-focus h-9 flex-none cursor-pointer rounded-full border-0 px-4 text-[13px] font-semibold fy-primary disabled:opacity-60"
-              >
-                {deploying ? 'Mendeploy…' : 'Deploy Sekarang'}
-              </button>
-            )}
+          <div className="text-[13.5px] leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">Cara update soal &amp; siswa (tanpa token/env var):</strong>{' '}
+            ubah soal atau nama siswa di bawah → klik <strong>Unduh quiz-state.json</strong> → timpa file{' '}
+            <strong>data/quiz-state.json</strong> di GitHub/proyek kamu → Vercel otomatis deploy. Nilai di{' '}
+            <strong>/quiz/</strong> dihitung otomatis 0–100 sesuai jumlah soal (contoh: 1 benar dari 2 soal = <strong>50</strong>).
           </div>
         </Card>
       )}
@@ -415,7 +426,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
                   type="submit"
                   className="fy-focus h-10 cursor-pointer rounded-full border-0 px-5 text-[13.5px] font-semibold fy-primary"
                 >
-                  Simpan ke Draf
+                  Simpan Soal
                 </button>
                 <button
                   type="button"
@@ -430,8 +441,8 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
         ) : (
           <Card>
             <div className="flex items-center justify-between gap-2">
-              <CardTitle>Daftar Soal ({questions.length}/10)</CardTitle>
-              {questions.length < 10 && (
+              <CardTitle>Daftar Soal ({questions.length}/20)</CardTitle>
+              {questions.length < 20 && (
                 <button
                   type="button"
                   onClick={() => openEditor('new')}
@@ -470,7 +481,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
                           .filter((q) => q.id !== item.id)
                           .map((q, i) => ({ ...q, order: i }));
                         syncLocalDraft(students, remaining);
-                        onToast('Soal dihapus dari draf — klik Simpan & Deploy untuk live');
+                        onToast('Soal dihapus dari draf');
                       }}
                       className="fy-focus inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-3 text-[12.5px] font-semibold text-[var(--fy-rose)]"
                     >
@@ -516,7 +527,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
                         st.id === s.id ? { ...st, name: val } : st,
                       );
                       syncLocalDraft(nextStudents, questions);
-                      onToast('Nama diubah di draf — klik Simpan & Deploy untuk live');
+                      onToast('Nama diubah di draf');
                     }
                   }}
                   className="min-w-0 flex-1 border-0 bg-transparent text-[14px] font-medium text-foreground outline-none"
@@ -526,7 +537,7 @@ export function QuizAdminTab({ onToast }: { onToast: (msg: string) => void }) {
                   onClick={() => {
                     const nextStudents = students.filter((st) => st.id !== s.id);
                     syncLocalDraft(nextStudents, questions);
-                    onToast('Siswa dihapus dari draf — klik Simpan & Deploy untuk live');
+                    onToast('Siswa dihapus dari draf');
                   }}
                   className="fy-focus grid h-8 w-8 cursor-pointer place-items-center rounded-full border border-border bg-card text-[var(--fy-rose)]"
                   aria-label={`Hapus ${s.name}`}

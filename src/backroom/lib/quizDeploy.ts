@@ -39,6 +39,7 @@ export interface LoadedQuizData extends QuizLocalState {
   mode: 'online' | 'local';
   source: 'github' | 'bundled' | 'local';
   githubReady: boolean;
+  githubIssue: string | null;
   passcodesConfigured: boolean;
 }
 
@@ -176,6 +177,7 @@ export async function fetchQuizAdminData(): Promise<LoadedQuizData> {
     const res = await fetchJsonSafe<{
       source: 'github' | 'bundled';
       githubReady: boolean;
+      githubIssue?: string | null;
       passcodesConfigured: boolean;
       updatedAt: string;
       students: QuizStudentRecord[];
@@ -190,6 +192,7 @@ export async function fetchQuizAdminData(): Promise<LoadedQuizData> {
         mode: 'online',
         source: res.data.source,
         githubReady: res.data.githubReady,
+        githubIssue: res.data.githubIssue ?? null,
         passcodesConfigured: res.data.passcodesConfigured,
         version: 1,
         updatedAt: res.data.updatedAt,
@@ -212,6 +215,7 @@ export async function fetchQuizAdminData(): Promise<LoadedQuizData> {
     mode: 'local',
     source: 'local',
     githubReady: false,
+    githubIssue: null,
     passcodesConfigured: false,
   };
 }
@@ -330,4 +334,62 @@ export function downloadQuizStateJson(state: QuizLocalState) {
   a.download = 'quiz-state.json';
   a.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function parseUploadedQuizJson(
+  rawText: string,
+): { ok: true; state: QuizLocalState } | { ok: false; error: string } {
+  try {
+    const parsed = JSON.parse(rawText) as Partial<QuizLocalState>;
+    if (!parsed || typeof parsed !== 'object') {
+      return { ok: false, error: 'Format file JSON tidak sesuai.' };
+    }
+    if (!Array.isArray(parsed.students) || parsed.students.length === 0) {
+      return { ok: false, error: 'Daftar siswa di dalam file kosong atau tidak valid.' };
+    }
+    if (!Array.isArray(parsed.questions) || parsed.questions.length === 0 || parsed.questions.length > 20) {
+      return { ok: false, error: 'Daftar soal di dalam file harus berisi 1–20 soal.' };
+    }
+    const students: QuizStudentRecord[] = parsed.students
+      .filter((s): s is QuizStudentRecord => Boolean(s && typeof s.id === 'string' && typeof s.name === 'string' && s.name.trim()))
+      .slice(0, 200)
+      .map((s) => ({
+        id: s.id.trim().slice(0, 64),
+        name: s.name.trim().slice(0, 80),
+        attemptCount: typeof s.attemptCount === 'number' && s.attemptCount >= 0 ? Math.floor(s.attemptCount) : 0,
+        ...(typeof s.officialScore === 'number' ? { officialScore: Math.round(Math.max(0, Math.min(100, s.officialScore))) } : {}),
+        ...(typeof s.officialAt === 'string' && s.officialAt ? { officialAt: s.officialAt.slice(0, 40) } : {}),
+      }));
+
+    const questions: QuizQuestionRecord[] = [];
+    for (let i = 0; i < parsed.questions.length; i += 1) {
+      const q = parsed.questions[i];
+      if (!q || typeof q.text !== 'string' || !q.text.trim() || !Array.isArray(q.options) || q.options.length !== 4) {
+        return { ok: false, error: `Soal nomor ${i + 1} di dalam file tidak lengkap.` };
+      }
+      const key = typeof q.correctIndex === 'number' && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex <= 3
+        ? (q.correctIndex as 0 | 1 | 2 | 3)
+        : 0;
+      questions.push({
+        id: typeof q.id === 'string' && q.id.trim() ? q.id.trim().slice(0, 64) : `q${String(i + 1).padStart(2, '0')}`,
+        order: i,
+        text: q.text.trim().slice(0, 280),
+        options: q.options.map((o) => String(o ?? '').trim().slice(0, 140)) as [string, string, string, string],
+        correctIndex: key,
+      });
+    }
+
+    return {
+      ok: true,
+      state: {
+        version: 1,
+        updatedAt: typeof parsed.updatedAt === 'string' ? parsed.updatedAt : new Date().toISOString(),
+        students,
+        questions,
+        attempts: parsed.attempts && typeof parsed.attempts === 'object' ? parsed.attempts : {},
+      },
+    };
+  } catch {
+    return { ok: false, error: 'File JSON tidak bisa dibaca.' };
+  }
 }

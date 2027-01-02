@@ -17,7 +17,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const questions = state.questions
       .slice()
       .sort((a, b) => a.order - b.order)
-      .slice(0, 10)
+      .slice(0, 20)
       .map((q) => ({
         id: q.id,
         order: q.order,
@@ -26,7 +26,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       }));
 
     return res.status(200).json({
-      ready: questions.length === 10,
+      ready: questions.length >= 1,
       count: questions.length,
       questions,
     });

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import {
   clearQuizSessionToken,
   deployQuizChanges,
+  downloadQuizStateJson,
   fetchQuizAdminData,
   saveLocalQuizState,
   type QuizAttemptRecord,
@@ -89,6 +90,19 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   };
 
   const handlePublish = async () => {
+    if (!githubReady) {
+      downloadQuizStateJson({
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        students,
+        questions,
+        attempts: attemptsByStudent,
+      });
+      setDirty(false);
+      setNotice('File soal & siswa berhasil diunduh. Kirim ke admin untuk di-upload/deploy.');
+      return;
+    }
+
     setDeploying(true);
     setError('');
     try {
@@ -509,11 +523,11 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
           ) : (
             <section className="space-y-3">
               <div className="rounded-[18px] border border-[#d8d8dd] bg-white p-4 dark:border-[#3a3a3c] dark:bg-[#1c1c1e]">
-                <div className="text-[20px] font-bold">{questions.length} / 10 soal siap</div>
+                <div className="text-[20px] font-bold">{questions.length} soal siap</div>
                 <div className="mt-1 text-[15px] text-[#65656a] dark:text-[#a1a1a6]">
-                  Lengkapi 10 soal agar kuis bisa dibuka orang tua.
+                  Nilai dihitung otomatis 0–100 sesuai jumlah soal (contoh: 1 benar dari 2 soal = 50).
                 </div>
-                {questions.length < 10 && (
+                {questions.length < 20 && (
                   <button
                     type="button"
                     onClick={() => openEditQuestion('new')}

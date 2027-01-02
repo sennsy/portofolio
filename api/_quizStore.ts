@@ -85,24 +85,65 @@ export interface GitHubConfig {
   branch: string;
 }
 
-export function getGitHubConfig(): GitHubConfig | null {
-  const token = process.env.GITHUB_TOKEN?.trim() || '';
-  if (!token) return null;
+function normalizeRepoSlug(raw: string): string {
+  const cleaned = raw
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/^\/+|\/+$/g, '');
+  return cleaned;
+}
 
-  const explicitRepo = process.env.GITHUB_REPO?.trim();
-  const owner = process.env.VERCEL_GIT_REPO_OWNER?.trim();
-  const slug = process.env.VERCEL_GIT_REPO_SLUG?.trim();
+export function getGitHubConfigStatus(): {
+  config: GitHubConfig | null;
+  issue: string | null;
+} {
+  const token = process.env.GITHUB_TOKEN?.trim() || '';
+  if (!token) {
+    return {
+      config: null,
+      issue:
+        'GITHUB_TOKEN belum terbaca di server Vercel. Pastikan Environment = Production dicentang lalu klik Redeploy.',
+    };
+  }
+
+  const explicitRepo = process.env.GITHUB_REPO ? normalizeRepoSlug(process.env.GITHUB_REPO) : '';
+  const owner = process.env.VERCEL_GIT_REPO_OWNER?.trim() || '';
+  const slug = process.env.VERCEL_GIT_REPO_SLUG?.trim() || '';
   const repo = explicitRepo || (owner && slug ? `${owner}/${slug}` : '');
   const branch =
     process.env.GITHUB_BRANCH?.trim() ||
     process.env.VERCEL_GIT_COMMIT_REF?.trim() ||
     'main';
 
-  if (!VALID_REPO_RE.test(repo) || !VALID_BRANCH_RE.test(branch)) {
-    return null;
+  if (!repo) {
+    return {
+      config: null,
+      issue:
+        'GITHUB_TOKEN sudah terbaca, tetapi nama repo belum terdeteksi. Tambahkan GITHUB_REPO (contoh: username/nama-repo) di Vercel Environment Variables lalu Redeploy.',
+    };
   }
 
-  return { token, repo, branch };
+  if (!VALID_REPO_RE.test(repo)) {
+    return {
+      config: null,
+      issue:
+        'Format GITHUB_REPO belum sesuai. Gunakan format username/nama-repo lalu Redeploy.',
+    };
+  }
+
+  if (!VALID_BRANCH_RE.test(branch)) {
+    return {
+      config: null,
+      issue: 'Format GITHUB_BRANCH tidak valid (contoh: main).',
+    };
+  }
+
+  return { config: { token, repo, branch }, issue: null };
+}
+
+export function getGitHubConfig(): GitHubConfig | null {
+  return getGitHubConfigStatus().config;
 }
 
 function normalizeState(raw: unknown): QuizStateFile {
@@ -139,7 +180,7 @@ function normalizeState(raw: unknown): QuizStateFile {
 
   const questions: StoredQuestion[] = [];
   const seenQ = new Set<string>();
-  for (let i = 0; i < rawQuestions.length && questions.length < 10; i += 1) {
+  for (let i = 0; i < rawQuestions.length && questions.length < 20; i += 1) {
     const item = rawQuestions[i];
     if (!item || typeof item !== 'object') continue;
     const q = item as Record<string, unknown>;
@@ -231,8 +272,8 @@ export function validateAdminPayload(input: {
   }
 
   if (input.questions !== undefined) {
-    if (!Array.isArray(input.questions) || input.questions.length > 10) {
-      return { error: 'Daftar soal maksimal 10 soal.' };
+    if (!Array.isArray(input.questions) || input.questions.length < 1 || input.questions.length > 20) {
+      return { error: 'Daftar soal minimal 1 dan maksimal 20 soal.' };
     }
     const questions: StoredQuestion[] = [];
     const seenIds = new Set<string>();
@@ -373,12 +414,12 @@ export async function mutateQuizState<T>(
   commitMessage: string,
   mutator: (draft: QuizStateFile) => { nextState?: QuizStateFile; result: T; skipWrite?: boolean },
 ): Promise<{ ok: true; result: T; updatedAt: string; commitUrl?: string } | { ok: false; error: string; status: number }> {
-  const cfg = getGitHubConfig();
+  const { config: cfg, issue } = getGitHubConfigStatus();
   if (!cfg) {
     return {
       ok: false,
       status: 503,
-      error: 'Penyimpanan GitHub belum diatur. Isi GITHUB_TOKEN di Vercel Environment Variables agar perubahan langsung tersimpan & live.',
+      error: issue || 'Penyimpanan GitHub belum siap.',
     };
   }
 
