@@ -94,6 +94,18 @@
     {
       "source": "/backroom/:path((?!assets/).*)",
       "destination": "/backroom/index.html"
+    },
+    {
+      "source": "/quiz",
+      "destination": "/quiz/index.html"
+    },
+    {
+      "source": "/quiz/",
+      "destination": "/quiz/index.html"
+    },
+    {
+      "source": "/quiz/:path((?!assets/).*)",
+      "destination": "/quiz/index.html"
     }
   ]
 }

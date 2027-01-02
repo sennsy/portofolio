@@ -11,6 +11,7 @@ import {
   CalendarDays,
   ChevronRight,
   Globe,
+  GraduationCap,
   LayoutDashboard,
   LifeBuoy,
   Lock,
@@ -33,6 +34,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { CalendarView, DashboardView, TasksView, type DialogKind } from './components/CorePages';
+import { EkaAriDashboard, EkaAriLogin } from './components/EkaAriPortal';
 import {
   AnalyticsView,
   HelpView,
@@ -41,6 +43,7 @@ import {
   TeamView,
 } from './components/ExtendedPages';
 import { LiquidLogin } from './components/LiquidLogin';
+import { QuizAdminTab } from './components/QuizAdminTab';
 import { Avatar, Logo, ModalDialog, viewV, type DialogField } from './components/Primitives';
 import {
   dayOffset,
@@ -86,6 +89,7 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { id: 'analytics', label: 'Analytics', icon: BarChart3 },
       { id: 'team', label: 'Team', icon: Users },
       { id: 'sites', label: 'Sites', icon: Globe },
+      { id: 'quiz', label: 'Kuis Kelas', icon: GraduationCap },
     ],
   },
   {
@@ -108,6 +112,7 @@ const MORE_ITEMS: { id: View; label: string; icon: LucideIcon }[] = [
   { id: 'analytics', label: 'Analytics', icon: BarChart3 },
   { id: 'team', label: 'Team', icon: Users },
   { id: 'sites', label: 'Sites', icon: Globe },
+  { id: 'quiz', label: 'Kuis Kelas', icon: GraduationCap },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'help', label: 'Help', icon: LifeBuoy },
 ];
@@ -115,6 +120,7 @@ const MORE_ITEMS: { id: View; label: string; icon: LucideIcon }[] = [
 export function App() {
   const [state, setState] = useState<BackroomState>(() => loadBackroomState());
   const [unlocked, setUnlocked] = useState(false);
+  const [ekaMode, setEkaMode] = useState<'none' | 'login' | 'home'>('none');
   const [view, setView] = useState<View>('dashboard');
   const [query, setQuery] = useState('');
   const [dialog, setDialog] = useState<DialogKind | null>(null);
@@ -471,11 +477,23 @@ export function App() {
   };
 
   if (!unlocked) {
+    if (ekaMode === 'home') {
+      return <EkaAriDashboard onSignedOut={() => setEkaMode('none')} />;
+    }
+    if (ekaMode === 'login') {
+      return (
+        <EkaAriLogin
+          onBack={() => setEkaMode('none')}
+          onSuccess={() => setEkaMode('home')}
+        />
+      );
+    }
     return (
       <MotionConfig reducedMotion="user">
         <LiquidLogin
           theme={state.theme}
           onToggleTheme={toggleTheme}
+          onOpenEkaAri={() => setEkaMode('login')}
           onSuccess={() => {
             setUnlocked(true);
             showToast('Welcome back to Backroom');
@@ -839,6 +857,7 @@ export function App() {
                     />
                   )}
                   {view === 'sites' && <SitesView q={q} />}
+                  {view === 'quiz' && <QuizAdminTab onToast={showToast} />}
                   {view === 'settings' && (
                     <SettingsView
                       state={state}

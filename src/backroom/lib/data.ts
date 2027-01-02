@@ -1,4 +1,4 @@
-export type View = 'dashboard' | 'tasks' | 'calendar' | 'analytics' | 'team' | 'sites' | 'settings' | 'help';
+export type View = 'dashboard' | 'tasks' | 'calendar' | 'analytics' | 'team' | 'sites' | 'quiz' | 'settings' | 'help';
 export type Theme = 'light' | 'dark';
 export type Status = 'todo' | 'progress' | 'review' | 'done';
 export type Tag = 'Design' | 'Backend' | 'Frontend' | 'QA' | 'Marketing';

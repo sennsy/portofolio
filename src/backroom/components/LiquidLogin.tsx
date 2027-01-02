@@ -733,9 +733,10 @@ interface LiquidLoginProps {
   theme: Theme;
   onToggleTheme: () => void;
   onSuccess: () => void;
+  onOpenEkaAri?: () => void;
 }
 
-export function LiquidLogin({ theme, onToggleTheme, onSuccess }: LiquidLoginProps) {
+export function LiquidLogin({ theme, onToggleTheme, onSuccess, onOpenEkaAri }: LiquidLoginProps) {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -1091,6 +1092,27 @@ export function LiquidLogin({ theme, onToggleTheme, onSuccess }: LiquidLoginProp
               </>
             )}
           </div>
+          {onOpenEkaAri && (
+            <div style={{ marginTop: 14, textAlign: 'center' }}>
+              <button
+                type="button"
+                onClick={onOpenEkaAri}
+                style={{
+                  background: 'transparent',
+                  border: 0,
+                  cursor: 'pointer',
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: 'inherit',
+                  opacity: 0.72,
+                  textDecoration: 'underline',
+                  textUnderlineOffset: 3,
+                }}
+              >
+                Masuk sebagai Eka Ari (Kuis Kelas)
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </div>
