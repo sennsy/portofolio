@@ -1,13 +1,16 @@
 import { GoogleGenAI } from '@google/genai';
 
-const MODEL_ID = 'gemini-helium';
+const GEMINI_MODEL_ID = 'gemini-3.5-flash-lite';
+const DEEPSEEK_API_URL = 'https://api.deepseek.com/chat/completions';
+const DEEPSEEK_MODEL = 'deepseek-chat';
+const REQUEST_TIMEOUT_MS = 20_000;
 
 let cachedAi: GoogleGenAI | null = null;
 
-function getAiClient(): GoogleGenAI {
+function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    throw new Error('Kunci GEMINI_API_KEY belum tersedia di server. Periksa panel Settings > Secrets.');
+    throw new Error('Kunci API AI belum tersedia di server. Tambahkan DEEPSEEK_API_KEY atau GEMINI_API_KEY di Settings > Secrets.');
   }
   if (!cachedAi) {
     cachedAi = new GoogleGenAI({
@@ -26,85 +29,22 @@ export interface GeneratedQuizQuestion {
   answerKey: string;
 }
 
-const QUESTION_SCHEMA = {
-  type: 'object',
-  properties: {
-    questions: {
-      type: 'array',
-      items: {
-        type: 'object',
-        properties: {
-          type: {
-            type: 'string',
-            enum: ['mcq', 'essay'],
-            description: 'Use "mcq" for pilihan ganda (multiple choice) or "essay" for esai (short/open answer).',
-          },
-          text: {
-            type: 'string',
-            description: 'Clear Indonesian question text, max 260 characters.',
-          },
-          options: {
-            type: 'array',
-            items: { type: 'string' },
-            description: 'For mcq: exactly 4 concise options (A-D), max 120 chars each. For essay: empty array [].',
-          },
-          correctIndex: {
-            type: 'integer',
-            description: 'For mcq: 0, 1, 2, or 3 pointing to the single correct option. For essay: 0.',
-          },
-          answerKey: {
-            type: 'string',
-            description: 'For essay: clear sample answer or grading rubric in Indonesian (max 450 chars). For mcq: empty string.',
-          },
-        },
-        required: ['type', 'text', 'options', 'correctIndex', 'answerKey'],
-      },
-    },
-  },
-  required: ['questions'],
-};
+interface DeepSeekResponse {
+  choices?: {
+    message?: {
+      content?: string | null;
+    };
+  }[];
+  error?: {
+    message?: string;
+  };
+}
 
-export async function generateQuizQuestionsWithAI(params: {
-  instruction: string;
-  mode: 'auto' | 'mcq' | 'essay';
-  maxAllowed: number;
-}): Promise<GeneratedQuizQuestion[]> {
-  const instruction = params.instruction.trim().slice(0, 600);
-  if (!instruction) {
-    throw new Error('Tuliskan perintah atau topik soal terlebih dahulu.');
-  }
-  const maxAllowed = Math.max(1, Math.min(10, Math.floor(params.maxAllowed)));
-  const modeHint =
-    params.mode === 'mcq'
-      ? 'WAJIB buat semua soal bertipe "mcq" (pilihan ganda A-D).'
-      : params.mode === 'essay'
-        ? 'WAJIB buat semua soal bertipe "essay" (esai dengan answerKey/pedoman jawaban).'
-        : 'Ikuti tipe soal yang diminta guru (bisa "mcq", "essay", atau campuran). Jika tidak disebut, gunakan pilihan ganda.';
-
-  const ai = getAiClient();
-  const interaction = await ai.interactions.create({
-    model: MODEL_ID,
-    system_instruction: [
-      'Anda adalah asisten pembuat soal sekolah dalam Bahasa Indonesia yang jelas, ramah anak, dan akurat.',
-      modeHint,
-      `Hasilkan maksimal ${maxAllowed} soal (jangan melebihi ${maxAllowed}).`,
-      'Pastikan pertanyaan singkat (<= 260 karakter), pilihan ganda tepat 4 opsi yang tidak duplikat (masing-masing <= 120 karakter), dan kunci jawaban benar secara faktual.',
-      'Untuk soal esai, kosongkan options ([]) dan isi answerKey dengan pedoman/contoh jawaban singkat (<= 450 karakter).',
-    ].join(' '),
-    input: instruction,
-    response_format: {
-      type: 'text',
-      mime_type: 'application/json',
-      schema: QUESTION_SCHEMA,
-    },
-    store: false,
-  });
-
-  const rawText = interaction.output_text?.trim();
-  if (!rawText) {
-    throw new Error('AI tidak mengembalikan daftar soal. Coba perjelas perintah.');
-  }
-
+function sanitizeQuestions(
+  rawText: string,
+  mode: 'auto' | 'mcq' | 'essay',
+  maxAllowed: number,
+): GeneratedQuizQuestion[] {
   let parsed: { questions?: unknown[] };
   try {
     parsed = JSON.parse(rawText) as { questions?: unknown[] };
@@ -122,7 +62,7 @@ export async function generateQuizQuestionsWithAI(params: {
 
     const rawType = obj.type === 'essay' ? 'essay' : 'mcq';
     const effectiveType: 'mcq' | 'essay' =
-      params.mode === 'mcq' ? 'mcq' : params.mode === 'essay' ? 'essay' : rawType;
+      mode === 'mcq' ? 'mcq' : mode === 'essay' ? 'essay' : rawType;
 
     if (effectiveType === 'essay') {
       const answerKey = String(obj.answerKey ?? '').trim().slice(0, 600);
@@ -153,4 +93,138 @@ export async function generateQuizQuestionsWithAI(params: {
     throw new Error('AI belum menghasilkan soal yang valid. Coba ulangi perintah dengan lebih spesifik.');
   }
   return cleaned;
+}
+
+async function generateWithDeepSeek(
+  apiKey: string,
+  instruction: string,
+  modeHint: string,
+  maxAllowed: number,
+): Promise<string> {
+  const systemPrompt = [
+    'Anda adalah asisten pembuat soal sekolah dalam Bahasa Indonesia yang jelas, ramah anak, dan akurat.',
+    modeHint,
+    `Hasilkan maksimal ${maxAllowed} soal (jangan melebihi ${maxAllowed}).`,
+    'Kembalikan HANYA JSON valid dengan format:',
+    '{"questions":[{"type":"mcq"|"essay","text":"pertanyaan <= 260 karakter","options":["A","B","C","D"],"correctIndex":0,"answerKey":""}]}',
+    'Aturan: mcq wajib 4 opsi unik <= 120 karakter, correctIndex 0..3, answerKey "". essay wajib options [], correctIndex 0, answerKey <= 450 karakter.',
+  ].join('\n');
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  try {
+    const res = await fetch(DEEPSEEK_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model: DEEPSEEK_MODEL,
+        temperature: 0.4,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: instruction },
+        ],
+      }),
+      signal: controller.signal,
+    });
+    const data = (await res.json().catch(() => ({}))) as DeepSeekResponse;
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        throw new Error('API_KEY_INVALID: Kunci API DeepSeek tidak valid atau belum aktif.');
+      }
+      if (res.status === 402) {
+        throw new Error('Saldo/kuota DeepSeek tidak mencukupi.');
+      }
+      if (res.status === 429) {
+        throw new Error('RESOURCE_EXHAUSTED: Terlalu banyak permintaan ke DeepSeek.');
+      }
+      throw new Error(`Gagal memanggil DeepSeek (${data.error?.message || `HTTP ${res.status}`}).`);
+    }
+    const rawText = data.choices?.[0]?.message?.content?.trim();
+    if (!rawText) {
+      throw new Error('AI tidak mengembalikan daftar soal. Coba perjelas perintah.');
+    }
+    return rawText;
+  } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw new Error('Permintaan ke DeepSeek melebihi batas waktu. Coba lagi.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+async function generateWithGeminiFast(
+  instruction: string,
+  modeHint: string,
+  maxAllowed: number,
+): Promise<string> {
+  const ai = getGeminiClient();
+  const interactionPromise = ai.interactions.create({
+    model: GEMINI_MODEL_ID,
+    system_instruction: [
+      'Anda adalah asisten pembuat soal sekolah dalam Bahasa Indonesia yang jelas, ramah anak, dan akurat.',
+      modeHint,
+      `Hasilkan maksimal ${maxAllowed} soal (jangan melebihi ${maxAllowed}).`,
+      'Kembalikan HANYA JSON valid: {"questions":[{"type":"mcq"|"essay","text":"<=260 karakter","options":["A","B","C","D"],"correctIndex":0,"answerKey":""}]}',
+      'Aturan: mcq wajib 4 opsi unik (<=120 karakter), correctIndex 0..3, answerKey "". essay wajib options [], correctIndex 0, answerKey singkat (<=450 karakter).',
+    ].join('\n'),
+    input: instruction,
+    // Fast flash-lite + minimal thinking keeps question generation around 1-2 seconds.
+    generation_config: {
+      thinking_level: 'minimal',
+    },
+    response_format: {
+      type: 'text',
+      mime_type: 'application/json',
+    },
+    store: false,
+  });
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeoutPromise = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      reject(new Error('Permintaan AI terlalu lama. Silakan coba lagi.'));
+    }, REQUEST_TIMEOUT_MS);
+  });
+
+  try {
+    const interaction = await Promise.race([interactionPromise, timeoutPromise]);
+    const rawText = interaction.output_text?.trim();
+    if (!rawText) {
+      throw new Error('AI tidak mengembalikan daftar soal. Coba perjelas perintah.');
+    }
+    return rawText;
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
+export async function generateQuizQuestionsWithAI(params: {
+  instruction: string;
+  mode: 'auto' | 'mcq' | 'essay';
+  maxAllowed: number;
+}): Promise<GeneratedQuizQuestion[]> {
+  const instruction = params.instruction.trim().slice(0, 600);
+  if (!instruction) {
+    throw new Error('Tuliskan perintah atau topik soal terlebih dahulu.');
+  }
+  const maxAllowed = Math.max(1, Math.min(10, Math.floor(params.maxAllowed)));
+  const modeHint =
+    params.mode === 'mcq'
+      ? 'WAJIB buat semua soal bertipe "mcq" (pilihan ganda A-D).'
+      : params.mode === 'essay'
+        ? 'WAJIB buat semua soal bertipe "essay" (esai dengan answerKey/pedoman jawaban).'
+        : 'Ikuti tipe soal yang diminta guru (bisa "mcq", "essay", atau campuran). Jika tidak disebut, gunakan pilihan ganda.';
+
+  const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
+  const rawText = deepseekKey
+    ? await generateWithDeepSeek(deepseekKey, instruction, modeHint, maxAllowed)
+    : await generateWithGeminiFast(instruction, modeHint, maxAllowed);
+
+  return sanitizeQuestions(rawText, params.mode, maxAllowed);
 }

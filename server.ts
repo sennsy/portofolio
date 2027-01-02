@@ -80,13 +80,13 @@ async function startServer() {
       const rawMsg = err instanceof Error ? err.message : String(err);
       if (rawMsg.includes('API_KEY_INVALID') || rawMsg.includes('PERMISSION_DENIED') || rawMsg.includes('403')) {
         res.status(502).json({
-          error: 'Kunci API Gemini belum aktif atau tidak valid. Periksa panel Settings > Secrets.',
+          error: 'Kunci API AI belum aktif atau tidak valid. Periksa panel Settings > Secrets.',
         });
         return;
       }
       if (rawMsg.includes('RESOURCE_EXHAUSTED') || rawMsg.includes('429')) {
         res.status(429).json({
-          error: 'Kuota gratis Gemini sedang penuh. Tunggu sebentar lalu coba lagi.',
+          error: 'Kuota AI sedang penuh. Tunggu sebentar lalu coba lagi.',
         });
         return;
       }
