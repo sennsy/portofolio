@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Eye, EyeOff, Lock, Moon, Sun } from 'lucide-react';
-import { verifyBackroomPasscode } from '../lib/auth';
+import { verifyOperatorLogin } from '../lib/auth';
 import type { Theme } from '../lib/data';
 
 type NimbusCardTheme = 'sky' | 'glass' | 'deep';
@@ -732,11 +732,10 @@ type Phase = 'edit' | 'processing' | 'success';
 interface LiquidLoginProps {
   theme: Theme;
   onToggleTheme: () => void;
-  onSuccess: () => void;
-  onOpenEkaAri?: () => void;
+  onSuccess: (role: 'admin' | 'teacher') => void;
 }
 
-export function LiquidLogin({ theme, onToggleTheme, onSuccess, onOpenEkaAri }: LiquidLoginProps) {
+export function LiquidLogin({ theme, onToggleTheme, onSuccess }: LiquidLoginProps) {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
@@ -859,18 +858,18 @@ export function LiquidLogin({ theme, onToggleTheme, onSuccess, onOpenEkaAri }: L
     runProgress(0.86, 850);
 
     const started = performance.now();
-    const ok = await verifyBackroomPasscode(passcode);
+    const role = await verifyOperatorLogin(operatorId, passcode);
     const wait = Math.max(0, 680 - (performance.now() - started));
     await new Promise((r) => window.setTimeout(r, wait));
 
-    if (ok) {
+    if (role) {
       runProgress(1, 220, () => {
         setPhase('success');
         const b = submitRef.current?.getBoundingClientRect();
         const pr = panelRef.current?.getBoundingClientRect();
         if (b && pr) water.ripple(PAD + b.left - pr.left + b.width / 2, PAD + b.top - pr.top + b.height / 2, 1.6);
         cardRef.current?.splash(undefined, 1.4);
-        timerRef.current = window.setTimeout(onSuccess, 760);
+        timerRef.current = window.setTimeout(() => onSuccess(role), 760);
       });
     } else {
       const nextAttempts = attempts + 1;
@@ -1092,27 +1091,6 @@ export function LiquidLogin({ theme, onToggleTheme, onSuccess, onOpenEkaAri }: L
               </>
             )}
           </div>
-          {onOpenEkaAri && (
-            <div style={{ marginTop: 14, textAlign: 'center' }}>
-              <button
-                type="button"
-                onClick={onOpenEkaAri}
-                style={{
-                  background: 'transparent',
-                  border: 0,
-                  cursor: 'pointer',
-                  fontSize: 13,
-                  fontWeight: 600,
-                  color: 'inherit',
-                  opacity: 0.72,
-                  textDecoration: 'underline',
-                  textUnderlineOffset: 3,
-                }}
-              >
-                Masuk sebagai Eka Ari (Kuis Kelas)
-              </button>
-            </div>
-          )}
         </div>
       </div>
     </div>

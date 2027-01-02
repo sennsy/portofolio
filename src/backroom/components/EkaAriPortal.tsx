@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { INITIAL_QUESTIONS, INITIAL_STUDENTS } from '../../quiz/seedData';
 import {
+  addQuizStudent,
+  auth,
+  deleteQuizQuestionWithKey,
+  deleteQuizStudent,
   getUserQuizRole,
   listQuizQuestionsWithKeys,
   listQuizStudents,
   listStudentAttempts,
-  addQuizStudent,
-  deleteQuizQuestionWithKey,
-  deleteQuizStudent,
   renameQuizStudent,
   saveQuizQuestionWithKey,
-  signInTeacherWithEmail,
   signOutQuizAuth,
   type QuizAttemptRecord,
   type QuizQuestionRecord,
@@ -17,156 +18,65 @@ import {
 } from '../lib/firebase';
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
+const LOCAL_KEY = 'immszky-kuis-local-v1';
 
 type ParentTab = 'nilai' | 'soal' | 'siswa';
 type NilaiFilter = 'semua' | 'sudah' | 'belum';
 
-function friendlyAuthError(err: unknown): string {
-  const raw = err instanceof Error ? err.message : '';
-  if (raw.includes('auth/invalid-credential') || raw.includes('auth/wrong-password') || raw.includes('auth/user-not-found')) {
-    return 'Email atau kata sandi belum cocok. Silakan coba lagi.';
-  }
-  if (raw.includes('auth/invalid-email')) {
-    return 'Format email kurang tepat. Periksa lagi ya.';
-  }
-  if (raw.includes('auth/too-many-requests')) {
-    return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
-  }
-  return 'Belum bisa masuk. Periksa internet lalu coba lagi.';
+interface LocalStore {
+  students: QuizStudentRecord[];
+  questions: QuizQuestionRecord[];
+  attempts: Record<string, QuizAttemptRecord[]>;
 }
 
-export function EkaAriLogin({
-  onBack,
-  onSuccess,
-}: {
-  onBack: () => void;
-  onSuccess: () => void;
-}) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showPass, setShowPass] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password) {
-      setError('Isi email dan kata sandi dulu ya.');
-      return;
-    }
-    setBusy(true);
-    setError('');
-    try {
-      const cred = await signInTeacherWithEmail(email, password);
-      const role = await getUserQuizRole(
-        cred.user.uid,
-        cred.user.email,
-        cred.user.emailVerified,
-      );
-      if (role !== 'teacher' && role !== 'admin') {
-        await signOutQuizAuth();
-        setError('Akun ini belum didaftarkan untuk membuka Kuis Kelas.');
-        setBusy(false);
-        return;
-      }
-      onSuccess();
-    } catch (err) {
-      setError(friendlyAuthError(err));
-      setBusy(false);
-    }
+function createDefaultLocalStore(): LocalStore {
+  return {
+    students: INITIAL_STUDENTS.map((name, idx) => ({
+      id: `s${String(idx + 1).padStart(2, '0')}`,
+      name,
+      attemptCount: 0,
+    })),
+    questions: INITIAL_QUESTIONS.map((q) => ({
+      id: q.id,
+      order: q.order,
+      text: q.text,
+      options: [...q.options] as [string, string, string, string],
+      correctIndex: q.correctIndex,
+    })),
+    attempts: {},
   };
+}
 
-  return (
-    <div className="min-h-screen bg-[#f5f5f7] px-4 py-8 text-[#1d1d1f] dark:bg-black dark:text-[#f5f5f7]">
-      <div className="mx-auto max-w-[420px]">
-        <button
-          type="button"
-          onClick={onBack}
-          className="mb-6 inline-flex min-h-[44px] items-center rounded-xl px-2 text-[16px] font-medium text-[#0066cc] dark:text-[#4da3ff]"
-        >
-          ← Kembali
-        </button>
+function loadLocalStore(): LocalStore {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    if (!raw) return createDefaultLocalStore();
+    const parsed = JSON.parse(raw) as Partial<LocalStore>;
+    if (!Array.isArray(parsed.students) || !Array.isArray(parsed.questions)) {
+      return createDefaultLocalStore();
+    }
+    return {
+      students: parsed.students,
+      questions: parsed.questions,
+      attempts: parsed.attempts ?? {},
+    };
+  } catch {
+    return createDefaultLocalStore();
+  }
+}
 
-        <div className="rounded-[22px] border border-[#d8d8dd] bg-white p-6 shadow-sm dark:border-[#3a3a3c] dark:bg-[#1c1c1e]">
-          <h1 className="m-0 text-[28px] font-bold tracking-[-0.02em]">Halo, Eka Ari</h1>
-          <p className="mt-2 text-[16px] leading-relaxed text-[#65656a] dark:text-[#a1a1a6]">
-            Masuk pakai email dan kata sandi untuk melihat nilai anak, atur soal, dan nama siswa.
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label htmlFor="ea-email" className="mb-1.5 block text-[15px] font-semibold">
-                Email
-              </label>
-              <input
-                id="ea-email"
-                type="email"
-                autoComplete="email"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (error) setError('');
-                }}
-                placeholder="nama@email.com"
-                disabled={busy}
-                className="min-h-[52px] w-full rounded-[14px] border border-[#d8d8dd] bg-[#f5f5f7] px-4 text-[17px] text-[#1d1d1f] outline-none focus:border-[#0066cc] dark:border-[#3a3a3c] dark:bg-[#2c2c2e] dark:text-[#f5f5f7]"
-              />
-            </div>
-
-            <div>
-              <label htmlFor="ea-pass" className="mb-1.5 block text-[15px] font-semibold">
-                Kata sandi
-              </label>
-              <div className="relative">
-                <input
-                  id="ea-pass"
-                  type={showPass ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError('');
-                  }}
-                  placeholder="Masukkan kata sandi"
-                  disabled={busy}
-                  className="min-h-[52px] w-full rounded-[14px] border border-[#d8d8dd] bg-[#f5f5f7] px-4 pr-28 text-[17px] text-[#1d1d1f] outline-none focus:border-[#0066cc] dark:border-[#3a3a3c] dark:bg-[#2c2c2e] dark:text-[#f5f5f7]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPass((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-3 py-1.5 text-[14px] font-semibold text-[#0066cc] dark:text-[#4da3ff]"
-                >
-                  {showPass ? 'Sembunyi' : 'Lihat'}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <div
-                role="alert"
-                className="rounded-[14px] bg-[#fdecec] px-4 py-3 text-[15px] font-medium text-[#c62828] dark:bg-[#c62828]/20 dark:text-[#ff6b61]"
-              >
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={busy}
-              className="min-h-[54px] w-full rounded-[14px] bg-[#0066cc] text-[18px] font-semibold text-white transition active:scale-[0.99] disabled:opacity-60"
-            >
-              {busy ? 'Sebentar ya…' : 'Masuk'}
-            </button>
-          </form>
-        </div>
-      </div>
-    </div>
-  );
+function saveLocalStore(store: LocalStore) {
+  try {
+    localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
+  } catch {
+    // ignore storage errors
+  }
 }
 
 export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [tab, setTab] = useState<ParentTab>('nilai');
   const [loading, setLoading] = useState(true);
+  const [cloudMode, setCloudMode] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
@@ -174,12 +84,12 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [questions, setQuestions] = useState<QuizQuestionRecord[]>([]);
   const [attemptsByStudent, setAttemptsByStudent] = useState<Record<string, QuizAttemptRecord[]>>({});
 
-  // Nilai tab states
+  // Nilai tab
   const [filter, setFilter] = useState<NilaiFilter>('semua');
   const [nilaiSearch, setNilaiSearch] = useState('');
   const [openHistoryId, setOpenHistoryId] = useState<string | null>(null);
 
-  // Soal tab states
+  // Soal tab
   const [editingQ, setEditingQ] = useState<QuizQuestionRecord | 'new' | null>(null);
   const [qText, setQText] = useState('');
   const [qOpts, setQOpts] = useState<[string, string, string, string]>(['', '', '', '']);
@@ -187,7 +97,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [confirmDelQ, setConfirmDelQ] = useState<string | null>(null);
   const [savingQ, setSavingQ] = useState(false);
 
-  // Siswa tab states
+  // Siswa tab
   const [siswaSearch, setSiswaSearch] = useState('');
   const [newStudentName, setNewStudentName] = useState('');
   const [renamingId, setRenamingId] = useState<string | null>(null);
@@ -199,21 +109,35 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     setLoading(true);
     setError('');
     try {
-      const [sList, qList] = await Promise.all([
-        listQuizStudents(),
-        listQuizQuestionsWithKeys(),
-      ]);
-      setStudents(sList);
-      setQuestions(qList);
+      const fbUser = auth.currentUser;
+      if (fbUser) {
+        const role = await getUserQuizRole(fbUser.uid, fbUser.email, fbUser.emailVerified);
+        if (role === 'teacher' || role === 'admin') {
+          const [sList, qList] = await Promise.all([
+            listQuizStudents(),
+            listQuizQuestionsWithKeys(),
+          ]);
+          setCloudMode(true);
+          setStudents(sList);
+          setQuestions(qList);
+          return;
+        }
+      }
     } catch {
-      setError('Data belum berhasil dimuat. Periksa internet lalu ketuk Muat ulang.');
-    } finally {
-      setLoading(false);
+      // fall through to local starter data
     }
+
+    const local = loadLocalStore();
+    saveLocalStore(local);
+    setCloudMode(false);
+    setStudents(local.students);
+    setQuestions(local.questions);
+    setAttemptsByStudent(local.attempts);
+    setLoading(false);
   };
 
   useEffect(() => {
-    void loadAll();
+    void loadAll().finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
@@ -221,6 +145,14 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     const t = window.setTimeout(() => setNotice(''), 2600);
     return () => window.clearTimeout(t);
   }, [notice]);
+
+  const persistLocal = (nextStudents: QuizStudentRecord[], nextQuestions: QuizQuestionRecord[]) => {
+    saveLocalStore({
+      students: nextStudents,
+      questions: nextQuestions,
+      attempts: attemptsByStudent,
+    });
+  };
 
   const doneCount = students.filter((s) => s.attemptCount > 0 && typeof s.officialScore === 'number').length;
   const todoCount = Math.max(0, students.length - doneCount);
@@ -247,7 +179,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
       return;
     }
     setOpenHistoryId(studentId);
-    if (!attemptsByStudent[studentId]) {
+    if (cloudMode && !attemptsByStudent[studentId]) {
       try {
         const list = await listStudentAttempts(studentId);
         setAttemptsByStudent((prev) => ({ ...prev, [studentId]: list }));
@@ -273,7 +205,9 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
 
   const handleSaveQuestion = async (e: FormEvent) => {
     e.preventDefault();
-    if (!qText.trim() || qOpts.some((o) => !o.trim())) {
+    const trimmedText = qText.trim();
+    const trimmedOpts = qOpts.map((o) => o.trim()) as [string, string, string, string];
+    if (!trimmedText || trimmedOpts.some((o) => !o)) {
       setError('Mohon isi pertanyaan dan keempat jawaban A sampai D.');
       return;
     }
@@ -281,17 +215,38 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     setError('');
     try {
       const isNew = editingQ === 'new';
-      await saveQuizQuestionWithKey({
-        id: isNew ? undefined : editingQ?.id,
-        order: isNew ? questions.length : editingQ?.order ?? 0,
-        text: qText,
-        options: qOpts,
-        correctIndex: qKey,
-        nextTotalCount: isNew ? questions.length + 1 : questions.length,
-      });
+      if (cloudMode) {
+        await saveQuizQuestionWithKey({
+          id: isNew ? undefined : editingQ?.id,
+          order: isNew ? questions.length : editingQ?.order ?? 0,
+          text: trimmedText,
+          options: trimmedOpts,
+          correctIndex: qKey,
+          nextTotalCount: isNew ? questions.length + 1 : questions.length,
+        });
+        await loadAll();
+      } else {
+        const nextList = isNew
+          ? [
+              ...questions,
+              {
+                id: `q_${Date.now().toString(36)}`,
+                order: questions.length,
+                text: trimmedText,
+                options: trimmedOpts,
+                correctIndex: qKey,
+              },
+            ]
+          : questions.map((item) =>
+              item.id === editingQ?.id
+                ? { ...item, text: trimmedText, options: trimmedOpts, correctIndex: qKey }
+                : item,
+            );
+        setQuestions(nextList);
+        persistLocal(students, nextList);
+      }
       setEditingQ(null);
       setNotice('Soal berhasil disimpan.');
-      await loadAll();
     } catch {
       setError('Soal belum tersimpan. Coba lagi sebentar.');
     } finally {
@@ -303,11 +258,18 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     setSavingQ(true);
     setError('');
     try {
-      const remaining = questions.filter((item) => item.id !== id);
-      await deleteQuizQuestionWithKey(id, remaining);
+      const remaining = questions
+        .filter((item) => item.id !== id)
+        .map((item, idx) => ({ ...item, order: idx }));
+      if (cloudMode) {
+        await deleteQuizQuestionWithKey(id, remaining);
+        await loadAll();
+      } else {
+        setQuestions(remaining);
+        persistLocal(students, remaining);
+      }
       setConfirmDelQ(null);
       setNotice('Soal sudah dihapus.');
-      await loadAll();
     } catch {
       setError('Gagal menghapus soal.');
     } finally {
@@ -329,10 +291,19 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     setSavingS(true);
     setError('');
     try {
-      await addQuizStudent(trimmed);
+      if (cloudMode) {
+        await addQuizStudent(trimmed);
+        await loadAll();
+      } else {
+        const nextList = [
+          ...students,
+          { id: `s_${Date.now().toString(36)}`, name: trimmed, attemptCount: 0 },
+        ];
+        setStudents(nextList);
+        persistLocal(nextList, questions);
+      }
       setNewStudentName('');
       setNotice('Nama anak berhasil ditambahkan.');
-      await loadAll();
     } catch {
       setError('Belum berhasil menambah nama anak.');
     } finally {
@@ -353,10 +324,16 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     setSavingS(true);
     setError('');
     try {
-      await renameQuizStudent(studentId, trimmed);
+      if (cloudMode) {
+        await renameQuizStudent(studentId, trimmed);
+        await loadAll();
+      } else {
+        const nextList = students.map((s) => (s.id === studentId ? { ...s, name: trimmed } : s));
+        setStudents(nextList);
+        persistLocal(nextList, questions);
+      }
       setRenamingId(null);
       setNotice('Nama berhasil diganti. Nilainya tetap aman.');
-      await loadAll();
     } catch {
       setError('Gagal mengganti nama.');
     } finally {
@@ -368,10 +345,16 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     setSavingS(true);
     setError('');
     try {
-      await deleteQuizStudent(studentId);
+      if (cloudMode) {
+        await deleteQuizStudent(studentId);
+        await loadAll();
+      } else {
+        const nextList = students.filter((s) => s.id !== studentId);
+        setStudents(nextList);
+        persistLocal(nextList, questions);
+      }
       setConfirmDelS(null);
       setNotice('Nama anak sudah dihapus.');
-      await loadAll();
     } catch {
       setError('Gagal menghapus nama anak.');
     } finally {
@@ -380,7 +363,9 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   };
 
   const handleSignOut = async () => {
-    await signOutQuizAuth();
+    if (auth.currentUser) {
+      await signOutQuizAuth().catch(() => {});
+    }
     onSignedOut();
   };
 
@@ -391,7 +376,9 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
         <div className="mx-auto flex max-w-[480px] items-center justify-between gap-3">
           <div>
             <div className="text-[19px] font-bold leading-tight">Halo, Eka Ari</div>
-            <div className="text-[14px] text-[#65656a] dark:text-[#a1a1a6]">Kuis Kelas</div>
+            <div className="text-[14px] text-[#65656a] dark:text-[#a1a1a6]">
+              Kuis Kelas · {cloudMode ? 'Tersambung Online' : 'Data Contoh (Siswa 01–40)'}
+            </div>
           </div>
           <button
             type="button"

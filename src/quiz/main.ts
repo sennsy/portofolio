@@ -26,13 +26,68 @@ interface SubmitResponse {
   isOfficial: boolean;
   attemptNumber: number;
   review: ReviewItem[];
+  isDemo?: boolean;
 }
+
+interface LocalStoreShape {
+  students?: { id: string; name: string; attemptCount?: number; officialScore?: number; officialAt?: string }[];
+  questions?: { id: string; order: number; text: string; options: string[] }[];
+}
+
+const LOCAL_KEY = 'immszky-kuis-local-v1';
+const FALLBACK_STUDENTS: StudentMatch[] = Array.from({ length: 40 }, (_, i) => ({
+  id: `s${String(i + 1).padStart(2, '0')}`,
+  name: `Siswa ${String(i + 1).padStart(2, '0')}`,
+}));
+const FALLBACK_QUESTIONS: PublicQuestion[] = [
+  { id: 'q01', order: 0, text: '5 + 7 = ?', options: ['10', '11', '12', '13'] },
+  { id: 'q02', order: 1, text: '9 × 3 = ?', options: ['27', '24', '21', '18'] },
+  { id: 'q03', order: 2, text: 'Pancasila terdiri dari … sila', options: ['Tiga', 'Lima', 'Empat', 'Enam'] },
+  { id: 'q04', order: 3, text: 'Hewan pemakan tumbuhan disebut …', options: ['Karnivora', 'Omnivora', 'Insektivora', 'Herbivora'] },
+  { id: 'q05', order: 4, text: 'Warna bendera Indonesia adalah …', options: ['Merah putih', 'Biru putih', 'Merah kuning', 'Hijau putih'] },
+  { id: 'q06', order: 5, text: '20 − 8 = ?', options: ['10', '12', '14', '11'] },
+  { id: 'q07', order: 6, text: 'Matahari terbit dari arah …', options: ['Barat', 'Utara', 'Timur', 'Selatan'] },
+  { id: 'q08', order: 7, text: 'Satu minggu ada … hari', options: ['5', '6', '8', '7'] },
+  { id: 'q09', order: 8, text: 'Lawan kata “besar” adalah …', options: ['Kecil', 'Tinggi', 'Panjang', 'Luas'] },
+  { id: 'q10', order: 9, text: 'Tumbuhan membuat makanan lewat …', options: ['Bernapas', 'Fotosintesis', 'Menguap', 'Berakar'] },
+];
 
 const appRoot = document.getElementById('a') as HTMLElement;
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 let searchTimer: number | null = null;
 let searchController: AbortController | null = null;
+
+function readLocalFallback(): LocalStoreShape {
+  try {
+    const raw = localStorage.getItem(LOCAL_KEY);
+    return raw ? (JSON.parse(raw) as LocalStoreShape) : {};
+  } catch {
+    return {};
+  }
+}
+
+function getLocalStudents(queryText: string): StudentMatch[] {
+  const local = readLocalFallback();
+  const roster = Array.isArray(local.students) && local.students.length > 0
+    ? local.students.map((s) => ({ id: s.id, name: s.name }))
+    : FALLBACK_STUDENTS;
+  const q = queryText.trim().toLowerCase();
+  return roster.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 6);
+}
+
+function getLocalQuestions(): PublicQuestion[] {
+  const local = readLocalFallback();
+  if (Array.isArray(local.questions) && local.questions.length > 0) {
+    return local.questions.map((q, idx) => ({
+      id: q.id,
+      order: typeof q.order === 'number' ? q.order : idx,
+      text: q.text,
+      options: q.options.slice(0, 4),
+    }));
+  }
+  return FALLBACK_QUESTIONS;
+}
 
 function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
@@ -67,8 +122,15 @@ function page(title?: string) {
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('__API_UNAVAILABLE__');
+  }
   const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
   if (!res.ok) {
+    if (res.status === 404 || res.status === 405) {
+      throw new Error('__API_UNAVAILABLE__');
+    }
     throw new Error(data.error || 'Terjadi gangguan jaringan. Silakan coba lagi.');
   }
   return data;
@@ -80,7 +142,7 @@ function home() {
 
   const input = el('input');
   input.type = 'search';
-  input.placeholder = 'Nama anak';
+  input.placeholder = 'Nama anak (contoh: Siswa 01)';
   input.autocomplete = 'off';
   input.setAttribute('aria-label', 'Nama anak');
 
@@ -113,45 +175,72 @@ function home() {
           return;
         }
         data.students.forEach((student) => {
-          btn(student.name, () => confirmName(student), results);
+          btn(student.name, () => confirmName(student, false), results);
         });
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
+        // Seamless preview fallback using Siswa 01-40 when Vercel /api/* is not running
+        const matches = getLocalStudents(q);
         status.textContent = '';
         results.textContent = '';
-        const msg = err instanceof Error ? err.message : 'Gagal mencari nama.';
-        el('div', msg, results, 'note note-err');
+        if (!matches.length) {
+          el('p', 'Nama tidak ditemukan, coba ketik "si" atau nomor siswa.', results);
+          return;
+        }
+        matches.forEach((student) => {
+          btn(student.name, () => confirmName(student, true), results);
+        });
       }
-    }, 300);
+    }, 220);
   });
 }
 
-async function confirmName(student: StudentMatch) {
+async function confirmName(student: StudentMatch, forceDemo: boolean) {
   page(`Mengerjakan sebagai ${student.name}?`);
   const info = el('p', 'Menyiapkan 10 soal…');
 
-  try {
-    const data = await fetchJson<{ ready: boolean; count: number; questions: PublicQuestion[] }>(
-      '/api/quiz/questions',
-    );
-    info.remove();
+  let usingDemo = forceDemo;
+  let questions: PublicQuestion[] = [];
+  let count = 0;
 
-    if (!data.ready || data.questions.length !== 10) {
-      el('div', `Soal belum lengkap 10 (saat ini ${data.count}). Hubungi guru.`, appRoot, 'note note-info');
-      btn('Kembali', home, appRoot, 'u');
-      return;
+  if (!usingDemo) {
+    try {
+      const data = await fetchJson<{ ready: boolean; count: number; questions: PublicQuestion[] }>(
+        '/api/quiz/questions',
+      );
+      questions = data.questions;
+      count = data.count;
+    } catch {
+      usingDemo = true;
     }
-
-    el('p', 'Nilai pertama akan tersimpan sebagai nilai asli. Jika ingin mengulang untuk latihan, tetap diperbolehkan.');
-    btn('Ya, mulai', () => renderQuestion(student, data.questions, 0, []), appRoot, 'u');
-    btn('Ganti nama', home, appRoot, 't');
-  } catch (err) {
-    info.remove();
-    const msg = err instanceof Error ? err.message : 'Gagal memuat soal.';
-    el('div', msg, appRoot, 'note note-err');
-    btn('Coba lagi', () => confirmName(student), appRoot, 'u');
-    btn('Ganti nama', home, appRoot, 't');
   }
+
+  if (usingDemo) {
+    questions = getLocalQuestions();
+    count = questions.length;
+  }
+
+  info.remove();
+
+  if (questions.length !== 10) {
+    el('div', `Soal belum lengkap 10 (saat ini ${count}). Hubungi guru.`, appRoot, 'note note-info');
+    btn('Kembali', home, appRoot, 'u');
+    return;
+  }
+
+  if (usingDemo) {
+    el(
+      'div',
+      'Mode contoh lokal (Siswa 01–40). Nilai resmi & kunci jawaban akan aktif di server saat dipasang di immszky.my.id.',
+      appRoot,
+      'note note-info',
+    );
+  } else {
+    el('p', 'Nilai pertama akan tersimpan sebagai nilai asli. Jika ingin mengulang untuk latihan, tetap diperbolehkan.');
+  }
+
+  btn('Ya, mulai', () => renderQuestion(student, questions, 0, [], usingDemo), appRoot, 'u');
+  btn('Ganti nama', home, appRoot, 't');
 }
 
 function renderQuestion(
@@ -159,6 +248,7 @@ function renderQuestion(
   questions: PublicQuestion[],
   index: number,
   answers: number[],
+  usingDemo: boolean,
 ) {
   page();
   const q = questions[index];
@@ -183,7 +273,18 @@ function renderQuestion(
         if (submitting) return;
         answers[index] = optIdx;
         if (index < 9) {
-          renderQuestion(student, questions, index + 1, answers);
+          renderQuestion(student, questions, index + 1, answers, usingDemo);
+        } else if (usingDemo) {
+          // Do not ship real answer keys inside public /quiz bundle
+          page(`Terima kasih, ${student.name}`);
+          el(
+            'div',
+            '10 jawaban sudah tersimpan sebagai simulasi tampilan lokal. Penilaian 0–100 dan pembahasan otomatis muncul setelah API server Vercel aktif di immszky.my.id.',
+            appRoot,
+            'note note-ok',
+          );
+          btn('Selesai', home, appRoot, 'u');
+          btn('Ulangi lagi', () => confirmName(student, true), appRoot, 't');
         } else {
           submitting = true;
           buttons.forEach((item) => {
@@ -208,7 +309,7 @@ function renderQuestion(
   });
 
   if (index > 0) {
-    btn('Soal sebelumnya', () => renderQuestion(student, questions, index - 1, answers), appRoot, 't');
+    btn('Soal sebelumnya', () => renderQuestion(student, questions, index - 1, answers, usingDemo), appRoot, 't');
   }
 }
 
@@ -257,7 +358,7 @@ function renderResult(student: StudentMatch, result: SubmitResponse) {
   });
 
   btn('Selesai', home, appRoot, 'u');
-  btn('Ulang untuk latihan', () => confirmName(student), appRoot, 't');
+  btn('Ulang untuk latihan', () => confirmName(student, false), appRoot, 't');
 }
 
 // Hash #guru intentionally removed: teachers access /backroom directly

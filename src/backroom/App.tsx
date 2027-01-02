@@ -34,7 +34,7 @@ import {
   type CSSProperties,
 } from 'react';
 import { CalendarView, DashboardView, TasksView, type DialogKind } from './components/CorePages';
-import { EkaAriDashboard, EkaAriLogin } from './components/EkaAriPortal';
+import { EkaAriDashboard } from './components/EkaAriPortal';
 import {
   AnalyticsView,
   HelpView,
@@ -120,7 +120,7 @@ const MORE_ITEMS: { id: View; label: string; icon: LucideIcon }[] = [
 export function App() {
   const [state, setState] = useState<BackroomState>(() => loadBackroomState());
   const [unlocked, setUnlocked] = useState(false);
-  const [ekaMode, setEkaMode] = useState<'none' | 'login' | 'home'>('none');
+  const [teacherMode, setTeacherMode] = useState(false);
   const [view, setView] = useState<View>('dashboard');
   const [query, setQuery] = useState('');
   const [dialog, setDialog] = useState<DialogKind | null>(null);
@@ -477,26 +477,21 @@ export function App() {
   };
 
   if (!unlocked) {
-    if (ekaMode === 'home') {
-      return <EkaAriDashboard onSignedOut={() => setEkaMode('none')} />;
-    }
-    if (ekaMode === 'login') {
-      return (
-        <EkaAriLogin
-          onBack={() => setEkaMode('none')}
-          onSuccess={() => setEkaMode('home')}
-        />
-      );
+    if (teacherMode) {
+      return <EkaAriDashboard onSignedOut={() => setTeacherMode(false)} />;
     }
     return (
       <MotionConfig reducedMotion="user">
         <LiquidLogin
           theme={state.theme}
           onToggleTheme={toggleTheme}
-          onOpenEkaAri={() => setEkaMode('login')}
-          onSuccess={() => {
-            setUnlocked(true);
-            showToast('Welcome back to Backroom');
+          onSuccess={(role) => {
+            if (role === 'teacher') {
+              setTeacherMode(true);
+            } else {
+              setUnlocked(true);
+              showToast('Welcome back to Backroom');
+            }
           }}
         />
       </MotionConfig>
