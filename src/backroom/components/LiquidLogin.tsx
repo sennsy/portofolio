@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Eye, EyeOff, Lock, Moon, Sun } from 'lucide-react';
-import { verifyOperatorLogin } from '../lib/auth';
+import { loginWithQuizServer } from '../lib/quizDeploy';
 import type { Theme } from '../lib/data';
 
 type NimbusCardTheme = 'sky' | 'glass' | 'deep';
@@ -858,7 +858,7 @@ export function LiquidLogin({ theme, onToggleTheme, onSuccess }: LiquidLoginProp
     runProgress(0.86, 850);
 
     const started = performance.now();
-    const role = await verifyOperatorLogin(operatorId, passcode);
+    const role = await loginWithQuizServer(operatorId, passcode);
     const wait = Math.max(0, 680 - (performance.now() - started));
     await new Promise((r) => window.setTimeout(r, wait));
 

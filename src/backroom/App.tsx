@@ -45,6 +45,7 @@ import {
 import { LiquidLogin } from './components/LiquidLogin';
 import { QuizAdminTab } from './components/QuizAdminTab';
 import { Avatar, Logo, ModalDialog, viewV, type DialogField } from './components/Primitives';
+import { clearQuizSessionToken } from './lib/quizDeploy';
 import {
   dayOffset,
   daysBetween,
@@ -241,6 +242,7 @@ export function App() {
     setDialog(null);
     setMeetingAt(null);
     setTracker((t) => (t.running ? { running: false, acc: t.acc + Math.floor((Date.now() - t.since) / 1000), since: 0 } : t));
+    clearQuizSessionToken();
     setUnlocked(false);
   };
 
@@ -478,7 +480,14 @@ export function App() {
 
   if (!unlocked) {
     if (teacherMode) {
-      return <EkaAriDashboard onSignedOut={() => setTeacherMode(false)} />;
+      return (
+        <EkaAriDashboard
+          onSignedOut={() => {
+            clearQuizSessionToken();
+            setTeacherMode(false);
+          }}
+        />
+      );
     }
     return (
       <MotionConfig reducedMotion="user">

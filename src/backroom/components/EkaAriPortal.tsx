@@ -1,82 +1,26 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { INITIAL_QUESTIONS, INITIAL_STUDENTS } from '../../quiz/seedData';
 import {
-  addQuizStudent,
-  auth,
-  deleteQuizQuestionWithKey,
-  deleteQuizStudent,
-  getUserQuizRole,
-  listQuizQuestionsWithKeys,
-  listQuizStudents,
-  listStudentAttempts,
-  renameQuizStudent,
-  saveQuizQuestionWithKey,
-  signOutQuizAuth,
+  clearQuizSessionToken,
+  deployQuizChanges,
+  fetchQuizAdminData,
+  saveLocalQuizState,
   type QuizAttemptRecord,
   type QuizQuestionRecord,
   type QuizStudentRecord,
-} from '../lib/firebase';
+} from '../lib/quizDeploy';
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const;
-const LOCAL_KEY = 'immszky-kuis-local-v1';
 
 type ParentTab = 'nilai' | 'soal' | 'siswa';
 type NilaiFilter = 'semua' | 'sudah' | 'belum';
 
-interface LocalStore {
-  students: QuizStudentRecord[];
-  questions: QuizQuestionRecord[];
-  attempts: Record<string, QuizAttemptRecord[]>;
-}
-
-function createDefaultLocalStore(): LocalStore {
-  return {
-    students: INITIAL_STUDENTS.map((name, idx) => ({
-      id: `s${String(idx + 1).padStart(2, '0')}`,
-      name,
-      attemptCount: 0,
-    })),
-    questions: INITIAL_QUESTIONS.map((q) => ({
-      id: q.id,
-      order: q.order,
-      text: q.text,
-      options: [...q.options] as [string, string, string, string],
-      correctIndex: q.correctIndex,
-    })),
-    attempts: {},
-  };
-}
-
-function loadLocalStore(): LocalStore {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (!raw) return createDefaultLocalStore();
-    const parsed = JSON.parse(raw) as Partial<LocalStore>;
-    if (!Array.isArray(parsed.students) || !Array.isArray(parsed.questions)) {
-      return createDefaultLocalStore();
-    }
-    return {
-      students: parsed.students,
-      questions: parsed.questions,
-      attempts: parsed.attempts ?? {},
-    };
-  } catch {
-    return createDefaultLocalStore();
-  }
-}
-
-function saveLocalStore(store: LocalStore) {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(store));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [tab, setTab] = useState<ParentTab>('nilai');
   const [loading, setLoading] = useState(true);
-  const [cloudMode, setCloudMode] = useState(false);
+  const [onlineMode, setOnlineMode] = useState(false);
+  const [githubReady, setGithubReady] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [deploying, setDeploying] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
 
@@ -95,7 +39,6 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [qOpts, setQOpts] = useState<[string, string, string, string]>(['', '', '', '']);
   const [qKey, setQKey] = useState<0 | 1 | 2 | 3>(0);
   const [confirmDelQ, setConfirmDelQ] = useState<string | null>(null);
-  const [savingQ, setSavingQ] = useState(false);
 
   // Siswa tab
   const [siswaSearch, setSiswaSearch] = useState('');
@@ -103,58 +46,67 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameVal, setRenameVal] = useState('');
   const [confirmDelS, setConfirmDelS] = useState<string | null>(null);
-  const [savingS, setSavingS] = useState(false);
 
   const loadAll = async () => {
     setLoading(true);
     setError('');
     try {
-      const fbUser = auth.currentUser;
-      if (fbUser) {
-        const role = await getUserQuizRole(fbUser.uid, fbUser.email, fbUser.emailVerified);
-        if (role === 'teacher' || role === 'admin') {
-          const [sList, qList] = await Promise.all([
-            listQuizStudents(),
-            listQuizQuestionsWithKeys(),
-          ]);
-          setCloudMode(true);
-          setStudents(sList);
-          setQuestions(qList);
-          return;
-        }
-      }
-    } catch {
-      // fall through to local starter data
+      const data = await fetchQuizAdminData();
+      setOnlineMode(data.mode === 'online');
+      setGithubReady(data.githubReady);
+      setStudents(data.students);
+      setQuestions(data.questions);
+      setAttemptsByStudent(data.attempts);
+      setDirty(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Belum bisa memuat data.');
+    } finally {
+      setLoading(false);
     }
-
-    const local = loadLocalStore();
-    saveLocalStore(local);
-    setCloudMode(false);
-    setStudents(local.students);
-    setQuestions(local.questions);
-    setAttemptsByStudent(local.attempts);
-    setLoading(false);
   };
 
   useEffect(() => {
-    void loadAll().finally(() => setLoading(false));
+    void loadAll();
   }, []);
 
   useEffect(() => {
     if (!notice) return;
-    const t = window.setTimeout(() => setNotice(''), 2600);
+    const t = window.setTimeout(() => setNotice(''), 3200);
     return () => window.clearTimeout(t);
   }, [notice]);
 
-  const persistLocal = (nextStudents: QuizStudentRecord[], nextQuestions: QuizQuestionRecord[]) => {
-    saveLocalStore({
+  const commitDraft = (nextStudents: QuizStudentRecord[], nextQuestions: QuizQuestionRecord[]) => {
+    setStudents(nextStudents);
+    setQuestions(nextQuestions);
+    setDirty(true);
+    saveLocalQuizState({
+      version: 1,
+      updatedAt: new Date().toISOString(),
       students: nextStudents,
       questions: nextQuestions,
       attempts: attemptsByStudent,
     });
   };
 
-  const doneCount = students.filter((s) => s.attemptCount > 0 && typeof s.officialScore === 'number').length;
+  const handlePublish = async () => {
+    setDeploying(true);
+    setError('');
+    try {
+      const res = await deployQuizChanges({ students, questions });
+      if (res.ok) {
+        setDirty(false);
+        setNotice(res.message);
+      } else {
+        setError(res.error);
+      }
+    } finally {
+      setDeploying(false);
+    }
+  };
+
+  const doneCount = students.filter(
+    (s) => s.attemptCount > 0 && typeof s.officialScore === 'number',
+  ).length;
   const todoCount = Math.max(0, students.length - doneCount);
 
   const filteredNilai = useMemo(() => {
@@ -173,22 +125,6 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     return students.filter((s) => !q || s.name.toLowerCase().includes(q));
   }, [students, siswaSearch]);
 
-  const toggleHistory = async (studentId: string) => {
-    if (openHistoryId === studentId) {
-      setOpenHistoryId(null);
-      return;
-    }
-    setOpenHistoryId(studentId);
-    if (cloudMode && !attemptsByStudent[studentId]) {
-      try {
-        const list = await listStudentAttempts(studentId);
-        setAttemptsByStudent((prev) => ({ ...prev, [studentId]: list }));
-      } catch {
-        setNotice('Belum bisa membuka riwayat ulang.');
-      }
-    }
-  };
-
   const openEditQuestion = (item: QuizQuestionRecord | 'new') => {
     setEditingQ(item);
     setConfirmDelQ(null);
@@ -203,7 +139,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
     }
   };
 
-  const handleSaveQuestion = async (e: FormEvent) => {
+  const handleSaveQuestion = (e: FormEvent) => {
     e.preventDefault();
     const trimmedText = qText.trim();
     const trimmedOpts = qOpts.map((o) => o.trim()) as [string, string, string, string];
@@ -211,73 +147,39 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
       setError('Mohon isi pertanyaan dan keempat jawaban A sampai D.');
       return;
     }
-    setSavingQ(true);
     setError('');
-    try {
-      const isNew = editingQ === 'new';
-      if (cloudMode) {
-        await saveQuizQuestionWithKey({
-          id: isNew ? undefined : editingQ?.id,
-          order: isNew ? questions.length : editingQ?.order ?? 0,
-          text: trimmedText,
-          options: trimmedOpts,
-          correctIndex: qKey,
-          nextTotalCount: isNew ? questions.length + 1 : questions.length,
-        });
-        await loadAll();
-      } else {
-        const nextList = isNew
-          ? [
-              ...questions,
-              {
-                id: `q_${Date.now().toString(36)}`,
-                order: questions.length,
-                text: trimmedText,
-                options: trimmedOpts,
-                correctIndex: qKey,
-              },
-            ]
-          : questions.map((item) =>
-              item.id === editingQ?.id
-                ? { ...item, text: trimmedText, options: trimmedOpts, correctIndex: qKey }
-                : item,
-            );
-        setQuestions(nextList);
-        persistLocal(students, nextList);
-      }
-      setEditingQ(null);
-      setNotice('Soal berhasil disimpan.');
-    } catch {
-      setError('Soal belum tersimpan. Coba lagi sebentar.');
-    } finally {
-      setSavingQ(false);
-    }
+    const isNew = editingQ === 'new';
+    const nextList = isNew
+      ? [
+          ...questions,
+          {
+            id: `q_${Date.now().toString(36)}`,
+            order: questions.length,
+            text: trimmedText,
+            options: trimmedOpts,
+            correctIndex: qKey,
+          },
+        ]
+      : questions.map((item) =>
+          item.id === editingQ?.id
+            ? { ...item, text: trimmedText, options: trimmedOpts, correctIndex: qKey }
+            : item,
+        );
+    commitDraft(students, nextList);
+    setEditingQ(null);
+    setNotice('Soal disimpan. Ketuk "Simpan & Terapkan" agar langsung tampil di kuis.');
   };
 
-  const handleDeleteQuestion = async (id: string) => {
-    setSavingQ(true);
-    setError('');
-    try {
-      const remaining = questions
-        .filter((item) => item.id !== id)
-        .map((item, idx) => ({ ...item, order: idx }));
-      if (cloudMode) {
-        await deleteQuizQuestionWithKey(id, remaining);
-        await loadAll();
-      } else {
-        setQuestions(remaining);
-        persistLocal(students, remaining);
-      }
-      setConfirmDelQ(null);
-      setNotice('Soal sudah dihapus.');
-    } catch {
-      setError('Gagal menghapus soal.');
-    } finally {
-      setSavingQ(false);
-    }
+  const handleDeleteQuestion = (id: string) => {
+    const remaining = questions
+      .filter((item) => item.id !== id)
+      .map((item, idx) => ({ ...item, order: idx }));
+    commitDraft(students, remaining);
+    setConfirmDelQ(null);
+    setNotice('Soal dihapus. Jangan lupa ketuk "Simpan & Terapkan".');
   };
 
-  const handleAddStudent = async (e: FormEvent) => {
+  const handleAddStudent = (e: FormEvent) => {
     e.preventDefault();
     const trimmed = newStudentName.trim();
     if (!trimmed) {
@@ -288,30 +190,17 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
       setError('Nama anak itu sudah ada di daftar.');
       return;
     }
-    setSavingS(true);
     setError('');
-    try {
-      if (cloudMode) {
-        await addQuizStudent(trimmed);
-        await loadAll();
-      } else {
-        const nextList = [
-          ...students,
-          { id: `s_${Date.now().toString(36)}`, name: trimmed, attemptCount: 0 },
-        ];
-        setStudents(nextList);
-        persistLocal(nextList, questions);
-      }
-      setNewStudentName('');
-      setNotice('Nama anak berhasil ditambahkan.');
-    } catch {
-      setError('Belum berhasil menambah nama anak.');
-    } finally {
-      setSavingS(false);
-    }
+    const nextList = [
+      ...students,
+      { id: `s_${Date.now().toString(36)}`, name: trimmed, attemptCount: 0 },
+    ];
+    commitDraft(nextList, questions);
+    setNewStudentName('');
+    setNotice('Nama anak ditambahkan. Ketuk "Simpan & Terapkan" agar tampil di kuis.');
   };
 
-  const handleRenameStudent = async (studentId: string) => {
+  const handleRenameStudent = (studentId: string) => {
     const trimmed = renameVal.trim();
     if (!trimmed) {
       setError('Nama tidak boleh kosong.');
@@ -321,51 +210,22 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
       setError('Nama itu sudah dipakai anak lain.');
       return;
     }
-    setSavingS(true);
     setError('');
-    try {
-      if (cloudMode) {
-        await renameQuizStudent(studentId, trimmed);
-        await loadAll();
-      } else {
-        const nextList = students.map((s) => (s.id === studentId ? { ...s, name: trimmed } : s));
-        setStudents(nextList);
-        persistLocal(nextList, questions);
-      }
-      setRenamingId(null);
-      setNotice('Nama berhasil diganti. Nilainya tetap aman.');
-    } catch {
-      setError('Gagal mengganti nama.');
-    } finally {
-      setSavingS(false);
-    }
+    const nextList = students.map((s) => (s.id === studentId ? { ...s, name: trimmed } : s));
+    commitDraft(nextList, questions);
+    setRenamingId(null);
+    setNotice('Nama diganti. Nilainya tetap aman.');
   };
 
-  const handleDeleteStudent = async (studentId: string) => {
-    setSavingS(true);
-    setError('');
-    try {
-      if (cloudMode) {
-        await deleteQuizStudent(studentId);
-        await loadAll();
-      } else {
-        const nextList = students.filter((s) => s.id !== studentId);
-        setStudents(nextList);
-        persistLocal(nextList, questions);
-      }
-      setConfirmDelS(null);
-      setNotice('Nama anak sudah dihapus.');
-    } catch {
-      setError('Gagal menghapus nama anak.');
-    } finally {
-      setSavingS(false);
-    }
+  const handleDeleteStudent = (studentId: string) => {
+    const nextList = students.filter((s) => s.id !== studentId);
+    commitDraft(nextList, questions);
+    setConfirmDelS(null);
+    setNotice('Nama anak dihapus.');
   };
 
-  const handleSignOut = async () => {
-    if (auth.currentUser) {
-      await signOutQuizAuth().catch(() => {});
-    }
+  const handleSignOut = () => {
+    clearQuizSessionToken();
     onSignedOut();
   };
 
@@ -377,7 +237,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
           <div>
             <div className="text-[19px] font-bold leading-tight">Halo, Eka Ari</div>
             <div className="text-[14px] text-[#65656a] dark:text-[#a1a1a6]">
-              Kuis Kelas · {cloudMode ? 'Tersambung Online' : 'Data Contoh (Siswa 01–40)'}
+              Kuis Kelas · {onlineMode && githubReady ? 'Tersambung Online' : 'Data Contoh (Siswa 01–40)'}
             </div>
           </div>
           <button
@@ -391,6 +251,22 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
       </header>
 
       <main className="mx-auto max-w-[480px] px-4 pt-4">
+        {dirty && (
+          <div className="mb-3 rounded-[16px] border border-[#0066cc]/30 bg-[#eaf2fd] p-4 dark:bg-[#0066cc]/15">
+            <div className="text-[15px] font-semibold text-[#004999] dark:text-[#99c8ff]">
+              Ada perubahan yang belum diterapkan ke halaman kuis.
+            </div>
+            <button
+              type="button"
+              disabled={deploying}
+              onClick={() => void handlePublish()}
+              className="mt-2.5 min-h-[48px] w-full rounded-[12px] bg-[#0066cc] text-[17px] font-semibold text-white disabled:opacity-60"
+            >
+              {deploying ? 'Menyimpan…' : 'Simpan & Terapkan'}
+            </button>
+          </div>
+        )}
+
         {notice && (
           <div className="mb-3 rounded-[14px] bg-[#eaf6ed] px-4 py-3 text-[15px] font-semibold text-[#1b7f37] dark:bg-[#1b7f37]/20 dark:text-[#4cd471]">
             {notice}
@@ -523,11 +399,11 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                       </div>
                     </div>
 
-                    {hasRetakes && (
+                    {hasRetakes && hist && hist.length > 0 && (
                       <div className="mt-3 border-t border-[#ececf0] pt-3 dark:border-[#2c2c2e]">
                         <button
                           type="button"
-                          onClick={() => void toggleHistory(s.id)}
+                          onClick={() => setOpenHistoryId(historyOpen ? null : s.id)}
                           className="text-[15px] font-semibold text-[#0066cc] dark:text-[#4da3ff]"
                         >
                           {historyOpen
@@ -536,18 +412,14 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                         </button>
                         {historyOpen && (
                           <div className="mt-2 space-y-1 text-[15px] text-[#65656a] dark:text-[#a1a1a6]">
-                            {!hist ? (
-                              <div>Memuat…</div>
-                            ) : (
-                              hist.map((a) => (
-                                <div key={a.id}>
-                                  {a.isOfficial
-                                    ? `Percobaan 1 (Nilai asli): ${a.score}`
-                                    : `Ulang ke-${a.attemptNumber}: ${a.score}`}
-                                  {a.createdAt ? ` · ${a.createdAt}` : ''}
-                                </div>
-                              ))
-                            )}
+                            {hist.map((a) => (
+                              <div key={a.id}>
+                                {a.isOfficial
+                                  ? `Percobaan 1 (Nilai asli): ${a.score}`
+                                  : `Ulang ke-${a.attemptNumber}: ${a.score}`}
+                                {a.createdAt ? ` · ${a.createdAt}` : ''}
+                              </div>
+                            ))}
                           </div>
                         )}
                       </div>
@@ -622,14 +494,12 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
 
               <button
                 type="submit"
-                disabled={savingQ}
-                className="mt-5 min-h-[54px] w-full rounded-[14px] bg-[#0066cc] text-[18px] font-semibold text-white disabled:opacity-60"
+                className="mt-5 min-h-[54px] w-full rounded-[14px] bg-[#0066cc] text-[18px] font-semibold text-white"
               >
-                {savingQ ? 'Menyimpan…' : 'Simpan Soal'}
+                Simpan Soal
               </button>
               <button
                 type="button"
-                disabled={savingQ}
                 onClick={() => setEditingQ(null)}
                 className="mt-2 min-h-[48px] w-full rounded-[14px] text-[16px] font-semibold text-[#0066cc] dark:text-[#4da3ff]"
               >
@@ -670,8 +540,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                     <div className="mt-3 grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        disabled={savingQ}
-                        onClick={() => void handleDeleteQuestion(item.id)}
+                        onClick={() => handleDeleteQuestion(item.id)}
                         className="min-h-[48px] rounded-[12px] bg-[#c62828] text-[16px] font-semibold text-white"
                       >
                         Yakin hapus?
@@ -725,8 +594,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
               />
               <button
                 type="submit"
-                disabled={savingS}
-                className="mt-3 min-h-[52px] w-full rounded-[14px] bg-[#0066cc] text-[17px] font-semibold text-white disabled:opacity-60"
+                className="mt-3 min-h-[52px] w-full rounded-[14px] bg-[#0066cc] text-[17px] font-semibold text-white"
               >
                 Tambah
               </button>
@@ -762,8 +630,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        disabled={savingS}
-                        onClick={() => void handleRenameStudent(s.id)}
+                        onClick={() => handleRenameStudent(s.id)}
                         className="min-h-[48px] rounded-[12px] bg-[#0066cc] text-[16px] font-semibold text-white"
                       >
                         Simpan
@@ -784,8 +651,7 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <button
                           type="button"
-                          disabled={savingS}
-                          onClick={() => void handleDeleteStudent(s.id)}
+                          onClick={() => handleDeleteStudent(s.id)}
                           className="min-h-[48px] rounded-[12px] bg-[#c62828] text-[16px] font-semibold text-white"
                         >
                           Yakin hapus?
