@@ -1,0 +1,165 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidOptionText(val) {
+      return val is string && val.size() >= 1 && val.size() <= 140;
+    }
+
+    function isValidQuizStudent(data) {
+      return data.keys().hasAll(['name', 'nameLower', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'nameLower', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.nameLower is string && data.nameLower.size() >= 1 && data.nameLower.size() <= 80
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMcqQuestion(data) {
+      return data.keys().hasAll(['order', 'text', 'options', 'correctIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['order', 'type', 'text', 'options', 'correctIndex', 'answerKey', 'createdAt', 'updatedAt'])
+        && (!('type' in data) || data.type == 'mcq')
+        && data.options is list && data.options.size() == 4
+        && isValidOptionText(data.options[0])
+        && isValidOptionText(data.options[1])
+        && isValidOptionText(data.options[2])
+        && isValidOptionText(data.options[3])
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 3
+        && (!('answerKey' in data) || (data.answerKey is string && data.answerKey.size() <= 600));
+    }
+
+    function isValidEssayQuestion(data) {
+      return data.keys().hasAll(['order', 'type', 'text', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['order', 'type', 'text', 'options', 'correctIndex', 'answerKey', 'createdAt', 'updatedAt'])
+        && data.type == 'essay'
+        && (!('options' in data) || (data.options is list && data.options.size() == 0))
+        && (!('correctIndex' in data) || (data.correctIndex is int && data.correctIndex == 0))
+        && (!('answerKey' in data) || (data.answerKey is string && data.answerKey.size() <= 600));
+    }
+
+    function isValidQuizQuestion(data) {
+      return data.order is int && data.order >= 0 && data.order <= 19
+        && data.text is string && data.text.size() >= 1 && data.text.size() <= 280
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && (isValidMcqQuestion(data) || isValidEssayQuestion(data));
+    }
+
+    function isValidEssayTexts(data) {
+      return !('essayTexts' in data)
+        || (
+          data.essayTexts is list
+          && data.essayTexts.size() == data.totalQuestions
+          && data.essayTexts.size() <= 20
+          && data.essayTexts[0] is string
+          && data.essayTexts[0].size() <= 1000
+        );
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.keys().hasAll(['studentId', 'studentName', 'score', 'correctCount', 'totalQuestions', 'answers', 'createdAt'])
+        && data.keys().hasOnly(['studentId', 'studentName', 'score', 'correctCount', 'totalQuestions', 'mcqTotal', 'essayCount', 'needsReview', 'answers', 'essayTexts', 'createdAt'])
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80
+        && data.score is int && data.score >= 0 && data.score <= 100
+        && data.correctCount is int && data.correctCount >= 0 && data.correctCount <= 20
+        && data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 20
+        && data.correctCount <= data.totalQuestions
+        && (!('mcqTotal' in data) || (data.mcqTotal is int && data.mcqTotal >= 0 && data.mcqTotal <= 20))
+        && (!('essayCount' in data) || (data.essayCount is int && data.essayCount >= 0 && data.essayCount <= 20))
+        && (!('needsReview' in data) || data.needsReview is bool)
+        && data.answers is list && data.answers.size() >= 1 && data.answers.size() <= 20
+        && data.answers.size() == data.totalQuestions
+        && data.answers[0] is int && data.answers[0] >= -1 && data.answers[0] <= 3
+        && isValidEssayTexts(data)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidQuizMeta(data) {
+      return data.keys().hasAll(['seeded', 'seededAt', 'seededBy'])
+        && data.keys().hasOnly(['seeded', 'seededAt', 'seededBy'])
+        && data.seeded is bool
+        && data.seededAt is timestamp
+        && data.seededBy is string && data.seededBy.size() >= 1 && data.seededBy.size() <= 120;
+    }
+
+    // Connectivity probe doc used by startup testConnection()
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // Student roster managed through Eka Ari backroom (schema & ID strictly validated)
+    match /quiz_students/{studentId} {
+      allow get: if isValidId(studentId);
+      allow list: if request.query.limit <= 200;
+      allow create: if isValidId(studentId)
+        && isValidQuizStudent(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(studentId)
+        && isValidQuizStudent(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'nameLower', 'updatedAt']);
+      allow delete: if isValidId(studentId);
+    }
+
+    // Multiple-choice and essay quiz questions managed through Eka Ari backroom
+    match /quiz_questions/{questionId} {
+      allow get: if isValidId(questionId);
+      allow list: if request.query.limit <= 20;
+      allow create: if isValidId(questionId)
+        && isValidQuizQuestion(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(questionId)
+        && isValidQuizQuestion(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['order', 'type', 'text', 'options', 'correctIndex', 'answerKey', 'updatedAt']);
+      allow delete: if isValidId(questionId);
+    }
+
+    // Append-only quiz attempts: students create, Eka Ari backroom reads or resets
+    match /quiz_attempts/{attemptId} {
+      allow get: if isValidId(attemptId);
+      allow list: if request.query.limit <= 500;
+      allow create: if isValidId(attemptId)
+        && isValidQuizAttempt(incoming())
+        && incoming().createdAt == request.time
+        && exists(/databases/$(database)/documents/quiz_students/$(incoming().studentId));
+      allow update: if false;
+      allow delete: if isValidId(attemptId);
+    }
+
+    // Seed metadata marker
+    match /quiz_meta/{docId} {
+      allow get: if isValidId(docId);
+      allow list: if false;
+      allow create: if isValidId(docId)
+        && isValidQuizMeta(incoming())
+        && incoming().seededAt == request.time;
+      allow update: if isValidId(docId)
+        && isValidQuizMeta(incoming())
+        && incoming().seededAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'seededAt', 'seededBy']);
+      allow delete: if false;
+    }
+  }
+}

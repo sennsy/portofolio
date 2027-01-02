@@ -1,246 +1,95 @@
+import {
+  MAX_ESSAY_TEXT_LEN,
+  fetchPublicQuestions,
+  fetchPublicStudents,
+  submitAttemptToFirestore,
+  type FsQuizQuestion,
+  type FsQuizStudent,
+} from '../lib/quizFirestore';
+
 interface StudentMatch {
   id: string;
   name: string;
 }
 
-interface PublicQuestion {
-  id: string;
-  order: number;
-  text: string;
-  options: string[];
-}
-
 interface ReviewItem {
   index: number;
+  type: 'mcq' | 'essay';
   text: string;
   selectedIndex: number;
   correctIndex: number;
   correctOption: string;
   isCorrect: boolean;
+  essayAnswer: string;
 }
 
 interface SubmitResponse {
   studentName: string;
   score: number;
-  correctCount?: number;
-  totalQuestions?: number;
+  correctCount: number;
+  mcqTotal: number;
+  essayCount: number;
+  totalQuestions: number;
   officialScore: number;
   isOfficial: boolean;
   attemptNumber: number;
-  savedOnline?: boolean;
   review: ReviewItem[];
 }
 
-interface LocalStudentItem {
-  id: string;
-  name: string;
-  attemptCount?: number;
-  officialScore?: number;
-  officialAt?: string;
+interface LocalAttemptHint {
+  attemptCount: number;
+  officialScore: number;
 }
 
-interface LocalQuestionItem {
-  id: string;
-  order: number;
-  text: string;
-  options: string[];
-  correctIndex?: number;
-}
-
-interface LocalAttemptItem {
-  id: string;
-  studentId: string;
-  score: number;
-  answers: number[];
-  isOfficial: boolean;
-  attemptNumber: number;
-  createdAt: string;
-}
-
-interface LocalStoreShape {
-  version?: number;
-  updatedAt?: string;
-  students?: LocalStudentItem[];
-  questions?: LocalQuestionItem[];
-  attempts?: Record<string, LocalAttemptItem[]>;
-}
-
-const LOCAL_KEY = 'immszky-kuis-local-v1';
-const FALLBACK_STUDENTS: StudentMatch[] = Array.from({ length: 40 }, (_, i) => ({
-  id: `s${String(i + 1).padStart(2, '0')}`,
-  name: `Siswa ${String(i + 1).padStart(2, '0')}`,
-}));
-// Public fallback questions contain ZERO answer keys
-const FALLBACK_QUESTIONS: PublicQuestion[] = [
-  { id: 'q01', order: 0, text: '5 + 7 = ?', options: ['10', '11', '12', '13'] },
-  { id: 'q02', order: 1, text: '9 × 3 = ?', options: ['27', '24', '21', '18'] },
-  { id: 'q03', order: 2, text: 'Pancasila terdiri dari … sila', options: ['Tiga', 'Lima', 'Empat', 'Enam'] },
-  { id: 'q04', order: 3, text: 'Hewan pemakan tumbuhan disebut …', options: ['Karnivora', 'Omnivora', 'Insektivora', 'Herbivora'] },
-  { id: 'q05', order: 4, text: 'Warna bendera Indonesia adalah …', options: ['Merah putih', 'Biru putih', 'Merah kuning', 'Hijau putih'] },
-  { id: 'q06', order: 5, text: '20 − 8 = ?', options: ['10', '12', '14', '11'] },
-  { id: 'q07', order: 6, text: 'Matahari terbit dari arah …', options: ['Barat', 'Utara', 'Timur', 'Selatan'] },
-  { id: 'q08', order: 7, text: 'Satu minggu ada … hari', options: ['5', '6', '8', '7'] },
-  { id: 'q09', order: 8, text: 'Lawan kata “besar” adalah …', options: ['Kecil', 'Tinggi', 'Panjang', 'Luas'] },
-  { id: 'q10', order: 9, text: 'Tumbuhan membuat makanan lewat …', options: ['Bernapas', 'Fotosintesis', 'Menguap', 'Berakar'] },
-];
-
+const HINT_KEY = 'eka-kuis-attempt-hints-v1';
 const appRoot = document.getElementById('a') as HTMLElement;
 const LETTERS = ['A', 'B', 'C', 'D'];
 
 let searchTimer: number | null = null;
-let searchController: AbortController | null = null;
+let cachedStudents: FsQuizStudent[] | null = null;
+let loadingStudentsPromise: Promise<FsQuizStudent[]> | null = null;
 
-function readLocalStore(): LocalStoreShape {
+function readHints(): Record<string, LocalAttemptHint> {
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    return raw ? (JSON.parse(raw) as LocalStoreShape) : {};
+    const raw = localStorage.getItem(HINT_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, LocalAttemptHint>) : {};
   } catch {
     return {};
   }
 }
 
-function writeLocalStore(store: LocalStoreShape) {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({
-      ...store,
-      version: 1,
-      updatedAt: new Date().toISOString(),
-    }));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-function formatNowShort(): string {
-  try {
-    return new Intl.DateTimeFormat('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date());
-  } catch {
-    return new Date().toISOString().slice(0, 16).replace('T', ' ');
-  }
-}
-
-function saveLocalAttempt(student: StudentMatch, score: number, answers: number[]): {
+function recordLocalHint(studentId: string, score: number): {
   officialScore: number;
   isOfficial: boolean;
   attemptNumber: number;
 } {
-  const store = readLocalStore();
-  const students: LocalStudentItem[] = Array.isArray(store.students) && store.students.length > 0
-    ? store.students.slice()
-    : FALLBACK_STUDENTS.map((s) => ({ ...s, attemptCount: 0 }));
-
-  let idx = students.findIndex((s) => s.id === student.id);
-  if (idx === -1) {
-    students.push({ id: student.id, name: student.name, attemptCount: 0 });
-    idx = students.length - 1;
+  const hints = readHints();
+  const prev = hints[studentId];
+  const isOfficial = !prev || typeof prev.officialScore !== 'number';
+  const officialScore = isOfficial ? score : prev.officialScore;
+  const attemptNumber = prev ? prev.attemptCount + 1 : 1;
+  hints[studentId] = { attemptCount: attemptNumber, officialScore };
+  try {
+    localStorage.setItem(HINT_KEY, JSON.stringify(hints));
+  } catch {
+    // ignore storage errors
   }
-
-  const target = students[idx];
-  const prevCount = typeof target.attemptCount === 'number' ? target.attemptCount : 0;
-  const isOfficial = prevCount === 0 || typeof target.officialScore !== 'number';
-  const officialScore = isOfficial ? score : (target.officialScore as number);
-  const attemptNumber = prevCount + 1;
-  const createdAt = formatNowShort();
-
-  students[idx] = {
-    ...target,
-    attemptCount: attemptNumber,
-    officialScore,
-    officialAt: isOfficial ? createdAt : target.officialAt,
-  };
-
-  const attempts = store.attempts ? { ...store.attempts } : {};
-  const list = Array.isArray(attempts[student.id]) ? attempts[student.id].slice(-24) : [];
-  list.push({
-    id: `a_${Date.now().toString(36)}`,
-    studentId: student.id,
-    score,
-    answers,
-    isOfficial,
-    attemptNumber,
-    createdAt,
-  });
-  attempts[student.id] = list;
-
-  writeLocalStore({
-    ...store,
-    students,
-    attempts,
-  });
-
   return { officialScore, isOfficial, attemptNumber };
 }
 
-function getLocalStudents(queryText: string): StudentMatch[] {
-  const local = readLocalStore();
-  const roster = Array.isArray(local.students) && local.students.length > 0
-    ? local.students.map((s) => ({ id: s.id, name: s.name }))
-    : FALLBACK_STUDENTS;
-  const q = queryText.trim().toLowerCase();
-  return roster.filter((s) => s.name.toLowerCase().includes(q)).slice(0, 6);
-}
-
-function getLocalQuestions(): PublicQuestion[] {
-  const local = readLocalStore();
-  if (Array.isArray(local.questions) && local.questions.length > 0) {
-    return local.questions.map((q, idx) => ({
-      id: q.id,
-      order: typeof q.order === 'number' ? q.order : idx,
-      text: q.text,
-      options: q.options.slice(0, 4),
-    }));
+function getStudentsCached(): Promise<FsQuizStudent[]> {
+  if (cachedStudents !== null) return Promise.resolve(cachedStudents);
+  if (!loadingStudentsPromise) {
+    loadingStudentsPromise = fetchPublicStudents()
+      .then((list) => {
+        cachedStudents = list;
+        return list;
+      })
+      .finally(() => {
+        loadingStudentsPromise = null;
+      });
   }
-  return FALLBACK_QUESTIONS;
-}
-
-function gradeLocallyIfAvailable(student: StudentMatch, answers: number[]): SubmitResponse | null {
-  const local = readLocalStore();
-  if (!Array.isArray(local.questions) || local.questions.length === 0) {
-    return null;
-  }
-  const hasAllKeys = local.questions.every(
-    (q) => typeof q.correctIndex === 'number' && q.correctIndex >= 0 && q.correctIndex <= 3,
-  );
-  if (!hasAllKeys || answers.length !== local.questions.length) {
-    return null;
-  }
-
-  let correctCount = 0;
-  const review: ReviewItem[] = local.questions.map((q, idx) => {
-    const correctIndex = q.correctIndex as number;
-    const selectedIndex = answers[idx];
-    const isCorrect = selectedIndex === correctIndex;
-    if (isCorrect) correctCount += 1;
-    return {
-      index: idx,
-      text: q.text,
-      selectedIndex,
-      correctIndex,
-      correctOption: String(q.options[correctIndex] ?? ''),
-      isCorrect,
-    };
-  });
-
-  const totalQuestions = local.questions.length;
-  const score = Math.round((correctCount / totalQuestions) * 100);
-  const lock = saveLocalAttempt(student, score, answers);
-
-  return {
-    studentName: student.name,
-    score,
-    correctCount,
-    totalQuestions,
-    officialScore: lock.officialScore,
-    isOfficial: lock.isOfficial,
-    attemptNumber: lock.attemptNumber,
-    savedOnline: false,
-    review,
-  };
+  return loadingStudentsPromise;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(
@@ -274,29 +123,13 @@ function page(title?: string) {
   if (title) el('h1', title);
 }
 
-async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, init);
-  const contentType = res.headers.get('content-type') || '';
-  if (!contentType.includes('application/json')) {
-    throw new Error('__API_UNAVAILABLE__');
-  }
-  const data = (await res.json().catch(() => ({}))) as { error?: string } & T;
-  if (!res.ok) {
-    if (res.status === 404 || res.status === 405) {
-      throw new Error('__API_UNAVAILABLE__');
-    }
-    throw new Error(data.error || 'Terjadi gangguan jaringan. Silakan coba lagi.');
-  }
-  return data;
-}
-
 function home() {
   page('Kuis Kelas');
   el('p', 'Ketik minimal 2 huruf nama anak, lalu ketuk namanya.');
 
   const input = el('input');
   input.type = 'search';
-  input.placeholder = 'Nama anak (contoh: Siswa 01)';
+  input.placeholder = 'Nama anak (contoh: Adam)';
   input.autocomplete = 'off';
   input.setAttribute('aria-label', 'Nama anak');
 
@@ -305,9 +138,8 @@ function home() {
 
   input.addEventListener('input', () => {
     if (searchTimer !== null) window.clearTimeout(searchTimer);
-    if (searchController) searchController.abort();
 
-    const q = input.value.trim();
+    const q = input.value.trim().toLowerCase();
     results.textContent = '';
     if (q.length < 2) {
       status.textContent = '';
@@ -316,88 +148,103 @@ function home() {
 
     status.textContent = 'Mencari nama…';
     searchTimer = window.setTimeout(async () => {
-      searchController = new AbortController();
       try {
-        const data = await fetchJson<{ students: StudentMatch[] }>(
-          `/api/quiz/search-students?q=${encodeURIComponent(q)}`,
-          { signal: searchController.signal },
-        );
+        const roster = await getStudentsCached();
+        if (input.value.trim().toLowerCase() !== q) return;
         status.textContent = '';
         results.textContent = '';
-        if (!data.students.length) {
+        if (!roster.length) {
+          el(
+            'div',
+            'Daftar nama siswa belum diisi. Minta guru Eka Ari mengisi data siswa di halaman /backroom/.',
+            results,
+            'note note-info',
+          );
+          return;
+        }
+        const matches = roster
+          .filter((s) => s.nameLower.includes(q))
+          .slice(0, 6);
+        if (!matches.length) {
           el('p', 'Nama tidak ditemukan, coba huruf lain.', results);
           return;
         }
-        data.students.forEach((student) => {
-          btn(student.name, () => confirmName(student, false), results);
+        matches.forEach((student) => {
+          btn(student.name, () => void confirmName({ id: student.id, name: student.name }), results);
         });
-      } catch (err) {
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-        const matches = getLocalStudents(q);
+      } catch {
         status.textContent = '';
         results.textContent = '';
-        if (!matches.length) {
-          el('p', 'Nama tidak ditemukan, coba ketik "si" atau nomor siswa.', results);
-          return;
-        }
-        matches.forEach((student) => {
-          btn(student.name, () => confirmName(student, true), results);
-        });
+        el(
+          'div',
+          'Belum bisa memuat daftar siswa dari Firebase. Periksa koneksi internet lalu coba lagi.',
+          results,
+          'note note-err',
+        );
       }
-    }, 220);
+    }, 180);
   });
 }
 
-async function confirmName(student: StudentMatch, forceLocal: boolean) {
+async function confirmName(student: StudentMatch) {
   page(`Mengerjakan sebagai ${student.name}?`);
   const info = el('p', 'Menyiapkan soal…');
 
-  let usingLocal = forceLocal;
-  let questions: PublicQuestion[] = [];
-
-  if (!usingLocal) {
-    try {
-      const data = await fetchJson<{ ready: boolean; count: number; questions: PublicQuestion[] }>(
-        '/api/quiz/questions',
-      );
-      questions = data.questions;
-    } catch {
-      usingLocal = true;
-    }
-  }
-
-  if (usingLocal) {
-    questions = getLocalQuestions();
+  let questions: FsQuizQuestion[] = [];
+  try {
+    questions = await fetchPublicQuestions();
+  } catch {
+    info.remove();
+    el(
+      'div',
+      'Gagal memuat soal dari Firebase. Periksa koneksi internet lalu coba lagi.',
+      appRoot,
+      'note note-err',
+    );
+    btn('Coba lagi', () => void confirmName(student), appRoot, 'u');
+    btn('Ganti nama', home, appRoot, 't');
+    return;
   }
 
   info.remove();
 
   if (questions.length < 1) {
-    el('div', 'Soal belum tersedia. Hubungi guru.', appRoot, 'note note-info');
+    el('div', 'Soal belum tersedia. Hubungi guru Eka Ari.', appRoot, 'note note-info');
     btn('Kembali', home, appRoot, 'u');
     return;
   }
 
-  el(
-    'p',
-    `Ada ${questions.length} soal. Nilai otomatis dihitung 0–100 sesuai jumlah jawaban benar.`,
-  );
+  const mcqCount = questions.filter((q) => q.type !== 'essay').length;
+  const essayCount = questions.length - mcqCount;
+  const desc =
+    essayCount > 0 && mcqCount > 0
+      ? `Ada ${mcqCount} soal pilihan ganda dan ${essayCount} soal esai. Pilihan ganda dinilai otomatis, esai diperiksa guru.`
+      : essayCount > 0
+        ? `Ada ${essayCount} soal esai. Jawaban akan diperiksa langsung oleh guru Eka Ari.`
+        : `Ada ${mcqCount} soal. Nilai otomatis dihitung 0–100 dan langsung tercatat di backroom Eka Ari.`;
 
-  btn('Ya, mulai', () => renderQuestion(student, questions, 0, [], usingLocal), appRoot, 'u');
+  el('p', desc);
+
+  const answers = questions.map(() => -1);
+  const essayTexts = questions.map(() => '');
+
+  btn('Ya, mulai', () => renderQuestion(student, questions, 0, answers, essayTexts), appRoot, 'u');
   btn('Ganti nama', home, appRoot, 't');
 }
 
 function renderQuestion(
   student: StudentMatch,
-  questions: PublicQuestion[],
+  questions: FsQuizQuestion[],
   index: number,
   answers: number[],
-  usingLocal: boolean,
+  essayTexts: string[],
 ) {
   page();
   const total = questions.length;
   const q = questions[index];
-  el('p', `Soal ${index + 1} dari ${total}`);
+  const isEssay = q.type === 'essay';
+
+  el('p', `Soal ${index + 1} dari ${total}${isEssay ? ' · Esai' : ''}`);
 
   const progress = el('progress');
   progress.max = total;
@@ -406,122 +253,198 @@ function renderQuestion(
   el('h1', q.text);
 
   const errorBox = el('div', null);
-
   let submitting = false;
-  const buttons: HTMLButtonElement[] = [];
 
-  q.options.forEach((opt, optIdx) => {
-    const picked = answers[index] === optIdx;
-    const b = btn(
-      `${LETTERS[optIdx]}. ${opt}`,
+  const proceedOrSubmit = (disableControls: (disabled: boolean) => void) => {
+    if (index < total - 1) {
+      renderQuestion(student, questions, index + 1, answers, essayTexts);
+      return;
+    }
+    submitting = true;
+    disableControls(true);
+    errorBox.textContent = '';
+    el('div', 'Menghitung & menyimpan nilai…', errorBox, 'note note-info');
+    void submitQuiz(student, questions, answers, essayTexts, (message) => {
+      submitting = false;
+      disableControls(false);
+      errorBox.textContent = '';
+      el('div', message, errorBox, 'note note-err');
+    });
+  };
+
+  if (isEssay) {
+    const textarea = el('textarea');
+    textarea.placeholder = 'Tulis jawabanmu di sini…';
+    textarea.maxLength = MAX_ESSAY_TEXT_LEN;
+    textarea.value = essayTexts[index] ?? '';
+    textarea.setAttribute('aria-label', 'Jawaban esai');
+
+    const submitBtn = btn(
+      index < total - 1 ? 'Lanjut' : 'Kirim Jawaban',
       () => {
         if (submitting) return;
-        answers[index] = optIdx;
-        if (index < total - 1) {
-          renderQuestion(student, questions, index + 1, answers, usingLocal);
-        } else if (usingLocal) {
-          const graded = gradeLocallyIfAvailable(student, answers);
-          if (graded) {
-            renderResult(student, graded, true);
-          } else {
-            page(`Terima kasih, ${student.name}`);
-            el(
-              'div',
-              `${total} jawaban sudah selesai dipilih. Penilaian otomatis 0–100 langsung aktif setelah situs di-deploy ke immszky.my.id atau setelah soal disimpan dari ruang admin.`,
-              appRoot,
-              'note note-ok',
-            );
-            btn('Selesai', home, appRoot, 'u');
-            btn('Ulangi lagi', () => confirmName(student, true), appRoot, 't');
-          }
-        } else {
-          submitting = true;
-          buttons.forEach((item) => {
-            item.disabled = true;
-          });
+        const val = textarea.value.trim();
+        if (!val) {
           errorBox.textContent = '';
-          el('div', 'Menghitung nilai…', errorBox, 'note note-info');
-          void submitQuiz(student, answers, (message) => {
-            submitting = false;
-            buttons.forEach((item) => {
-              item.disabled = false;
-            });
-            errorBox.textContent = '';
-            el('div', message, errorBox, 'note note-err');
-          });
+          el('div', 'Tulis jawabanmu dulu sebelum lanjut.', errorBox, 'note note-err');
+          return;
         }
+        answers[index] = -1;
+        essayTexts[index] = val;
+        proceedOrSubmit((d) => {
+          textarea.disabled = d;
+          submitBtn.disabled = d;
+        });
       },
       appRoot,
-      picked ? 'opt-picked' : undefined,
+      'u',
     );
-    buttons.push(b);
-  });
+  } else {
+    const buttons: HTMLButtonElement[] = [];
+    q.options.forEach((opt, optIdx) => {
+      const picked = answers[index] === optIdx;
+      const b = btn(
+        `${LETTERS[optIdx]}. ${opt}`,
+        () => {
+          if (submitting) return;
+          answers[index] = optIdx;
+          essayTexts[index] = '';
+          proceedOrSubmit((d) => {
+            buttons.forEach((item) => {
+              item.disabled = d;
+            });
+          });
+        },
+        appRoot,
+        picked ? 'opt-picked' : undefined,
+      );
+      buttons.push(b);
+    });
+  }
 
   if (index > 0) {
-    btn('Soal sebelumnya', () => renderQuestion(student, questions, index - 1, answers, usingLocal), appRoot, 't');
+    btn(
+      'Soal sebelumnya',
+      () => renderQuestion(student, questions, index - 1, answers, essayTexts),
+      appRoot,
+      't',
+    );
   }
 }
 
 async function submitQuiz(
   student: StudentMatch,
+  questions: FsQuizQuestion[],
   answers: number[],
+  essayTexts: string[],
   onError: (msg: string) => void,
 ) {
-  try {
-    const data = await fetchJson<SubmitResponse>('/api/quiz/submit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ studentId: student.id, answers }),
-    });
-    // Record local backup when running in zero-token deploy mode
-    if (!data.savedOnline) {
-      const lock = saveLocalAttempt(student, data.score, answers);
-      renderResult(
-        student,
-        {
-          ...data,
-          officialScore: lock.officialScore,
-          isOfficial: lock.isOfficial,
-          attemptNumber: lock.attemptNumber,
-        },
-        false,
-      );
-      return;
+  let correctCount = 0;
+  let mcqTotal = 0;
+  let essayCount = 0;
+
+  const review: ReviewItem[] = questions.map((q, i) => {
+    if (q.type === 'essay') {
+      essayCount += 1;
+      return {
+        index: i,
+        type: 'essay',
+        text: q.text,
+        selectedIndex: -1,
+        correctIndex: 0,
+        correctOption: '',
+        isCorrect: false,
+        essayAnswer: essayTexts[i] ?? '',
+      };
     }
-    renderResult(student, data, false);
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Gagal mengirim jawaban. Coba ketuk lagi.';
-    onError(msg);
+    mcqTotal += 1;
+    const selectedIndex = answers[i];
+    const isCorrect = selectedIndex === q.correctIndex;
+    if (isCorrect) correctCount += 1;
+    return {
+      index: i,
+      type: 'mcq',
+      text: q.text,
+      selectedIndex,
+      correctIndex: q.correctIndex,
+      correctOption: q.options[q.correctIndex] ?? '',
+      isCorrect,
+      essayAnswer: '',
+    };
+  });
+
+  const totalQuestions = questions.length;
+  const score = mcqTotal > 0 ? Math.round((correctCount / mcqTotal) * 100) : 0;
+
+  try {
+    await submitAttemptToFirestore({
+      studentId: student.id,
+      studentName: student.name,
+      score,
+      correctCount,
+      totalQuestions,
+      mcqTotal,
+      essayCount,
+      needsReview: essayCount > 0,
+      answers,
+      essayTexts,
+    });
+    const hint = recordLocalHint(student.id, score);
+    renderResult(student, {
+      studentName: student.name,
+      score,
+      correctCount,
+      mcqTotal,
+      essayCount,
+      totalQuestions,
+      officialScore: hint.officialScore,
+      isOfficial: hint.isOfficial,
+      attemptNumber: hint.attemptNumber,
+      review,
+    });
+  } catch {
+    onError('Gagal menyimpan nilai ke Firebase. Periksa koneksi internet lalu coba kirim sekali lagi.');
   }
 }
 
-function renderResult(student: StudentMatch, result: SubmitResponse, usingLocal: boolean) {
+function renderResult(student: StudentMatch, result: SubmitResponse) {
   page(`Nilai ${result.studentName}`);
-  el('div', String(result.score), appRoot, 'n');
 
-  const correctCount = result.correctCount ?? result.review.filter((r) => r.isCorrect).length;
-  const totalQuestions = result.totalQuestions ?? result.review.length;
-  el('p', `Benar ${correctCount} dari ${totalQuestions} soal.`);
+  if (result.mcqTotal > 0) {
+    el('div', String(result.score), appRoot, 'n');
+    el(
+      'p',
+      result.essayCount > 0
+        ? `Pilihan ganda: benar ${result.correctCount} dari ${result.mcqTotal} soal. Ditambah ${result.essayCount} soal esai menunggu pemeriksaan guru.`
+        : `Benar ${result.correctCount} dari ${result.mcqTotal} soal.`,
+    );
+  } else {
+    el('div', 'Terkirim', appRoot, 'n');
+    el('p', `${result.essayCount} jawaban esai sudah dikirim ke guru Eka Ari.`);
+  }
 
   if (result.isOfficial) {
     el(
       'div',
-      result.savedOnline
-        ? 'Ini nilai percobaan pertama kamu dan sudah tersimpan.'
-        : 'Ini nilai percobaan pertama kamu dan sudah tersimpan di perangkat ini.',
+      result.essayCount > 0
+        ? 'Jawaban pertama kamu sudah tersimpan ke backroom Eka Ari (esai akan diperiksa guru).'
+        : 'Ini nilai percobaan pertama kamu dan sudah tersimpan ke backroom Eka Ari.',
       appRoot,
       'note note-ok',
     );
   } else {
     el(
       'div',
-      `Percobaan latihan ke-${result.attemptNumber}. Nilai asli tetap ${result.officialScore} (dari percobaan pertama).`,
+      `Percobaan latihan ke-${result.attemptNumber} tersimpan. Nilai asli tetap dihitung dari percobaan pertama oleh guru.`,
       appRoot,
       'note note-info',
     );
   }
 
-  const summaryText = `Hasil Kuis Kelas — ${result.studentName}: Nilai ${result.officialScore} (benar ${correctCount}/${totalQuestions} soal)`;
+  const summaryText =
+    result.mcqTotal > 0
+      ? `Hasil Kuis Kelas — ${result.studentName}: Nilai PG ${result.officialScore} (benar ${result.correctCount}/${result.mcqTotal}${result.essayCount > 0 ? `, +${result.essayCount} esai` : ''})`
+      : `Hasil Kuis Kelas — ${result.studentName}: ${result.essayCount} soal esai terkirim`;
   const copyFeedback = el('div', '', appRoot, 'status-line');
 
   btn(
@@ -547,16 +470,25 @@ function renderResult(student: StudentMatch, result: SubmitResponse, usingLocal:
   result.review.forEach((item) => {
     const card = el('div', null, appRoot, 'b');
     el('div', `${item.index + 1}. ${item.text}`, card, 'b-title');
-    const verdict = el(
-      'div',
-      item.isCorrect ? 'Benar' : `Salah. Jawaban yang benar: ${LETTERS[item.correctIndex]}. ${item.correctOption}`,
-      card,
-    );
-    verdict.style.color = item.isCorrect ? 'var(--ok)' : 'var(--no)';
+    if (item.type === 'essay') {
+      el('div', `Jawabanmu: ${item.essayAnswer}`, card);
+      const pending = el('div', 'Menunggu pemeriksaan guru', card);
+      pending.style.color = 'var(--mut)';
+      pending.style.fontSize = '14px';
+    } else {
+      const verdict = el(
+        'div',
+        item.isCorrect
+          ? 'Benar'
+          : `Salah. Jawaban yang benar: ${LETTERS[item.correctIndex]}. ${item.correctOption}`,
+        card,
+      );
+      verdict.style.color = item.isCorrect ? 'var(--ok)' : 'var(--no)';
+    }
   });
 
   btn('Selesai', home, appRoot, 'u');
-  btn('Ulang untuk latihan', () => confirmName(student, usingLocal), appRoot, 't');
+  btn('Ulang untuk latihan', () => void confirmName(student), appRoot, 't');
 }
 
 if (window.location.hash) {

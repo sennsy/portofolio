@@ -1,0 +1,180 @@
+{
+  "entities": {
+    "QuizStudent": {
+      "title": "QuizStudent",
+      "description": "Public classroom student roster entry (display name only, no scores or PII).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Student display name."
+        },
+        "nameLower": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Lowercase student name for search filtering."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when student was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when student was updated."
+        }
+      },
+      "required": ["name", "nameLower", "createdAt", "updatedAt"]
+    },
+    "QuizQuestion": {
+      "title": "QuizQuestion",
+      "description": "Classroom multiple-choice or essay quiz question managed by teacher Eka Ari.",
+      "type": "object",
+      "properties": {
+        "order": {
+          "type": "number",
+          "description": "Display order index (0..19)."
+        },
+        "type": {
+          "type": "string",
+          "enum": ["mcq", "essay"],
+          "description": "Question type: mcq (pilihan ganda) or essay (esai). Defaults to mcq for legacy docs."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280,
+          "description": "Question prompt text."
+        },
+        "options": {
+          "type": "array",
+          "description": "Four answer options (A-D, each 1..140 chars) for mcq, or empty array for essay."
+        },
+        "correctIndex": {
+          "type": "number",
+          "enum": [0, 1, 2, 3],
+          "description": "Index of the correct option (0..3) for mcq questions."
+        },
+        "answerKey": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Reference answer or grading rubric for essay questions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when question was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when question was updated."
+        }
+      },
+      "required": ["order", "text", "createdAt", "updatedAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Immutable append-only quiz submission record created by students and read exclusively by teacher Eka Ari.",
+      "type": "object",
+      "properties": {
+        "studentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Document ID referencing quiz_students."
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Snapshot of student name at submission time."
+        },
+        "score": {
+          "type": "number",
+          "description": "Auto-graded MCQ score rounded to integer 0..100."
+        },
+        "correctCount": {
+          "type": "number",
+          "description": "Number of correct MCQ answers (0..20)."
+        },
+        "totalQuestions": {
+          "type": "number",
+          "description": "Total number of questions answered (1..20)."
+        },
+        "mcqTotal": {
+          "type": "number",
+          "description": "Total number of multiple-choice questions (0..20)."
+        },
+        "essayCount": {
+          "type": "number",
+          "description": "Total number of essay questions (0..20)."
+        },
+        "needsReview": {
+          "type": "boolean",
+          "description": "Whether the attempt contains essay answers for teacher review."
+        },
+        "answers": {
+          "type": "array",
+          "description": "Selected option indexes (0..3 for mcq, -1 for essay; length 1..20)."
+        },
+        "essayTexts": {
+          "type": "array",
+          "description": "Student essay responses aligned by question index (max 20 items, each <= 1000 chars)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp recorded on submission (immutable)."
+        }
+      },
+      "required": ["studentId", "studentName", "score", "correctCount", "totalQuestions", "answers", "createdAt"]
+    },
+    "QuizMeta": {
+      "title": "QuizMeta",
+      "description": "One-time seed marker and metadata for Eka Ari quiz workspace.",
+      "type": "object",
+      "properties": {
+        "seeded": {
+          "type": "boolean",
+          "description": "Whether initial seed data has been inserted."
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of seeding."
+        },
+        "seededBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "UID of the teacher who triggered initial seeding."
+        }
+      },
+      "required": ["seeded", "seededAt", "seededBy"]
+    }
+  },
+  "firestore": {
+    "/quiz_students/{studentId}": {
+      "schema": { "$ref": "#/entities/QuizStudent" },
+      "description": "Public roster of student display names for /quiz search; managed only by Eka Ari."
+    },
+    "/quiz_questions/{questionId}": {
+      "schema": { "$ref": "#/entities/QuizQuestion" },
+      "description": "Multiple-choice and essay questions for /quiz; managed only by Eka Ari."
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Append-only student quiz attempts; students can create valid records referencing existing students, only Eka Ari can read or delete."
+    },
+    "/quiz_meta/{docId}": {
+      "schema": { "$ref": "#/entities/QuizMeta" },
+      "description": "Seed state document readable and writable only by Eka Ari."
+    }
+  }
+}

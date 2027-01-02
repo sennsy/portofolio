@@ -1,0 +1,5 @@
+{
+  "name": "Kuis Kelas & Backroom",
+  "description": "Halaman Kuis Kelas (/quiz) dan dashboard admin Backroom (/backroom) dengan Firebase Firestore dan asisten AI pembuat soal.",
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
