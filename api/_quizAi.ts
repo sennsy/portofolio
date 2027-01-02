@@ -22,9 +22,9 @@ function getGeminiClient(): GoogleGenAI {
 }
 
 export interface GeneratedQuizQuestion {
-  type: 'mcq' | 'essay';
+  type: 'mcq' | 'true_false' | 'essay';
   text: string;
-  options: [string, string, string, string] | [];
+  options: [string, string, string, string] | [string, string] | [];
   correctIndex: 0 | 1 | 2 | 3;
   answerKey: string;
 }
@@ -42,7 +42,7 @@ interface DeepSeekResponse {
 
 function sanitizeQuestions(
   rawText: string,
-  mode: 'auto' | 'mcq' | 'essay',
+  mode: 'auto' | 'mcq' | 'true_false' | 'essay',
   maxAllowed: number,
 ): GeneratedQuizQuestion[] {
   let parsed: { questions?: unknown[] };
@@ -60,9 +60,10 @@ function sanitizeQuestions(
     const text = String(obj.text ?? '').trim().slice(0, 280);
     if (!text) continue;
 
-    const rawType = obj.type === 'essay' ? 'essay' : 'mcq';
-    const effectiveType: 'mcq' | 'essay' =
-      mode === 'mcq' ? 'mcq' : mode === 'essay' ? 'essay' : rawType;
+    const rawType: 'mcq' | 'true_false' | 'essay' =
+      obj.type === 'essay' ? 'essay' : obj.type === 'true_false' ? 'true_false' : 'mcq';
+    const effectiveType: 'mcq' | 'true_false' | 'essay' =
+      mode === 'mcq' || mode === 'true_false' || mode === 'essay' ? mode : rawType;
 
     if (effectiveType === 'essay') {
       const answerKey = String(obj.answerKey ?? '').trim().slice(0, 600);
@@ -72,6 +73,16 @@ function sanitizeQuestions(
         options: [],
         correctIndex: 0,
         answerKey,
+      });
+    } else if (effectiveType === 'true_false') {
+      const keyNum = Number(obj.correctIndex);
+      const correctIndex: 0 | 1 = keyNum === 1 ? 1 : 0;
+      cleaned.push({
+        type: 'true_false',
+        text,
+        options: ['Benar', 'Salah'],
+        correctIndex,
+        answerKey: '',
       });
     } else {
       const rawOpts = Array.isArray(obj.options) ? obj.options : [];
@@ -170,8 +181,8 @@ async function generateWithGeminiFast(
       'Anda adalah asisten pembuat soal sekolah dalam Bahasa Indonesia yang jelas, ramah anak, dan akurat.',
       modeHint,
       `Hasilkan maksimal ${maxAllowed} soal (jangan melebihi ${maxAllowed}).`,
-      'Kembalikan HANYA JSON valid: {"questions":[{"type":"mcq"|"essay","text":"<=260 karakter","options":["A","B","C","D"],"correctIndex":0,"answerKey":""}]}',
-      'Aturan: mcq wajib 4 opsi unik (<=120 karakter), correctIndex 0..3, answerKey "". essay wajib options [], correctIndex 0, answerKey singkat (<=450 karakter).',
+      'Kembalikan HANYA JSON valid: {"questions":[{"type":"mcq"|"true_false"|"essay","text":"<=260 karakter","options":["A","B","C","D"],"correctIndex":0,"answerKey":""}]}',
+      'Aturan: mcq wajib 4 opsi unik (<=120 karakter), correctIndex 0..3, answerKey "". true_false wajib options ["Benar","Salah"], correctIndex 0 (Benar) atau 1 (Salah), answerKey "". essay wajib options [], correctIndex 0, answerKey singkat (<=450 karakter).',
     ].join('\n'),
     input: instruction,
     // Fast flash-lite + minimal thinking keeps question generation around 1-2 seconds.
@@ -206,7 +217,7 @@ async function generateWithGeminiFast(
 
 export async function generateQuizQuestionsWithAI(params: {
   instruction: string;
-  mode: 'auto' | 'mcq' | 'essay';
+  mode: 'auto' | 'mcq' | 'true_false' | 'essay';
   maxAllowed: number;
 }): Promise<GeneratedQuizQuestion[]> {
   const instruction = params.instruction.trim().slice(0, 600);
@@ -217,9 +228,11 @@ export async function generateQuizQuestionsWithAI(params: {
   const modeHint =
     params.mode === 'mcq'
       ? 'WAJIB buat semua soal bertipe "mcq" (pilihan ganda A-D).'
-      : params.mode === 'essay'
-        ? 'WAJIB buat semua soal bertipe "essay" (esai dengan answerKey/pedoman jawaban).'
-        : 'Ikuti tipe soal yang diminta guru (bisa "mcq", "essay", atau campuran). Jika tidak disebut, gunakan pilihan ganda.';
+      : params.mode === 'true_false'
+        ? 'WAJIB buat semua soal bertipe "true_false" (pernyataan Benar/Salah dengan options ["Benar","Salah"] dan correctIndex 0=Benar atau 1=Salah).'
+        : params.mode === 'essay'
+          ? 'WAJIB buat semua soal bertipe "essay" (esai dengan answerKey/pedoman jawaban).'
+          : 'Ikuti tipe soal yang diminta guru (bisa "mcq", "true_false", "essay", atau campuran). Jika tidak disebut, gunakan pilihan ganda.';
 
   const deepseekKey = process.env.DEEPSEEK_API_KEY?.trim();
   const rawText = deepseekKey

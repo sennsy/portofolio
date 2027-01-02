@@ -44,6 +44,17 @@ service cloud.firestore {
         && (!('answerKey' in data) || (data.answerKey is string && data.answerKey.size() <= 600));
     }
 
+    function isValidTrueFalseQuestion(data) {
+      return data.keys().hasAll(['order', 'type', 'text', 'options', 'correctIndex', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['order', 'type', 'text', 'options', 'correctIndex', 'answerKey', 'createdAt', 'updatedAt'])
+        && data.type == 'true_false'
+        && data.options is list && data.options.size() == 2
+        && isValidOptionText(data.options[0])
+        && isValidOptionText(data.options[1])
+        && data.correctIndex is int && data.correctIndex >= 0 && data.correctIndex <= 1
+        && (!('answerKey' in data) || (data.answerKey is string && data.answerKey.size() <= 600));
+    }
+
     function isValidEssayQuestion(data) {
       return data.keys().hasAll(['order', 'type', 'text', 'createdAt', 'updatedAt'])
         && data.keys().hasOnly(['order', 'type', 'text', 'options', 'correctIndex', 'answerKey', 'createdAt', 'updatedAt'])
@@ -58,7 +69,7 @@ service cloud.firestore {
         && data.text is string && data.text.size() >= 1 && data.text.size() <= 280
         && data.createdAt is timestamp
         && data.updatedAt is timestamp
-        && (isValidMcqQuestion(data) || isValidEssayQuestion(data));
+        && (isValidMcqQuestion(data) || isValidTrueFalseQuestion(data) || isValidEssayQuestion(data));
     }
 
     function isValidEssayTexts(data) {

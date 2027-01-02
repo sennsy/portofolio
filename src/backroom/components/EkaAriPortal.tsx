@@ -32,12 +32,12 @@ const LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 type ParentTab = 'nilai' | 'soal' | 'siswa';
 type NilaiFilter = 'semua' | 'sudah' | 'belum';
-type AiMode = 'auto' | 'mcq' | 'essay';
+type AiMode = 'auto' | 'mcq' | 'true_false' | 'essay';
 
 interface AiDraftQuestion {
   type: QuizQuestionType;
   text: string;
-  options: [string, string, string, string] | [];
+  options: [string, string, string, string] | [string, string] | [];
   correctIndex: 0 | 1 | 2 | 3;
   answerKey: string;
 }
@@ -306,14 +306,14 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
       setQKey(0);
       setQAnswerKey('');
     } else {
-      setQType(item.type === 'essay' ? 'essay' : 'mcq');
+      setQType(item.type === 'essay' ? 'essay' : item.type === 'true_false' ? 'true_false' : 'mcq');
       setQText(item.text);
       setQOpts(
         item.type === 'mcq' && item.options.length === 4
           ? ([...item.options] as [string, string, string, string])
           : ['', '', '', ''],
       );
-      setQKey(item.correctIndex);
+      setQKey(item.type === 'true_false' ? (item.correctIndex === 1 ? 1 : 0) : item.correctIndex);
       setQAnswerKey(item.answerKey ?? '');
     }
   };
@@ -348,8 +348,18 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
         order: editingQ === 'new' ? questions.length : (editingQ?.order ?? 0),
         type: qType,
         text: trimmedText,
-        options: qType === 'essay' ? ([] as []) : trimmedOpts,
-        correctIndex: qType === 'essay' ? (0 as const) : qKey,
+        options:
+          qType === 'essay'
+            ? ([] as [])
+            : qType === 'true_false'
+              ? (['Benar', 'Salah'] as [string, string])
+              : trimmedOpts,
+        correctIndex:
+          qType === 'essay'
+            ? (0 as const)
+            : qType === 'true_false'
+              ? (qKey === 1 ? (1 as const) : (0 as const))
+              : qKey,
         answerKey: qType === 'essay' ? qAnswerKey.trim().slice(0, MAX_ANSWER_KEY_LEN) : '',
       };
 
@@ -758,16 +768,20 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                 {editingQ === 'new' ? 'Tambah Soal Baru' : 'Ubah Soal'}
               </h2>
 
-              <div className="mt-4 grid grid-cols-2 gap-2">
+              <div className="mt-4 grid grid-cols-3 gap-2">
                 {([
                   ['mcq', 'Pilihan Ganda'],
+                  ['true_false', 'Benar / Salah'],
                   ['essay', 'Esai'],
                 ] as const).map(([key, label]) => (
                   <button
                     key={key}
                     type="button"
-                    onClick={() => setQType(key)}
-                    className={`min-h-[46px] rounded-[12px] border text-[15px] font-semibold ${
+                    onClick={() => {
+                      setQType(key);
+                      if (key === 'true_false' && qKey > 1) setQKey(0);
+                    }}
+                    className={`min-h-[46px] rounded-[12px] border px-2 text-[14px] font-semibold ${
                       qType === key
                         ? 'border-[#0066cc] bg-[#0066cc] text-white'
                         : 'border-[#d8d8dd] bg-[#f5f5f7] text-[#1d1d1f] dark:border-[#3a3a3c] dark:bg-[#2c2c2e] dark:text-[#f5f5f7]'
@@ -787,7 +801,13 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                 maxLength={MAX_QUESTION_TEXT_LEN}
                 value={qText}
                 onChange={(e) => setQText(e.target.value)}
-                placeholder={qType === 'essay' ? 'Contoh: Jelaskan apa itu fotosintesis.' : 'Contoh: 5 + 7 = ?'}
+                placeholder={
+                  qType === 'essay'
+                    ? 'Contoh: Jelaskan apa itu fotosintesis.'
+                    : qType === 'true_false'
+                      ? 'Contoh: Matahari terbit dari arah timur.'
+                      : 'Contoh: 5 + 7 = ?'
+                }
                 className="w-full rounded-[14px] border border-[#d8d8dd] bg-[#f5f5f7] px-4 py-3 text-[17px] text-[#1d1d1f] outline-none focus:border-[#0066cc] dark:border-[#3a3a3c] dark:bg-[#2c2c2e] dark:text-[#f5f5f7]"
               />
 
@@ -835,6 +855,31 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                     ))}
                   </select>
                 </>
+              ) : qType === 'true_false' ? (
+                <div className="mt-4">
+                  <div className="mb-1.5 text-[15px] font-semibold">Pernyataan ini bernilai…</div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {([
+                      [0, 'Benar'],
+                      [1, 'Salah'],
+                    ] as const).map(([idx, label]) => (
+                      <button
+                        key={label}
+                        type="button"
+                        onClick={() => setQKey(idx)}
+                        className={`min-h-[50px] rounded-[12px] border text-[16px] font-semibold ${
+                          qKey === idx
+                            ? idx === 0
+                              ? 'border-[#1b7f37] bg-[#1b7f37] text-white'
+                              : 'border-[#c62828] bg-[#c62828] text-white'
+                            : 'border-[#d8d8dd] bg-[#f5f5f7] text-[#1d1d1f] dark:border-[#3a3a3c] dark:bg-[#2c2c2e] dark:text-[#f5f5f7]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 <>
                   <label htmlFor="ea-q-rubric" className="mt-4 mb-1.5 block text-[15px] font-semibold">
@@ -882,10 +927,11 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                   Tulis perintah untuk membuat soal pilihan ganda atau esai otomatis. Sisa kuota: {remainingSlots} soal.
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-1.5">
+                <div className="mt-3 grid grid-cols-4 gap-1.5">
                   {([
                     ['auto', 'Otomatis'],
-                    ['mcq', 'Pilihan Ganda'],
+                    ['mcq', 'PG'],
+                    ['true_false', 'B / S'],
                     ['essay', 'Esai'],
                   ] as const).map(([key, label]) => (
                     <button
@@ -943,7 +989,11 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                       >
                         <div className="flex items-start justify-between gap-2">
                           <span className="inline-block rounded-full bg-white px-2.5 py-0.5 text-[12px] font-semibold text-[#0066cc] dark:bg-[#1c1c1e] dark:text-[#4da3ff]">
-                            {d.type === 'essay' ? 'Esai' : 'Pilihan Ganda'}
+                            {d.type === 'essay'
+                              ? 'Esai'
+                              : d.type === 'true_false'
+                                ? 'Benar / Salah'
+                                : 'Pilihan Ganda'}
                           </span>
                           <button
                             type="button"
@@ -958,6 +1008,10 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                         {d.type === 'mcq' ? (
                           <div className="mt-1 text-[#1b7f37] dark:text-[#4cd471]">
                             Benar: {LETTERS[d.correctIndex]}. {d.options[d.correctIndex]}
+                          </div>
+                        ) : d.type === 'true_false' ? (
+                          <div className="mt-1 text-[#1b7f37] dark:text-[#4cd471]">
+                            Jawaban: {d.correctIndex === 1 ? 'Salah' : 'Benar'}
                           </div>
                         ) : (
                           d.answerKey && (
@@ -1017,10 +1071,16 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                       className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${
                         item.type === 'essay'
                           ? 'bg-[#fff3e0] text-[#b25e09] dark:bg-[#b25e09]/25 dark:text-[#ffb74d]'
-                          : 'bg-[#eaf2fd] text-[#0066cc] dark:bg-[#0066cc]/20 dark:text-[#4da3ff]'
+                          : item.type === 'true_false'
+                            ? 'bg-[#e8f5e9] text-[#1b7f37] dark:bg-[#1b7f37]/20 dark:text-[#4cd471]'
+                            : 'bg-[#eaf2fd] text-[#0066cc] dark:bg-[#0066cc]/20 dark:text-[#4da3ff]'
                       }`}
                     >
-                      {item.type === 'essay' ? 'Esai' : 'Pilihan Ganda'}
+                      {item.type === 'essay'
+                        ? 'Esai'
+                        : item.type === 'true_false'
+                          ? 'Benar / Salah'
+                          : 'Pilihan Ganda'}
                     </span>
                   </div>
                   <div className="mt-1.5 text-[18px] font-semibold leading-snug">
@@ -1032,6 +1092,10 @@ export function EkaAriDashboard({ onSignedOut }: { onSignedOut: () => void }) {
                         Pedoman: {item.answerKey}
                       </div>
                     )
+                  ) : item.type === 'true_false' ? (
+                    <div className="mt-2 text-[15px] text-[#1b7f37] dark:text-[#4cd471]">
+                      Jawaban benar: {item.correctIndex === 1 ? 'Salah' : 'Benar'}
+                    </div>
                   ) : (
                     <div className="mt-2 text-[15px] text-[#1b7f37] dark:text-[#4cd471]">
                       Jawaban benar: {LETTERS[item.correctIndex]}. {item.options[item.correctIndex]}

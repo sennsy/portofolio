@@ -69,8 +69,8 @@ async function startServer() {
       const body = (req.body ?? {}) as Record<string, unknown>;
       const instruction = typeof body.instruction === 'string' ? body.instruction : '';
       const rawMode = body.mode;
-      const mode: 'auto' | 'mcq' | 'essay' =
-        rawMode === 'mcq' || rawMode === 'essay' ? rawMode : 'auto';
+      const mode: 'auto' | 'mcq' | 'true_false' | 'essay' =
+        rawMode === 'mcq' || rawMode === 'true_false' || rawMode === 'essay' ? rawMode : 'auto';
       const rawMax = Number(body.maxAllowed);
       const maxAllowed = Number.isFinite(rawMax) ? Math.max(1, Math.min(10, Math.floor(rawMax))) : 5;
 

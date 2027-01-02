@@ -35,7 +35,7 @@ export const MAX_OPTION_LEN = 140;
 export const MAX_ANSWER_KEY_LEN = 600;
 export const MAX_ESSAY_TEXT_LEN = 1000;
 
-export type QuizQuestionType = 'mcq' | 'essay';
+export type QuizQuestionType = 'mcq' | 'true_false' | 'essay';
 
 export interface FsQuizStudent {
   id: string;
@@ -48,7 +48,7 @@ export interface FsQuizQuestion {
   order: number;
   type: QuizQuestionType;
   text: string;
-  options: [string, string, string, string] | [];
+  options: [string, string, string, string] | [string, string] | [];
   correctIndex: 0 | 1 | 2 | 3;
   answerKey: string;
 }
@@ -103,7 +103,8 @@ function parseTimestampMs(val: unknown): number {
 }
 
 function mapQuestionDoc(id: string, data: Record<string, unknown>, fallbackOrder: number): FsQuizQuestion {
-  const rawType = data.type === 'essay' ? 'essay' : 'mcq';
+  const rawType: QuizQuestionType =
+    data.type === 'essay' ? 'essay' : data.type === 'true_false' ? 'true_false' : 'mcq';
   const text = String(data.text ?? '').slice(0, MAX_QUESTION_TEXT_LEN);
   const order = typeof data.order === 'number' && Number.isInteger(data.order) ? data.order : fallbackOrder;
   const answerKey = String(data.answerKey ?? '').slice(0, MAX_ANSWER_KEY_LEN);
@@ -116,6 +117,24 @@ function mapQuestionDoc(id: string, data: Record<string, unknown>, fallbackOrder
       text,
       options: [],
       correctIndex: 0,
+      answerKey,
+    };
+  }
+
+  if (rawType === 'true_false') {
+    const rawKey = Number(data.correctIndex);
+    const correctIndex: 0 | 1 = rawKey === 1 ? 1 : 0;
+    const rawOpts = Array.isArray(data.options) ? data.options : ['Benar', 'Salah'];
+    return {
+      id,
+      order,
+      type: 'true_false',
+      text,
+      options: [
+        String(rawOpts[0] ?? 'Benar').slice(0, MAX_OPTION_LEN) || 'Benar',
+        String(rawOpts[1] ?? 'Salah').slice(0, MAX_OPTION_LEN) || 'Salah',
+      ],
+      correctIndex,
       answerKey,
     };
   }
@@ -409,7 +428,7 @@ function buildQuestionPayload(input: {
   order: number;
   type: QuizQuestionType;
   text: string;
-  options: [string, string, string, string] | [];
+  options: [string, string, string, string] | [string, string] | [];
   correctIndex: 0 | 1 | 2 | 3;
   answerKey: string;
 }) {
@@ -425,6 +444,18 @@ function buildQuestionPayload(input: {
       options: [] as string[],
       correctIndex: 0,
       answerKey: input.answerKey.trim().slice(0, MAX_ANSWER_KEY_LEN),
+    };
+  }
+
+  if (input.type === 'true_false') {
+    const correctIndex: 0 | 1 = input.correctIndex === 1 ? 1 : 0;
+    return {
+      order,
+      type: 'true_false' as const,
+      text,
+      options: ['Benar', 'Salah'],
+      correctIndex,
+      answerKey: '',
     };
   }
 
@@ -446,7 +477,7 @@ export async function createQuestionInFirestore(input: {
   order: number;
   type: QuizQuestionType;
   text: string;
-  options: [string, string, string, string] | [];
+  options: [string, string, string, string] | [string, string] | [];
   correctIndex: 0 | 1 | 2 | 3;
   answerKey: string;
 }): Promise<string> {
@@ -469,7 +500,7 @@ export async function addQuestionsBatchToFirestore(
   items: {
     type: QuizQuestionType;
     text: string;
-    options: [string, string, string, string] | [];
+    options: [string, string, string, string] | [string, string] | [];
     correctIndex: 0 | 1 | 2 | 3;
     answerKey: string;
   }[],
@@ -507,7 +538,7 @@ export async function updateQuestionInFirestore(
     order: number;
     type: QuizQuestionType;
     text: string;
-    options: [string, string, string, string] | [];
+    options: [string, string, string, string] | [string, string] | [];
     correctIndex: 0 | 1 | 2 | 3;
     answerKey: string;
   },

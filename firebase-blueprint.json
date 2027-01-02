@@ -41,8 +41,8 @@
         },
         "type": {
           "type": "string",
-          "enum": ["mcq", "essay"],
-          "description": "Question type: mcq (pilihan ganda) or essay (esai). Defaults to mcq for legacy docs."
+          "enum": ["mcq", "true_false", "essay"],
+          "description": "Question type: mcq (pilihan ganda), true_false (benar/salah), or essay (esai). Defaults to mcq for legacy docs."
         },
         "text": {
           "type": "string",
@@ -52,12 +52,12 @@
         },
         "options": {
           "type": "array",
-          "description": "Four answer options (A-D, each 1..140 chars) for mcq, or empty array for essay."
+          "description": "Four options (A-D) for mcq, two options (Benar/Salah) for true_false, or empty array for essay."
         },
         "correctIndex": {
           "type": "number",
           "enum": [0, 1, 2, 3],
-          "description": "Index of the correct option (0..3) for mcq questions."
+          "description": "Index of the correct option (0..3 for mcq, 0..1 for true_false)."
         },
         "answerKey": {
           "type": "string",

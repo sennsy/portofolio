@@ -4,125 +4,525 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Kuis Kelas</title>
-  <meta name="description" content="Kuis pilihan ganda sederhana untuk satu kelas. Ketik 2 huruf nama anak, kerjakan 10 soal, dan lihat nilai beserta pembahasan." />
+  <meta name="description" content="Kuis kelas ringan untuk pilihan ganda, benar/salah, dan esai. Soal diacak otomatis per bagian dan nilai langsung tercatat." />
   <style>
     :root {
-      --bg: #f5f5f7;
-      --card: #ffffff;
-      --tx: #1d1d1f;
-      --mut: #65656a;
-      --ln: #d8d8dd;
-      --bl: #0066cc;
-      --ok: #1b7f37;
-      --ok-bg: #eaf6ed;
-      --no: #c62828;
-      --no-bg: #fdecec;
+      --bg: #ffffff;
+      --muted: #f4f4f5;
+      --surface: #ffffff;
+      --tx: #09090b;
+      --mut: #71717a;
+      --ln: #e4e4e7;
+      --primary: #18181b;
+      --primary-fg: #fafafa;
+      --ok: #059669;
+      --ok-bg: rgba(16, 185, 129, 0.12);
+      --ok-bd: rgba(16, 185, 129, 0.30);
+      --no: #e11d48;
+      --no-bg: rgba(244, 63, 94, 0.12);
+      --no-bd: rgba(244, 63, 94, 0.30);
+      --warn: #d97706;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-bd: rgba(245, 158, 11, 0.30);
+      --ring: rgba(24, 24, 27, 0.16);
+      --hover: rgba(24, 24, 27, 0.045);
       box-sizing: border-box;
       color-scheme: light;
-      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
-        --bg: #000000;
-        --card: #1c1c1e;
-        --tx: #f5f5f7;
-        --mut: #a1a1a6;
-        --ln: #3a3a3c;
-        --bl: #4da3ff;
-        --ok: #4cd471;
-        --ok-bg: rgba(76, 212, 113, 0.14);
-        --no: #ff6b61;
-        --no-bg: rgba(255, 107, 97, 0.14);
+        --bg: #09090b;
+        --muted: #18181b;
+        --surface: #0f0f12;
+        --tx: #fafafa;
+        --mut: #a1a1aa;
+        --ln: #27272a;
+        --primary: #fafafa;
+        --primary-fg: #09090b;
+        --ok: #34d399;
+        --ok-bg: rgba(52, 211, 153, 0.14);
+        --ok-bd: rgba(52, 211, 153, 0.30);
+        --no: #fb7185;
+        --no-bg: rgba(251, 113, 133, 0.14);
+        --no-bd: rgba(251, 113, 133, 0.30);
+        --warn: #fbbf24;
+        --warn-bg: rgba(251, 191, 36, 0.14);
+        --warn-bd: rgba(251, 191, 36, 0.30);
+        --ring: rgba(250, 250, 250, 0.22);
+        --hover: rgba(255, 255, 255, 0.055);
         color-scheme: dark;
       }
     }
     *, *::before, *::after { box-sizing: border-box; }
     body {
       margin: 0;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--tx);
-      font: 17px/1.45 -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Segoe UI", sans-serif;
+      font: 15px/1.5 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
+      padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
     }
     main {
-      max-width: 480px;
+      max-width: 500px;
       margin: 0 auto;
-      padding: 24px 16px 40px;
+      padding: 28px 16px 48px;
     }
-    h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.02em; }
-    p { color: var(--mut); margin: 0 0 10px; }
-    button, input, textarea {
-      font: inherit;
+
+    /* ApprovalCard container */
+    .ac-card {
       width: 100%;
-      min-height: 50px;
-      padding: 13px 16px;
-      border-radius: 12px;
-      border: 1px solid var(--ln);
-      background: var(--card);
-      color: var(--tx);
-      margin-top: 10px;
+      overflow: hidden;
+      border-radius: 16px;
+      background: var(--muted);
+      padding: 16px;
+      font-size: 14px;
     }
-    textarea { min-height: 120px; resize: vertical; }
-    button { cursor: pointer; text-align: left; }
-    button:active { transform: scale(0.99); }
-    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-    button.c { text-align: center; }
-    .u {
-      background: var(--bl);
-      border-color: var(--bl);
-      color: #ffffff;
+    .ac-card + .ac-card { margin-top: 12px; }
+    .ac-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .ac-icon {
+      display: grid;
+      place-items: center;
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      color: var(--mut);
+      margin-top: 1px;
+    }
+    .ac-icon.is-ok { color: var(--ok); }
+    .ac-icon.is-no { color: var(--no); }
+    .ac-icon.is-warn { color: var(--warn); }
+    .ac-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .ac-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+    .ac-title-wrap {
+      min-width: 0;
+      flex: 1;
+    }
+    .ac-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
       font-weight: 600;
-      text-align: center;
+      letter-spacing: 0.01em;
+      color: var(--mut);
+      margin-bottom: 4px;
     }
-    .t {
-      background: none;
+    .ac-eyebrow-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.7;
+    }
+    .ac-eyebrow.is-mcq { color: var(--tx); opacity: 0.78; }
+    .ac-eyebrow.is-tf { color: var(--ok); }
+    .ac-eyebrow.is-essay { color: var(--warn); }
+    .ac-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 22px;
+      color: var(--tx);
+      letter-spacing: -0.01em;
+    }
+    .ac-counter {
+      flex-shrink: 0;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: var(--mut);
+      opacity: 0.78;
+      padding-top: 2px;
+    }
+    .ac-badge {
+      flex-shrink: 0;
+      border-radius: 999px;
+      border: 1px solid var(--ln);
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 16px;
+      white-space: nowrap;
+    }
+    .ac-badge.is-ok {
+      border-color: var(--ok-bd);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .ac-badge.is-warn {
+      border-color: var(--warn-bd);
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .ac-badge.is-no {
+      border-color: var(--no-bd);
+      background: var(--no-bg);
+      color: var(--no);
+    }
+    .ac-desc {
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--mut);
+    }
+
+    /* Section summary chips on confirm screen */
+    .sec-list {
+      margin-top: 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .sec-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 10px;
+      background: var(--surface);
+      padding: 9px 12px;
+      font-size: 13px;
+      border: 1px solid var(--ln);
+    }
+    .sec-item-name { font-weight: 500; color: var(--tx); }
+    .sec-item-count { color: var(--mut); font-variant-numeric: tabular-nums; }
+
+    /* Smooth lightweight step swap */
+    @keyframes acSlideIn {
+      from { opacity: 0; transform: translateX(8px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes acSpin {
+      to { transform: rotate(360deg); }
+    }
+    .ac-anim { animation: acSlideIn 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+    .ac-spin { animation: acSpin 0.8s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .ac-anim, .ac-spin { animation: none; }
+    }
+
+    /* Radio options (matching ApprovalCard RadioGroupItem) */
+    .ac-options {
+      margin-top: 12px;
+      display: grid;
+      gap: 3px;
+    }
+    .ac-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      padding: 9px 10px;
       border: 0;
-      color: var(--bl);
-      text-align: center;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--tx);
+      font: inherit;
+      font-size: 14px;
+      line-height: 1.4;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.1s ease;
+    }
+    .ac-opt:hover:not(:disabled) { background: var(--hover); }
+    .ac-opt:active:not(:disabled) { transform: scale(0.99); }
+    .ac-opt:focus-visible { outline: 2px solid var(--ring); outline-offset: 0; }
+    .ac-opt:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ac-opt.is-picked {
+      background: var(--surface);
+      box-shadow: 0 0 0 1px var(--ln);
       font-weight: 500;
     }
-    .b {
-      background: var(--card);
+    .ac-radio {
+      position: relative;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--mut);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .ac-opt.is-picked .ac-radio {
+      border-color: var(--primary);
+      background: var(--primary);
+    }
+    .ac-radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary-fg);
+      transform: scale(0);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ac-opt.is-picked .ac-radio::after { transform: scale(1); }
+    .ac-opt-key {
+      color: var(--mut);
+      font-weight: 600;
+      font-size: 12px;
+      flex-shrink: 0;
+      width: 16px;
+    }
+    .ac-opt-label { min-width: 0; flex: 1; }
+
+    /* True/False layout — side-by-side compact pills */
+    .ac-tf-grid {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .ac-tf-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 10px 12px;
+      border-radius: 12px;
       border: 1px solid var(--ln);
-      border-radius: 16px;
-      padding: 14px 16px;
+      background: var(--surface);
+      color: var(--tx);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+    }
+    .ac-tf-btn:hover:not(:disabled) { background: var(--hover); }
+    .ac-tf-btn:active:not(:disabled) { transform: scale(0.98); }
+    .ac-tf-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .ac-tf-btn.is-picked {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    /* Soft inset inputs & textarea matching ApprovalCard */
+    .ac-input, .ac-textarea {
+      width: 100%;
+      font: inherit;
+      font-size: 14px;
+      color: var(--tx);
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 11px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .ac-input {
+      height: 42px;
       margin-top: 12px;
     }
-    .b-title { font-weight: 600; margin-bottom: 4px; }
-    .note {
-      border-radius: 12px;
-      padding: 12px 14px;
-      margin: 10px 0 14px;
-      font-size: 15px;
-      font-weight: 500;
+    .ac-textarea {
+      min-height: 110px;
+      resize: vertical;
+      margin-top: 12px;
+      line-height: 1.5;
     }
-    .note-ok { background: var(--ok-bg); color: var(--ok); }
-    .note-info { background: var(--card); border: 1px solid var(--ln); color: var(--mut); }
-    .note-err { background: var(--no-bg); color: var(--no); }
-    progress {
+    .ac-input:focus, .ac-textarea:focus {
+      border-color: var(--ln);
+      box-shadow: 0 0 0 2px var(--ring);
+    }
+    .ac-input::placeholder, .ac-textarea::placeholder { color: var(--mut); opacity: 0.8; }
+
+    /* Student search list */
+    .ac-list {
+      margin-top: 8px;
+      display: grid;
+      gap: 4px;
+    }
+    .ac-list-btn {
       width: 100%;
-      height: 8px;
-      margin: 4px 0 14px;
-      accent-color: var(--bl);
-    }
-    .n {
-      font-size: 72px;
-      font-weight: 700;
-      line-height: 1.05;
-      text-align: center;
-      margin: 10px 0 4px;
-      font-variant-numeric: tabular-nums;
-    }
-    .status-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 9px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--tx);
+      font: inherit;
       font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.14s ease, transform 0.1s ease;
+    }
+    .ac-list-btn:hover { background: var(--hover); }
+    .ac-list-btn:active { transform: scale(0.99); }
+
+    /* Footer bar with Back + Grouped Progress Dots + Next/Submit */
+    .ac-footer {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .ac-dots {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      flex: 1;
+      min-width: 0;
+    }
+    .ac-dot-sep {
+      width: 1px;
+      height: 10px;
+      background: var(--ln);
+      margin: 0 2px;
+    }
+    .ac-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--tx);
+      opacity: 0.25;
+      transform: scale(0.78);
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .ac-dot.is-done { opacity: 0.65; transform: scale(0.85); }
+    .ac-dot.is-current { opacity: 1; transform: scale(1.15); }
+
+    /* Pill & icon buttons matching ApprovalCard */
+    .ac-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      border: 0;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      height: 36px;
+      padding: 0 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.14s ease, background-color 0.14s ease, transform 0.1s ease;
+    }
+    .ac-btn:active:not(:disabled) { transform: scale(0.97); }
+    .ac-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .ac-btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+    .ac-btn-secondary {
+      background: var(--surface);
+      color: var(--tx);
+      border: 1px solid var(--ln);
+    }
+    .ac-btn-ghost {
+      background: transparent;
+      color: var(--mut);
+    }
+    .ac-btn-ghost:hover:not(:disabled) {
+      background: var(--hover);
+      color: var(--tx);
+    }
+    .ac-btn-icon {
+      width: 36px;
+      padding: 0;
+      flex-shrink: 0;
+    }
+    .ac-ml-auto { margin-left: auto; }
+    .ac-actions {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Notices */
+    .ac-note {
+      margin-top: 10px;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--ln);
+      background: var(--surface);
+      color: var(--mut);
+    }
+    .ac-note.is-ok {
+      border-color: var(--ok-bd);
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .ac-note.is-err {
+      border-color: var(--no-bd);
+      background: var(--no-bg);
+      color: var(--no);
+    }
+
+    /* Score hero & Review sections */
+    .ac-score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .ac-score {
+      font-size: 46px;
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--tx);
+    }
+    .ac-score-meta {
+      font-size: 13px;
+      color: var(--mut);
+    }
+    .ac-review-heading {
+      margin: 18px 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--mut);
+      letter-spacing: 0.01em;
+    }
+    .ac-review-item {
+      border-radius: 12px;
+      background: var(--muted);
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .ac-review-q { font-weight: 500; color: var(--tx); line-height: 1.4; }
+    .ac-review-ans { margin-top: 4px; color: var(--mut); line-height: 1.4; }
+    .ac-review-ans.is-ok { color: var(--ok); font-weight: 500; }
+    .ac-review-ans.is-no { color: var(--no); font-weight: 500; }
+    .ac-status-line {
+      font-size: 12px;
       color: var(--mut);
       margin-top: 8px;
-      min-height: 20px;
+      min-height: 16px;
     }
-    .opt-picked {
-      border-color: var(--bl);
-      box-shadow: 0 0 0 2px var(--bl);
-      font-weight: 600;
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
     }
   </style>
 </head>
